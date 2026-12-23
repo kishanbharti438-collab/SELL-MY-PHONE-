@@ -45,10 +45,19 @@ service cloud.firestore {
 
       allow update: if isAdmin()
         && request.resource.data.diff(resource.data).affectedKeys()
-          .hasOnly(["status"])
+          .hasOnly(["status", "offerPrice"])
         && request.resource.data.status in [
           "जाँच बाकी", "जाँच जारी", "कीमत तय", "खरीद लिया", "रद्द"
-        ];
+        ]
+        && (
+          !("offerPrice" in request.resource.data)
+          || request.resource.data.offerPrice == null
+          || (
+            request.resource.data.offerPrice is number
+            && request.resource.data.offerPrice > 0
+            && request.resource.data.offerPrice <= 1000000
+          )
+        );
 
       allow delete: if false;
     }
