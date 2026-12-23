@@ -1,4 +1,4 @@
-const CACHE_NAME = "sell-my-phone-v4";
+const CACHE_NAME = "sell-my-phone-v5";
 const APP_FILES = ["./", "./index.html", "./manifest.json", "./icon.png.png"];
 
 self.addEventListener("install", event => {
