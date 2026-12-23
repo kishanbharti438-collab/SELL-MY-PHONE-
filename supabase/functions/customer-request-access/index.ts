@@ -59,7 +59,7 @@ Deno.serve(async (req) => {
       if (String(user.sub) !== String(body.customerUid || "")) return reply({ error: "User mismatch" }, 403);
       const { error } = await supabase.from("customer_requests_private").upsert({
         request_id: requestId, mobile, customer_uid: String(user.sub),
-        pin_hash: await hashPin(mobile, pin), safe_payload: {}, updated_at: new Date().toISOString()
+        pin_hash: await hashPin(mobile, pin), safe_payload: safePayload(body.payload && typeof body.payload === "object" ? body.payload : {}), updated_at: new Date().toISOString()
       }, { onConflict: "request_id" });
       if (error) throw error;
       return reply({ ok: true });
