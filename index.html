@@ -217,6 +217,8 @@ footer{text-align:center;color:#64748b;padding:20px;font-size:13px}
 <div class="grid"><div><label>रिक्वेस्ट खोजें</label><input id="requestSearch" placeholder="नाम, नंबर, मॉडल या शहर"></div><div><label>स्टेटस से छाँटें</label><select id="statusFilter"><option value="">सभी रिक्वेस्ट</option><option>जाँच बाकी</option><option>जाँच जारी</option><option>कीमत तय</option><option>खरीद लिया</option><option>रद्द</option></select></div></div>
 <br><button onclick="loadRequests()">रिक्वेस्ट रीफ्रेश करें</button>
 <button class="green" onclick="exportRequests()">रिकॉर्ड CSV डाउनलोड</button>
+<button class="secondary" onclick="loadPurchasedPhones()">खरीदे गए मोबाइल</button>
+<div id="purchasedList" class="result"></div>
 <button class="secondary" onclick="window.print()">प्रिंट</button>
 <button class="red" onclick="adminLogout()">Logout</button>
 <div id="requestList"></div>
@@ -238,7 +240,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 import {
  getFirestore, collection, addDoc, getDocs,
- doc, updateDoc, serverTimestamp
+ doc, updateDoc, setDoc, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -422,9 +424,45 @@ function renderRequests(){
     }catch(e){msg("adminMessage","अपडेट नहीं हुआ: "+e.message)}
    };
    card.appendChild(select);card.appendChild(document.createElement("br"));
-   card.appendChild(save);list.appendChild(card);
+   card.appendChild(save);
+   const bought=document.createElement("button");bought.textContent="खरीद रिकॉर्ड में जोड़ें";bought.className="green";bought.style.margin="9px 0 0 8px";
+   bought.onclick=()=>addPurchasedPhone(r);
+   card.appendChild(bought);list.appendChild(card);
   });
 }
+
+window.addPurchasedPhone=async function(r){
+ if(!auth.currentUser || auth.currentUser.email!==ADMIN_EMAIL){msg("adminMessage","पहले Admin Login करें।");return;}
+ const paid=prompt("ग्राहक को दी गई अंतिम खरीद कीमत (₹) लिखें:");
+ if(paid===null)return;
+ const amount=Number(paid);
+ if(!Number.isFinite(amount)||amount<=0){alert("सही कीमत लिखें।");return;}
+ try{
+  await setDoc(doc(db,"PurchasedPhones",r.id),{
+   requestId:r.id,name:r.name||"",mobile:r.mobile||"",city:r.city||"",
+   company:r.company||"",model:r.model||"",ram:r.ram||"",storage:r.storage||"",
+   purchasePrice:amount,photoURL:r.photoURL||"",purchasedAt:serverTimestamp(),
+   status:"खरीद लिया"
+  });
+  await updateDoc(doc(db,"Requests",r.id),{status:"खरीद लिया"});
+  msg("adminMessage","खरीद रिकॉर्ड सेव हो गया।");
+  await loadRequests();
+ }catch(e){msg("adminMessage","रिकॉर्ड सेव नहीं हुआ: "+e.message);}
+};
+
+window.loadPurchasedPhones=async function(){
+ const box=$("purchasedList");box.textContent="खरीदे गए मोबाइल लोड हो रहे हैं...";
+ try{
+  const snap=await getDocs(collection(db,"PurchasedPhones"));
+  box.innerHTML="<b>खरीदे गए मोबाइल: "+snap.size+"</b>";
+  snap.forEach(d=>{
+   const p=d.data();const line=document.createElement("p");
+   line.textContent=[p.company,p.model,p.ram,p.storage,"खरीद कीमत ₹"+p.purchasePrice,p.name,p.mobile].filter(Boolean).join(" | ");
+   box.appendChild(line);
+  });
+  if(!snap.size)box.appendChild(document.createTextNode(" अभी कोई रिकॉर्ड नहीं है।"));
+ }catch(e){box.textContent="रिकॉर्ड नहीं खुला: "+e.message;}
+};
 
 window.exportRequests=function(){
  if(!cachedRequests.length){msg("adminMessage","डाउनलोड करने के लिए कोई रिक्वेस्ट नहीं है।");return;}
