@@ -233,7 +233,8 @@ footer{text-align:center;color:#64748b;padding:20px;font-size:13px}
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
-import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-storage.js";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config.js";
 import {
  getAuth, signInAnonymously, signInWithEmailAndPassword,
  signOut, onAuthStateChanged
@@ -257,7 +258,17 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
-const storage = getStorage(app);
+const supabaseConfigured = SUPABASE_URL.startsWith("https://") && SUPABASE_PUBLISHABLE_KEY.length > 20;
+const supabase = supabaseConfigured ? createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY) : null;
+async function ensureSupabaseAnonymousUser(){
+ if(!supabase) throw new Error("फोटो सेवा अभी सेट नहीं हुई है। पहले Supabase की मुफ्त सेटिंग पूरी करनी होगी।");
+ const {data:{session},error:sessionError}=await supabase.auth.getSession();
+ if(sessionError) throw sessionError;
+ if(session?.user) return session.user;
+ const {data,error}=await supabase.auth.signInAnonymously();
+ if(error) throw error;
+ return data.user;
+}
 const ADMIN_EMAIL = "kishanbharti438@gmail.com";
 let currentUser = null;
 let adminMode = false;
@@ -326,9 +337,12 @@ $("sellForm").addEventListener("submit",async e=>{
    if(!["image/jpeg","image/png","image/webp"].includes(photoFile.type)) throw new Error("केवल JPG, PNG या WebP फोटो चुनें।");
    if(photoFile.size>5*1024*1024) throw new Error("फोटो 5 MB से छोटी रखें।");
    const safeName=photoFile.name.replace(/[^a-zA-Z0-9._-]/g,"_").slice(-70);
-   const photoRef=storageRef(storage,`phonePhotos/${auth.currentUser.uid}/${Date.now()}_${safeName}`);
-   const uploaded=await uploadBytes(photoRef,photoFile,{contentType:photoFile.type});
-   data.photoURL=await getDownloadURL(uploaded.ref);
+   const supabaseUser=await ensureSupabaseAnonymousUser();
+   const objectPath=`${supabaseUser.id}/${Date.now()}_${safeName}`;
+   const {data:uploaded,error:uploadError}=await supabase.storage.from("phone-photos").upload(objectPath,photoFile,{contentType:photoFile.type,cacheControl:"3600",upsert:false});
+   if(uploadError) throw new Error("फोटो अपलोड नहीं हुई: "+uploadError.message);
+   const {data:{publicUrl}}=supabase.storage.from("phone-photos").getPublicUrl(uploaded.path);
+   data.photoURL=publicUrl;
   }
   await addDoc(collection(db,"Requests"),data);
   $("sellForm").reset();
