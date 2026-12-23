@@ -16,4 +16,4 @@ In Edge Functions -> Create new edge function:
 Deploy only after the SQL and secrets are configured.
 
 ## 3. Important
-The current website has not yet been wired to this function. Do not advertise phone + PIN lookup as active until the frontend integration is completed and tested. Existing requests do not automatically get PINs; an admin must verify the customer and issue a new PIN through a separate safe process.
+The website frontend has now been wired to call this function for registration, status lookup, and admin status sync. Do not advertise phone + PIN lookup as active until the Edge Function is deployed, PIN_PEPPER is configured, JWT verification is set as described below, and an end-to-end test succeeds. Existing requests do not automatically get PINs; an admin must verify the customer and issue a new PIN through a separate safe process.
