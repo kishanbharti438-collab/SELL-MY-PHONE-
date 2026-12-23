@@ -1,0 +1,51 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email == "kishanbharti438@gmail.com";
+    }
+
+    match /Requests/{requestId} {
+      allow create: if request.auth != null
+        && request.auth.token.firebase.sign_in_provider == "anonymous"
+        && request.resource.data.keys().hasOnly([
+          "name", "mobile", "city", "company", "model", "ram", "storage",
+          "age", "condition", "price", "details", "photoURL", "customerUid",
+          "status", "createdAt"
+        ])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 80
+        && request.resource.data.mobile is string
+        && request.resource.data.mobile.matches("^[0-9]{10}$")
+        && request.resource.data.city is string
+        && request.resource.data.city.size() > 0
+        && request.resource.data.city.size() <= 80
+        && request.resource.data.company is string
+        && request.resource.data.model is string
+        && request.resource.data.model.size() > 0
+        && request.resource.data.model.size() <= 100
+        && request.resource.data.price is number
+        && request.resource.data.price > 0
+        && request.resource.data.price <= 1000000
+        && request.resource.data.details is string
+        && request.resource.data.details.size() <= 1000
+        && request.resource.data.photoURL == ""
+        && request.resource.data.customerUid == request.auth.uid
+        && request.resource.data.status == "जाँच बाकी"
+        && request.resource.data.createdAt == request.time;
+
+      allow read: if isAdmin();
+
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(["status"])
+        && request.resource.data.status in [
+          "जाँच बाकी", "जाँच जारी", "कीमत तय", "खरीद लिया", "रद्द"
+        ];
+
+      allow delete: if false;
+    }
+  }
+}
