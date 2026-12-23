@@ -31,7 +31,8 @@ service cloud.firestore {
         && request.resource.data.price <= 1000000
         && request.resource.data.details is string
         && request.resource.data.details.size() <= 1000
-        && request.resource.data.photoURL == ""
+        && request.resource.data.photoURL is string
+        && request.resource.data.photoURL.size() <= 2000
         && request.resource.data.customerUid == request.auth.uid
         && request.resource.data.status == "जाँच बाकी"
         && request.resource.data.createdAt == request.time;
