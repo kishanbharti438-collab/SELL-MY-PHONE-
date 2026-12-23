@@ -403,7 +403,7 @@ window.lookupRequestsByPin=async function(){
  try{
   const mobile=$("lookupMobile").value.trim();
   const pin=$("lookupPin").value.trim();
-  if(!/^\\d{10}$/.test(mobile)||!/^\\d{6}$/.test(pin)) throw new Error("10 अंकों का मोबाइल और 6 अंकों का PIN डालें।");
+  if(!/^\d{10}$/.test(mobile)||!/^\d{6}$/.test(pin)) throw new Error("10 अंकों का मोबाइल और 6 अंकों का PIN डालें।");
   const result=await callCustomerAccess("lookup",{mobile,pin});
   box.innerHTML="";
   if(!result.requests?.length){box.textContent="कोई रिक्वेस्ट नहीं मिली।";return;}
