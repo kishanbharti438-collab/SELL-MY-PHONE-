@@ -45,9 +45,11 @@ service cloud.firestore {
 
       allow update: if isAdmin()
         && request.resource.data.diff(resource.data).affectedKeys()
-          .hasOnly(["status", "offerPrice"])
+          .hasOnly(["status", "offerPrice", "adminNote", "inspectionResult"])
         && request.resource.data.status in [
-          "जाँच बाकी", "जाँच जारी", "कीमत तय", "खरीद लिया", "रद्द"
+          "जाँच बाकी", "ग्राहक से संपर्क बाकी", "ग्राहक से बात हो गई",
+          "जाँच जारी", "कीमत तय", "ऑफर भेज दिया", "ग्राहक ने मंजूर किया",
+          "पेमेंट बाकी", "खरीद लिया", "रद्द"
         ]
         && (
           !("offerPrice" in request.resource.data)
@@ -57,7 +59,12 @@ service cloud.firestore {
             && request.resource.data.offerPrice > 0
             && request.resource.data.offerPrice <= 1000000
           )
-        );
+        )
+        && request.resource.data.adminNote is string
+        && request.resource.data.adminNote.size() <= 1000
+        && request.resource.data.inspectionResult in [
+          "जाँच बाकी", "सही पाया गया", "कमी मिली", "जाँच पूरी नहीं हुई"
+        ];
 
       allow delete: if false;
     }
