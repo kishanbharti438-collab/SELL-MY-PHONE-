@@ -390,7 +390,7 @@ async function callCustomerAccess(action, payload={}) {
  const token=user ? await user.getIdToken() : null;
  const headers={"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY};
  if(token) headers.Authorization="Bearer "+token;
- const response=await fetch(SUPABASE_URL+"/functions/v1/customer-request-access",{
+ const response=await fetch(SUPABASE_URL+"/functions/v1/clever-handler",{
   method:"POST",headers,body:JSON.stringify({action,...payload})
  });
  let result={};try{result=await response.json()}catch{}
