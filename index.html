@@ -442,7 +442,7 @@ function renderRequests(){
    noteInput.maxLength=1000;noteInput.placeholder="जैसे: ग्राहक से बात हुई, कल दोबारा कॉल करना है";noteInput.value=r.adminNote||"";noteInput.style.width="100%";
    card.appendChild(noteLabel);card.appendChild(noteInput);
    const select=document.createElement("select");
-   ["जाँच बाकी","ग्राहक से संपर्क बाकी","ग्राहक से बात हो गई","जाँच जारी","कीमत तय","ऑफर भेज दिया","ग्राहक ने मंजूर किया","पेमेंट बाकी","खरीद लिया","रद्द"].forEach(s=>{
+   ["जाँच बाकी","ग्राहक से संपर्क बाकी","ग्राहक का फोन नहीं उठा","दोबारा कॉल करना है","ग्राहक से बात हो गई","फोटो/जानकारी माँगी","जाँच जारी","कीमत तय","ऑफर भेज दिया","ग्राहक ने मंजूर किया","ऑफर अस्वीकार","डील पक्की","पेमेंट बाकी","पेमेंट हो गया","मोबाइल हैंडओवर बाकी","खरीद लिया","ग्राहक ने मना किया","रद्द"].forEach(s=>{
     const o=document.createElement("option");o.value=s;o.textContent=s;
     if(s===r.status)o.selected=true;
     select.appendChild(o);
@@ -516,7 +516,7 @@ window.loadPurchasedPhones=async function(){
 
 window.exportRequests=function(){
  if(!cachedRequests.length){msg("adminMessage","डाउनलोड करने के लिए कोई रिक्वेस्ट नहीं है।");return;}
- const cols=["name","mobile","city","company","model","ram","storage","age","condition","price","offerPrice","details","photoURL","status"];
+ const cols=["name","mobile","city","company","model","ram","storage","age","condition","price","offerPrice","details","photoURL","status","inspectionResult","adminNote"];
  const csv=[cols.join(","),...cachedRequests.map(r=>cols.map(k=>'"'+String(r[k]??"").replace(/"/g,'""')+'"').join(","))].join("\r\n");
  const blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"});
  const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="sell-my-phone-requests.csv";a.click();URL.revokeObjectURL(url);
