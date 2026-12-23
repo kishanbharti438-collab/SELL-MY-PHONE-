@@ -12,9 +12,15 @@
   "icons": [
     {
       "src": "./icon.png.png",
-      "sizes": "1145x1145",
+      "sizes": "any",
       "type": "image/png",
       "purpose": "any"
     }
-  ]
+  ],
+  "categories": [
+    "shopping",
+    "utilities"
+  ],
+  "lang": "hi",
+  "dir": "ltr"
 }
