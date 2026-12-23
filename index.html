@@ -417,8 +417,8 @@ function renderRequests(){
 window.exportRequests=function(){
  if(!cachedRequests.length){msg("adminMessage","डाउनलोड करने के लिए कोई रिक्वेस्ट नहीं है।");return;}
  const cols=["name","mobile","city","company","model","ram","storage","age","condition","price","details","status"];
- const csv=[cols.join(","),...cachedRequests.map(r=>cols.map(k=>'"'+String(r[k]??"").replace(/"/g,'""')+'"').join(","))].join("\\r\\n");
- const blob=new Blob(["\\ufeff"+csv],{type:"text/csv;charset=utf-8"});
+ const csv=[cols.join(","),...cachedRequests.map(r=>cols.map(k=>'"'+String(r[k]??"").replace(/"/g,'""')+'"').join(","))].join("\r\n");
+ const blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"});
  const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="sell-my-phone-requests.csv";a.click();URL.revokeObjectURL(url);
  msg("adminMessage","रिकॉर्ड CSV डाउनलोड शुरू हो गया।");
 };
