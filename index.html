@@ -163,8 +163,16 @@ footer{text-align:center;color:#64748b;padding:20px;font-size:13px}
 <section id="myRequests" class="page hidden">
 <div class="card">
 <h2>📋 मेरी रिक्वेस्ट का स्टेटस</h2>
-<p class="small">जिस मोबाइल और ब्राउज़र से आपने रिक्वेस्ट भेजी थी, उसी में यह विकल्प खोलें। आपकी रिक्वेस्ट निजी लॉगिन पहचान से खोजी जाएगी।</p>
-<button type="button" onclick="loadMyRequests()">मेरी रिक्वेस्ट देखें</button>
+<p class="small">दूसरे मोबाइल से भी स्टेटस देखने के लिए अपना मोबाइल नंबर और 6 अंकों का निजी PIN डालें।</p>
+<label>मोबाइल नंबर</label>
+<input id="lookupMobile" type="tel" inputmode="numeric" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर">
+<label>6 अंकों का PIN</label>
+<input id="lookupPin" type="password" inputmode="numeric" maxlength="6" placeholder="आपका निजी PIN">
+<button type="button" onclick="lookupRequestsByPin()">मोबाइल + PIN से स्टेटस देखें</button>
+<div id="pinRequestList" aria-live="polite"></div>
+<hr>
+<p class="small">पुराने ब्राउज़र की रिक्वेस्ट देखने के लिए नीचे वाला विकल्प भी उपलब्ध है।</p>
+<button type="button" onclick="loadMyRequests()">इसी डिवाइस की रिक्वेस्ट देखें</button>
 <div id="myRequestList" aria-live="polite"></div>
 </div>
 </section>
@@ -355,16 +363,62 @@ $("sellForm").addEventListener("submit",async e=>{
    const {data:{publicUrl}}=supabase.storage.from("phone-photos").getPublicUrl(uploaded.path);
    data.photoURL=publicUrl;
   }
-  await addDoc(collection(db,"Requests"),data);
+  const requestRef=await addDoc(collection(db,"Requests"),data);
+  let issuedPin="";
+  try{
+   issuedPin=String(crypto.getRandomValues(new Uint32Array(1))[0]%1000000).padStart(6,"0");
+   await callCustomerAccess("register",{requestId:requestRef.id,mobile:data.mobile,pin:issuedPin,customerUid:data.customerUid});
+  }catch(pinError){
+   console.error("PIN registration pending:",pinError);
+   issuedPin="";
+  }
   $("sellForm").reset();
   $("preview").style.display="none";
-  msg("formMessage","✅ आपकी रिक्वेस्ट सफलतापूर्वक भेज दी गई है। धन्यवाद!");
+  msg("formMessage",issuedPin
+   ? "✅ रिक्वेस्ट भेज दी गई! आपका स्टेटस PIN: "+issuedPin+" — इसे सुरक्षित लिख लें; यह दोबारा नहीं दिखेगा।"
+   : "✅ रिक्वेस्ट भेज दी गई! स्टेटस PIN अभी जारी नहीं हुआ। सर्वर सेटअप पूरा होने पर Admin से PIN जारी करवाएँ।");
  }catch(err){
   console.error(err);
   msg("formMessage","रिक्वेस्ट नहीं भेजी गई: "+err.message);
  }finally{btn.disabled=false}
 });
 
+
+
+async function callCustomerAccess(action, payload={}) {
+ const user=auth.currentUser;
+ const token=user ? await user.getIdToken() : null;
+ const headers={"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY};
+ if(token) headers.Authorization="Bearer "+token;
+ const response=await fetch(SUPABASE_URL+"/functions/v1/customer-request-access",{
+  method:"POST",headers,body:JSON.stringify({action,...payload})
+ });
+ let result={};try{result=await response.json()}catch{}
+ if(!response.ok) throw new Error(result.error||"सर्वर से जवाब नहीं मिला।");
+ return result;
+}
+window.lookupRequestsByPin=async function(){
+ const box=$("pinRequestList");
+ box.textContent="रिक्वेस्ट खोजी जा रही है...";
+ try{
+  const mobile=$("lookupMobile").value.trim();
+  const pin=$("lookupPin").value.trim();
+  if(!/^\\d{10}$/.test(mobile)||!/^\\d{6}$/.test(pin)) throw new Error("10 अंकों का मोबाइल और 6 अंकों का PIN डालें।");
+  const result=await callCustomerAccess("lookup",{mobile,pin});
+  box.innerHTML="";
+  if(!result.requests?.length){box.textContent="कोई रिक्वेस्ट नहीं मिली।";return;}
+  result.requests.forEach(r=>{
+   const card=document.createElement("div");card.className="request";
+   const line=(label,value)=>{const p=document.createElement("p");p.textContent=label+": "+(value??"-");card.appendChild(p)};
+   line("मोबाइल",String(r.company||"")+" "+String(r.model||""));
+   line("मांगी कीमत","₹"+(r.price??"-"));
+   line("हमारी ऑफर कीमत",r.offerPrice?"₹"+r.offerPrice:"अभी ऑफर तय नहीं हुई");
+   line("रिक्वेस्ट स्टेटस",r.status||"जाँच बाकी");
+   line("जाँच का नतीजा",r.inspectionResult||"जाँच बाकी");
+   box.appendChild(card);
+  });
+ }catch(e){box.textContent="स्टेटस नहीं दिखा: "+e.message;}
+};
 
 window.loadMyRequests=async function(){
  const box=$("myRequestList");
@@ -503,6 +557,8 @@ function renderRequests(){
       if(offerText!=="" && (!Number.isFinite(offerPrice)||offerPrice<=0)) throw new Error("ऑफर कीमत सही लिखें।");
       const adminNote=noteInput.value.trim();
       await updateDoc(doc(db,"Requests",r.id),{status:select.value,offerPrice,inspectionResult:inspectionSelect.value,adminNote});
+      try{await callCustomerAccess("sync",{requestId:r.id,payload:{...r,status:select.value,offerPrice,inspectionResult:inspectionSelect.value}});}
+      catch(syncError){console.error("Customer status mirror sync pending:",syncError);}
       r.status=select.value;r.offerPrice=offerPrice;r.inspectionResult=inspectionSelect.value;r.adminNote=adminNote;
       msg("adminMessage","स्टेटस, ऑफर, जाँच और एडमिन टिप्पणी सेव हो गई।");
      renderRequests();
@@ -535,6 +591,8 @@ window.addPurchasedPhone=async function(r){
    status:"खरीद लिया"
   });
   await updateDoc(doc(db,"Requests",r.id),{status:"खरीद लिया"});
+  try{await callCustomerAccess("sync",{requestId:r.id,payload:{...r,status:"खरीद लिया"}});}
+  catch(syncError){console.error("Customer status mirror sync pending:",syncError);}
   msg("adminMessage","खरीद रिकॉर्ड सेव हो गया।");
   await loadRequests();
  }catch(e){msg("adminMessage","रिकॉर्ड सेव नहीं हुआ: "+e.message);}
