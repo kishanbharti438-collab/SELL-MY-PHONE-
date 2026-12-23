@@ -214,7 +214,10 @@ footer{text-align:center;color:#64748b;padding:20px;font-size:13px}
 </div>
 <div id="adminPanel" class="hidden">
 <p id="adminInfo"></p>
-<button onclick="loadRequests()">रिक्वेस्ट रीफ्रेश करें</button>
+<div class="grid"><div><label>रिक्वेस्ट खोजें</label><input id="requestSearch" placeholder="नाम, नंबर, मॉडल या शहर"></div><div><label>स्टेटस से छाँटें</label><select id="statusFilter"><option value="">सभी रिक्वेस्ट</option><option>जाँच बाकी</option><option>जाँच जारी</option><option>कीमत तय</option><option>खरीद लिया</option><option>रद्द</option></select></div></div>
+<br><button onclick="loadRequests()">रिक्वेस्ट रीफ्रेश करें</button>
+<button class="green" onclick="exportRequests()">रिकॉर्ड CSV डाउनलोड</button>
+<button class="secondary" onclick="window.print()">प्रिंट</button>
 <button class="red" onclick="adminLogout()">Logout</button>
 <div id="requestList"></div>
 </div>
@@ -254,6 +257,7 @@ const db = getFirestore(app);
 const ADMIN_EMAIL = "kishanbharti438@gmail.com";
 let currentUser = null;
 let adminMode = false;
+let cachedRequests = [];
 
 const $ = id => document.getElementById(id);
 const msg = (id,text) => $(id).textContent = text;
@@ -358,10 +362,25 @@ window.loadRequests=async function(){
   const rows=[];
   snap.forEach(d=>rows.push({id:d.id,...d.data()}));
   rows.sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
-  list.innerHTML="";
-  if(!rows.length){list.textContent="अभी कोई रिक्वेस्ट नहीं है।";return}
-  msg("adminInfo","कुल रिक्वेस्ट: "+rows.length);
-  rows.forEach(r=>{
+  cachedRequests = rows;
+  renderRequests();
+ }catch(e){
+  console.error(e);list.textContent="रिक्वेस्ट लोड नहीं हुई: "+e.message;
+ }
+};
+
+function renderRequests(){
+ const list=$("requestList");
+ const q=($("requestSearch")?.value||"").trim().toLowerCase();
+ const status=$("statusFilter")?.value||"";
+ const rows=cachedRequests.filter(r=>{
+  const hay=[r.name,r.mobile,r.city,r.company,r.model].join(" ").toLowerCase();
+  return (!q||hay.includes(q))&&(!status||r.status===status);
+ });
+ list.innerHTML="";
+ msg("adminInfo","कुल रिक्वेस्ट: "+cachedRequests.length+" | दिखाई जा रही हैं: "+rows.length);
+ if(!rows.length){list.textContent="इस खोज में कोई रिक्वेस्ट नहीं मिली।";return}
+ rows.forEach(r=>{
    const card=document.createElement("div");
    card.className="request";
    const p=(label,value)=>{
@@ -393,10 +412,18 @@ window.loadRequests=async function(){
    card.appendChild(select);card.appendChild(document.createElement("br"));
    card.appendChild(save);list.appendChild(card);
   });
- }catch(e){
-  console.error(e);list.textContent="रिक्वेस्ट लोड नहीं हुई: "+e.message;
- }
+}
+
+window.exportRequests=function(){
+ if(!cachedRequests.length){msg("adminMessage","डाउनलोड करने के लिए कोई रिक्वेस्ट नहीं है।");return;}
+ const cols=["name","mobile","city","company","model","ram","storage","age","condition","price","details","status"];
+ const csv=[cols.join(","),...cachedRequests.map(r=>cols.map(k=>'"'+String(r[k]??"").replace(/"/g,'""')+'"').join(","))].join("\\r\\n");
+ const blob=new Blob(["\\ufeff"+csv],{type:"text/csv;charset=utf-8"});
+ const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="sell-my-phone-requests.csv";a.click();URL.revokeObjectURL(url);
+ msg("adminMessage","रिकॉर्ड CSV डाउनलोड शुरू हो गया।");
 };
+$("requestSearch")?.addEventListener("input",renderRequests);
+$("statusFilter")?.addEventListener("change",renderRequests);
 
 window.screenTest=function(){
  const colors=["red","green","blue","white","black"];
