@@ -79,7 +79,7 @@ footer{text-align:center;color:#64748b;padding:20px;font-size:13px}
 </div>
 <div>
 <label>मोबाइल नंबर *</label>
-<input id="mobile" required type="tel" maxlength="10" pattern="[0-9]{10}" placeholder="10 अंकों का नंबर">
+<input id="mobile" required type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10" pattern="[0-9]{10}" placeholder="10 अंकों का नंबर">
 </div>
 <div>
 <label>शहर *</label>
@@ -551,8 +551,17 @@ window.batteryTest=async function(){
  }catch(e){msg("batteryResult",e.message)}
 };
 
-window.networkTest=function(){
- msg("networkResult",navigator.onLine?"इंटरनेट कनेक्शन उपलब्ध दिख रहा है।":"इंटरनेट कनेक्शन नहीं है।");
+window.networkTest=async function(){
+ const result=$("networkResult");
+ result.textContent="इंटरनेट जाँचा जा रहा है...";
+ try{
+  if(!navigator.onLine) throw new Error("फोन में इंटरनेट कनेक्शन नहीं दिख रहा है।");
+  const response=await fetch("./robots.txt?check="+Date.now(),{cache:"no-store"});
+  if(!response.ok) throw new Error("इंटरनेट या वेबसाइट तक पहुँच नहीं हो रही है।");
+  result.textContent="इंटरनेट और Sell My Phone वेबसाइट का कनेक्शन काम कर रहा है।";
+ }catch(e){
+  result.textContent="कनेक्शन जाँच पूरी नहीं हुई: "+e.message;
+ }
 };
 
 let deferredInstallPrompt=null;const installButton=document.getElementById("installBtn");window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstallPrompt=e;installButton.classList.remove("hidden")});installButton.addEventListener("click",async()=>{if(!deferredInstallPrompt){alert("Chrome मेन्यू (⋮) खोलें और Add to Home screen चुनें।");return}deferredInstallPrompt.prompt();await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;installButton.classList.add("hidden")});if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(e=>console.error(e)))}
