@@ -421,6 +421,8 @@ function renderRequests(){
    p("उम्र",r.age);p("स्थिति",r.condition);
    p("मांगी कीमत","₹"+r.price);p("जानकारी",r.details);
    p("हमारी पिछली ऑफर कीमत",r.offerPrice ? "₹"+r.offerPrice : "अभी ऑफर नहीं दी");
+   p("जाँच का नतीजा",r.inspectionResult||"जाँच बाकी");
+   p("एडमिन टिप्पणी",r.adminNote||"कोई टिप्पणी नहीं");
    p("स्टेटस",r.status);
    if(r.photoURL){const photo=document.createElement("img");photo.src=r.photoURL;photo.alt="मोबाइल फोटो";photo.loading="lazy";photo.style.cssText="width:100%;max-width:220px;border-radius:10px;display:block;margin:8px 0";card.appendChild(photo);}
    const offerLabel=document.createElement("label");
@@ -429,8 +431,18 @@ function renderRequests(){
    offerInput.type="number";offerInput.min="1";offerInput.step="1";offerInput.inputMode="numeric";
    offerInput.placeholder="जैसे 2000";offerInput.value=r.offerPrice || "";offerInput.style.width="100%";
    card.appendChild(offerLabel);card.appendChild(offerInput);
+   const inspectionLabel=document.createElement("label");
+   inspectionLabel.textContent="मोबाइल जाँच का नतीजा";inspectionLabel.style.display="block";inspectionLabel.style.marginTop="10px";
+   const inspectionSelect=document.createElement("select");
+   ["जाँच बाकी","सही पाया गया","कमी मिली","जाँच पूरी नहीं हुई"].forEach(s=>{const o=document.createElement("option");o.value=s;o.textContent=s;if(s===(r.inspectionResult||"जाँच बाकी"))o.selected=true;inspectionSelect.appendChild(o)});
+   card.appendChild(inspectionLabel);card.appendChild(inspectionSelect);
+   const noteLabel=document.createElement("label");
+   noteLabel.textContent="एडमिन की टिप्पणी (ग्राहक से बातचीत / कमी / अगला कदम)";noteLabel.style.display="block";noteLabel.style.marginTop="10px";
+   const noteInput=document.createElement("textarea");
+   noteInput.maxLength=1000;noteInput.placeholder="जैसे: ग्राहक से बात हुई, कल दोबारा कॉल करना है";noteInput.value=r.adminNote||"";noteInput.style.width="100%";
+   card.appendChild(noteLabel);card.appendChild(noteInput);
    const select=document.createElement("select");
-   ["जाँच बाकी","जाँच जारी","कीमत तय","खरीद लिया","रद्द"].forEach(s=>{
+   ["जाँच बाकी","ग्राहक से संपर्क बाकी","ग्राहक से बात हो गई","जाँच जारी","कीमत तय","ऑफर भेज दिया","ग्राहक ने मंजूर किया","पेमेंट बाकी","खरीद लिया","रद्द"].forEach(s=>{
     const o=document.createElement("option");o.value=s;o.textContent=s;
     if(s===r.status)o.selected=true;
     select.appendChild(o);
@@ -449,9 +461,10 @@ function renderRequests(){
      const offerText=offerInput.value.trim();
       const offerPrice=offerText==="" ? null : Number(offerText);
       if(offerText!=="" && (!Number.isFinite(offerPrice)||offerPrice<=0)) throw new Error("ऑफर कीमत सही लिखें।");
-      await updateDoc(doc(db,"Requests",r.id),{status:select.value,offerPrice});
-      r.status=select.value;r.offerPrice=offerPrice;
-      msg("adminMessage","स्टेटस और ऑफर कीमत अपडेट हो गई।");
+      const adminNote=noteInput.value.trim();
+      await updateDoc(doc(db,"Requests",r.id),{status:select.value,offerPrice,inspectionResult:inspectionSelect.value,adminNote});
+      r.status=select.value;r.offerPrice=offerPrice;r.inspectionResult=inspectionSelect.value;r.adminNote=adminNote;
+      msg("adminMessage","स्टेटस, ऑफर, जाँच और एडमिन टिप्पणी सेव हो गई।");
      renderRequests();
     }catch(e){
      console.error("Status update failed:",e);
