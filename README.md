@@ -6,8 +6,8 @@
 https://kishanbharti438-collab.github.io/SELL-MY-PHONE-/
 
 ## Features
-- ग्राहक मोबाइल बेचने की रिक्वेस्ट भेज सकता है।
-- Admin रिक्वेस्ट देख सकता है और उसका स्टेटस बदल सकता है।
+- ग्राहक भारत के किसी भी शहर से मोबाइल बेचने की रिक्वेस्ट भेज सकता है।
+- Admin रिक्वेस्ट देख सकता है, स्टेटस बदल सकता है और ग्राहक के लिए ऑफर कीमत दर्ज कर सकता है।
 - स्क्रीन, टच, कैमरा, माइक्रोफोन, बैटरी और इंटरनेट के बेसिक टेस्ट।
 - मोबाइल पर Install / Add to Home Screen के लिए PWA manifest और service worker।
 - Google Search के लिए title, description, canonical URL, robots.txt और sitemap.xml।
@@ -19,6 +19,7 @@ https://kishanbharti438-collab.github.io/SELL-MY-PHONE-/
 3. Firebase Console में Cloud Firestore database बनाएं।
 4. इस repository की `firestore.rules` फाइल के नियम Firebase Console → Firestore Database → Rules में प्रकाशित करें।
 5. Firebase Project Settings → Your apps → Web App से सही Firebase config की पुष्टि करें। Web API key को Google Cloud Console में enabled APIs और API key restrictions के साथ जाँचें।
+6. `firestore.rules` में Admin के लिए status और offerPrice अपडेट की अनुमति है। बदलाव के बाद इस फाइल के नवीनतम नियम Firebase Console → Firestore Database → Rules में प्रकाशित करें।
 
 ## Publishing notes
 - GitHub Pages वेबसाइट Android browser में खुलती है और समर्थित डिवाइसों पर Home Screen पर install हो सकती है।
@@ -26,6 +27,6 @@ https://kishanbharti438-collab.github.io/SELL-MY-PHONE-/
 - Google Play Store पर ऐप प्रकाशित करने के लिए अलग Android package, signing, Play Console developer account और store review की जरूरत होती है। यह GitHub Pages deployment अपने-आप Play Store listing नहीं बनाता।
 
 ## Privacy and security
-- ग्राहक की फोटो अभी सर्वर पर अपलोड नहीं होती; केवल इस डिवाइस पर preview दिखाई जाती है।
+- वैकल्पिक ग्राहक फोटो Supabase Storage के सार्वजनिक `phone-photos` bucket में अपलोड होती है। फोटो लिंक सार्वजनिक है; निजी दस्तावेज़ या संवेदनशील तस्वीरें अपलोड न करें।
 - Admin password या Firebase service-account private key को repository में न रखें।
-- Firestore rules ग्राहक को केवल नई रिक्वेस्ट बनाने देती हैं; पढ़ने और स्टेटस बदलने का अधिकार Admin email को है।
+- Firestore rules ग्राहक को केवल नई रिक्वेस्ट बनाने देती हैं; पढ़ने और status/offerPrice बदलने का अधिकार Admin email को है।
