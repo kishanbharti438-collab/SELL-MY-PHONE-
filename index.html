@@ -158,6 +158,16 @@ footer{text-align:center;color:#64748b;padding:20px;font-size:13px}
 </div>
 </section>
 
+
+<section id="myRequests" class="page hidden">
+<div class="card">
+<h2>📋 मेरी रिक्वेस्ट का स्टेटस</h2>
+<p class="small">जिस मोबाइल और ब्राउज़र से आपने रिक्वेस्ट भेजी थी, उसी में यह विकल्प खोलें। आपकी रिक्वेस्ट निजी लॉगिन पहचान से खोजी जाएगी।</p>
+<button type="button" onclick="loadMyRequests()">मेरी रिक्वेस्ट देखें</button>
+<div id="myRequestList" aria-live="polite"></div>
+</div>
+</section>
+
 <section id="tests" class="page hidden">
 <div class="card">
 <h2>🔍 मोबाइल फीचर टेस्ट</h2>
@@ -240,7 +250,7 @@ import {
  signOut, onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 import {
- getFirestore, collection, addDoc, getDocs,
+ getFirestore, collection, addDoc, getDocs, query, where,
  doc, updateDoc, setDoc, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
@@ -353,6 +363,35 @@ $("sellForm").addEventListener("submit",async e=>{
   msg("formMessage","रिक्वेस्ट नहीं भेजी गई: "+err.message);
  }finally{btn.disabled=false}
 });
+
+
+window.loadMyRequests=async function(){
+ const box=$("myRequestList");
+ box.textContent="आपकी रिक्वेस्ट खोजी जा रही है...";
+ try{
+  const user=auth.currentUser;
+  if(!user || !user.isAnonymous) throw new Error("ग्राहक की पहचान नहीं मिली। उसी ब्राउज़र में रिक्वेस्ट भेजें।");
+  const ownQuery=query(collection(db,"Requests"),where("customerUid","==",user.uid));
+  const snap=await getDocs(ownQuery);
+  box.innerHTML="";
+  if(snap.empty){box.textContent="इस ब्राउज़र में आपकी कोई रिक्वेस्ट नहीं मिली। यदि आपने दूसरे फोन/ब्राउज़र से फॉर्म भरा था, तो उसी डिवाइस पर खोलें।";return;}
+  const rows=[];snap.forEach(d=>rows.push({id:d.id,...d.data()}));
+  rows.sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+  rows.forEach(r=>{
+   const card=document.createElement("div");card.className="request";
+   const line=(label,value)=>{const p=document.createElement("p");p.textContent=label+": "+(value??"-");card.appendChild(p)};
+   line("मोबाइल",r.company+" "+r.model);
+   line("आपकी मांगी कीमत","₹"+r.price);
+   line("हमारी ऑफर कीमत",r.offerPrice ? "₹"+r.offerPrice : "अभी ऑफर तय नहीं हुई");
+   line("रिक्वेस्ट स्टेटस",r.status||"जाँच बाकी");
+   line("जाँच का नतीजा",r.inspectionResult||"जाँच बाकी");
+   if(r.status==="ऑफर भेज दिया" || r.offerPrice){
+    const note=document.createElement("p");note.className="small";note.textContent="ऑफर देखने के बाद हमारी टीम से फोन पर बात करके ही डील पक्की करें।";card.appendChild(note);
+   }
+   box.appendChild(card);
+  });
+ }catch(e){console.error(e);box.textContent="स्टेटस नहीं दिखा: "+e.message;}
+};
 
 window.adminLogin=async function(){
  const email=$("adminEmail").value.trim();
