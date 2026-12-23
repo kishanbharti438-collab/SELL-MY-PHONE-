@@ -1,7 +1,7 @@
 
 <!DOCTYPE html>
 <html lang="hi">
-<head><link rel="icon" type="image/png" href="./icon.png">
+<head><link rel="icon" type="image/png" href="./icon.png.png">
 <link rel="apple-touch-icon" href="./icon.png">
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#111827">
@@ -42,14 +42,14 @@ footer{text-align:center;color:#64748b;padding:20px;font-size:13px}
 <body>
 
 <header>
-<h1>📱 SELL MY PHONE</h1>
+<img src="./icon.png.png" alt="Sell My Phone" style="width:76px;height:76px;object-fit:contain;border-radius:18px;background:white;padding:4px;margin-bottom:8px"><h1>SELL MY PHONE</h1>
 <p>अपना पुराना मोबाइल आसानी से बेचें</p>
 </header>
 
 <nav>
 <button onclick="showPage('customer')">मोबाइल बेचें</button>
 <button class="secondary" onclick="showPage('tests')">मोबाइल टेस्ट</button>
-<button class="secondary" onclick="showPage('admin')">Admin Login</button>
+<button class="secondary" onclick="showPage('admin')">Admin Login</button><button id="installBtn" class="green hidden" type="button">📲 ऐप Install करें</button>
 </nav>
 
 <main>
@@ -426,6 +426,8 @@ window.batteryTest=async function(){
 window.networkTest=function(){
  msg("networkResult",navigator.onLine?"इंटरनेट कनेक्शन उपलब्ध दिख रहा है।":"इंटरनेट कनेक्शन नहीं है।");
 };
+
+let deferredInstallPrompt=null;const installButton=document.getElementById("installBtn");window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstallPrompt=e;installButton.classList.remove("hidden")});installButton.addEventListener("click",async()=>{if(!deferredInstallPrompt){alert("Chrome मेन्यू (⋮) खोलें और Add to Home screen चुनें।");return}deferredInstallPrompt.prompt();await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;installButton.classList.add("hidden")});if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(e=>console.error(e)))}
 </script>
 </body>
 </html>
