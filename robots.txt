@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://kishanbharti438-collab.github.io/SELL-MY-PHONE/sitemap.xml
