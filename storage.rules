@@ -12,7 +12,7 @@ service firebase.storage {
         && request.auth.token.firebase.sign_in_provider == 'anonymous'
         && request.resource.size < 5 * 1024 * 1024
         && request.resource.contentType.matches('image/(jpeg|png|webp)');
-      allow read: if isAdmin();
+      allow read: if isAdmin() || (request.auth != null && request.auth.uid == userId);
       allow update, delete: if false;
     }
   }
