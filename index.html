@@ -420,8 +420,15 @@ function renderRequests(){
    p("RAM",r.ram);p("Storage",r.storage);
    p("उम्र",r.age);p("स्थिति",r.condition);
    p("मांगी कीमत","₹"+r.price);p("जानकारी",r.details);
+   p("हमारी पिछली ऑफर कीमत",r.offerPrice ? "₹"+r.offerPrice : "अभी ऑफर नहीं दी");
    p("स्टेटस",r.status);
    if(r.photoURL){const photo=document.createElement("img");photo.src=r.photoURL;photo.alt="मोबाइल फोटो";photo.loading="lazy";photo.style.cssText="width:100%;max-width:220px;border-radius:10px;display:block;margin:8px 0";card.appendChild(photo);}
+   const offerLabel=document.createElement("label");
+   offerLabel.textContent="हमारी ऑफर कीमत (₹)";offerLabel.style.display="block";offerLabel.style.marginTop="10px";
+   const offerInput=document.createElement("input");
+   offerInput.type="number";offerInput.min="1";offerInput.step="1";offerInput.inputMode="numeric";
+   offerInput.placeholder="जैसे 2000";offerInput.value=r.offerPrice || "";offerInput.style.width="100%";
+   card.appendChild(offerLabel);card.appendChild(offerInput);
    const select=document.createElement("select");
    ["जाँच बाकी","जाँच जारी","कीमत तय","खरीद लिया","रद्द"].forEach(s=>{
     const o=document.createElement("option");o.value=s;o.textContent=s;
@@ -439,9 +446,12 @@ function renderRequests(){
     save.textContent="अपडेट हो रहा है...";
     msg("adminMessage","स्टेटस अपडेट किया जा रहा है...");
     try{
-     await updateDoc(doc(db,"Requests",r.id),{status:select.value});
-     r.status=select.value;
-     msg("adminMessage","स्टेटस अपडेट हो गया।");
+     const offerText=offerInput.value.trim();
+      const offerPrice=offerText==="" ? null : Number(offerText);
+      if(offerText!=="" && (!Number.isFinite(offerPrice)||offerPrice<=0)) throw new Error("ऑफर कीमत सही लिखें।");
+      await updateDoc(doc(db,"Requests",r.id),{status:select.value,offerPrice});
+      r.status=select.value;r.offerPrice=offerPrice;
+      msg("adminMessage","स्टेटस और ऑफर कीमत अपडेट हो गई।");
      renderRequests();
     }catch(e){
      console.error("Status update failed:",e);
@@ -493,7 +503,7 @@ window.loadPurchasedPhones=async function(){
 
 window.exportRequests=function(){
  if(!cachedRequests.length){msg("adminMessage","डाउनलोड करने के लिए कोई रिक्वेस्ट नहीं है।");return;}
- const cols=["name","mobile","city","company","model","ram","storage","age","condition","price","details","photoURL","status"];
+ const cols=["name","mobile","city","company","model","ram","storage","age","condition","price","offerPrice","details","photoURL","status"];
  const csv=[cols.join(","),...cachedRequests.map(r=>cols.map(k=>'"'+String(r[k]??"").replace(/"/g,'""')+'"').join(","))].join("\r\n");
  const blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"});
  const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="sell-my-phone-requests.csv";a.click();URL.revokeObjectURL(url);
