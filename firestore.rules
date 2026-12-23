@@ -41,7 +41,12 @@ service cloud.firestore {
         && request.resource.data.status == "जाँच बाकी"
         && request.resource.data.createdAt == request.time;
 
-      allow read: if isAdmin();
+      allow read: if isAdmin()
+        || (
+          request.auth != null
+          && request.auth.token.firebase.sign_in_provider == "anonymous"
+          && resource.data.customerUid == request.auth.uid
+        );
 
       allow update: if isAdmin()
         && request.resource.data.diff(resource.data).affectedKeys()
