@@ -371,7 +371,7 @@ window.loadMyRequests=async function(){
  box.textContent="आपकी रिक्वेस्ट खोजी जा रही है...";
  try{
   const user=auth.currentUser;
-  if(!user || !user.isAnonymous) throw new Error("ग्राहक की पहचान नहीं मिली। उसी ब्राउज़र में रिक्वेस्ट भेजें।");
+  if(!user || (!user.isAnonymous && user.email!==ADMIN_EMAIL)) throw new Error("ग्राहक की पहचान नहीं मिली। उसी ब्राउज़र में रिक्वेस्ट भेजें।");
   const ownQuery=query(collection(db,"Requests"),where("customerUid","==",user.uid));
   const snap=await getDocs(ownQuery);
   box.innerHTML="";
