@@ -3,27 +3,29 @@
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#111827">
-<title>Sell My Phone</title>
+<title>SELL MY PHONE</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#172033}
-header{background:#111827;color:white;padding:22px 15px;text-align:center}
+header{background:#111827;color:white;text-align:center;padding:22px 12px}
 header h1{margin:0;color:#38bdf8}
-header p{margin:8px 0 0}
-nav{display:flex;justify-content:center;flex-wrap:wrap;background:#1e293b}
-nav button{background:none;color:white;border:0;padding:14px 16px;font-size:14px}
-main{max-width:850px;margin:auto;padding:15px}
-.card{background:white;padding:18px;border-radius:14px;margin:14px 0;box-shadow:0 3px 12px #0001}
+nav{display:flex;flex-wrap:wrap;justify-content:center;background:#1e293b}
+nav button{background:none;color:white;border:0;padding:14px 12px;font-size:14px}
+main{max-width:850px;margin:auto;padding:12px}
+.card{background:white;padding:17px;border-radius:14px;margin:13px 0;box-shadow:0 3px 12px #0001}
 h2{color:#0369a1;font-size:21px}
 input,select,textarea{width:100%;padding:12px;margin:7px 0 13px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px}
-button.action{background:#0284c7;color:white;border:0;padding:13px 18px;border-radius:8px;font-weight:bold;margin:5px;cursor:pointer}
-button.test{background:#0f766e}
-.result{padding:10px;background:#e0f2fe;border-radius:8px;margin:8px 0}
+button.action{background:#0284c7;color:white;border:0;padding:12px 16px;border-radius:8px;font-weight:bold;margin:5px 2px;cursor:pointer}
+button.green{background:#15803d}
+button.red{background:#b91c1c}
+button:disabled{opacity:.5}
+.result{padding:10px;background:#e0f2fe;border-radius:8px;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .hide{display:none}
-footer{text-align:center;padding:25px;background:#111827;color:white}
 img{max-width:100%;border-radius:10px}
+footer{text-align:center;padding:22px;background:#111827;color:white;margin-top:20px}
+small{color:#64748b}
 </style>
 </head>
 <body>
@@ -45,31 +47,32 @@ img{max-width:100%;border-radius:10px}
 <section id="home">
 <div class="card">
 <h2>अपने पुराने मोबाइल को बेचें</h2>
-<p>अपने मोबाइल की जानकारी भरें और बेचने की रिक्वेस्ट भेजें।</p>
+<p>मोबाइल की जानकारी भरें और बेचने की रिक्वेस्ट भेजें।</p>
 <button class="action" onclick="show('sell')">मोबाइल बेचें</button>
 <button class="action" onclick="show('check')">मोबाइल चेक करें</button>
 </div>
 <div class="card">
 <h2>हमारी सुविधाएं</h2>
-<p>✓ मोबाइल की जाँच</p>
-<p>✓ मोबाइल की फोटो</p>
-<p>✓ कीमत का अनुमान</p>
+<p>✓ मोबाइल की टेस्टिंग</p>
+<p>✓ मोबाइल की फोटो अपलोड</p>
+<p>✓ मोबाइल की कीमत की जानकारी</p>
 <p>✓ खरीदने की रिक्वेस्ट</p>
-<p>✓ एडमिन डैशबोर्ड</p>
+<p>✓ Admin Dashboard</p>
+<p>✓ खरीदे गए मोबाइल का रिकॉर्ड</p>
 </div>
 </section>
 
 <section id="check" class="hide">
 <div class="card">
 <h2>मोबाइल टेस्टिंग सेंटर</h2>
-<p>नीचे दिए गए टेस्ट एक-एक करके करें।</p>
+<p>टेस्ट चलाने के लिए नीचे बटन दबाएं। कुछ जाँचों में अनुमति या मैन्युअल जाँच जरूरी है।</p>
 <div id="tests"></div>
 <div id="testresult" class="result">टेस्ट रिपोर्ट यहां दिखेगी।</div>
 <button class="action" onclick="report()">टेस्ट रिपोर्ट बनाएं</button>
 </div>
 <div class="card">
-<h2>डिवाइस की उपलब्ध जानकारी</h2>
-<div id="device"></div>
+<h2>डिवाइस की जानकारी</h2>
+<div id="device" class="result">जानकारी देखने के लिए बटन दबाएं।</div>
 <button class="action" onclick="getDevice()">जानकारी चेक करें</button>
 </div>
 </section>
@@ -82,7 +85,7 @@ img{max-width:100%;border-radius:10px}
 <input id="name" required placeholder="अपना नाम">
 
 <label>मोबाइल नंबर</label>
-<input id="phone" required type="tel" pattern="[0-9]{10}" placeholder="10 अंकों का नंबर">
+<input id="phone" required type="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10 अंकों का नंबर">
 
 <label>शहर</label>
 <input id="city" required placeholder="आपका शहर">
@@ -133,32 +136,46 @@ img{max-width:100%;border-radius:10px}
 </select>
 
 <label>आपकी मांगी हुई कीमत ₹</label>
-<input id="price" type="number" min="0" required placeholder="अपनी कीमत लिखें">
+<input id="price" type="number" min="1" required placeholder="अपनी कीमत लिखें">
 
 <label>मोबाइल की फोटो</label>
 <input id="photo" type="file" accept="image/*">
-
-<img id="preview" class="hide">
+<img id="preview" class="hide" alt="Mobile preview">
+<small>फोटो अधिकतम 8 MB की चुनें।</small>
 
 <label>अन्य जानकारी</label>
 <textarea id="notes" placeholder="मोबाइल में कोई समस्या हो तो बताएं"></textarea>
 
-<button class="action" type="submit">मोबाइल बेचने की रिक्वेस्ट भेजें</button>
+<button class="action" id="submitBtn" type="submit">रिक्वेस्ट भेजें</button>
 </form>
-<div id="sellstatus"></div>
+<div id="sellstatus" class="result">आपकी जानकारी सुरक्षित रूप से भेजी जाएगी।</div>
 </div>
 </section>
 
 <section id="admin" class="hide">
 <div class="card">
-<h2>Admin Dashboard</h2>
-<p>एडमिन ईमेल डालें।</p>
+<h2>Admin Login</h2>
+<label>Admin Email</label>
 <input id="adminemail" type="email" placeholder="Admin email">
-<button class="action" onclick="adminLogin()">Open Dashboard</button>
+<label>Password</label>
+<input id="adminpassword" type="password" placeholder="Admin password">
+<button class="action" id="loginBtn" onclick="adminLogin()">Login</button>
+<button class="action red hide" id="logoutBtn" onclick="adminLogout()">Logout</button>
+<div id="adminstatus" class="result">Admin लॉगिन करें।</div>
+</div>
+
 <div id="adminpanel" class="hide">
+<div class="card">
+<h2>Admin Dashboard</h2>
 <h3>कुल रिक्वेस्ट: <span id="total">0</span></h3>
+<button class="action" onclick="loadRequests()">Refresh Requests</button>
 <div id="requests"></div>
-<button class="action" onclick="loadRequests()">Refresh</button>
+</div>
+<div class="card">
+<h2>खरीदे गए मोबाइल</h2>
+<p>Purchased मोबाइल का रिकॉर्ड यहां दिखेगा।</p>
+<button class="action" onclick="loadPurchased()">Refresh Purchased</button>
+<div id="purchased"></div>
 </div>
 </div>
 </section>
@@ -170,214 +187,425 @@ img{max-width:100%;border-radius:10px}
 <p>आपका भरोसा, हमारा काम ❤️</p>
 </footer>
 
-<script>
-const DB="https://sell-my-phone-f9025-default-rtdb.asia-southeast1.firebasedatabase.app";
-const ADMIN="kishanbharti438@gmail.com";
-let testResults={};
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {
+ getAuth,onAuthStateChanged,signInAnonymously,
+ signInWithEmailAndPassword,signOut
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {
+ getFirestore,collection,addDoc,getDocs,doc,
+ updateDoc,query,orderBy,serverTimestamp,runTransaction
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {
+ getStorage,ref,uploadBytes,getDownloadURL
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
 
-function show(id){
-document.querySelectorAll("main section").forEach(s=>s.classList.add("hide"));
-document.getElementById(id).classList.remove("hide");
+/* Firebase configuration */
+const firebaseConfig = {
+ apiKey: "AIzaSyAWnqdmfEyh3MQ7eZUFpuQPX5cyS2D_qoc",
+ authDomain: "sell-my-phone-f9025.firebaseapp.com",
+ databaseURL: "https://sell-my-phone-f9025-default-rtdb.asia-southeast1.firebasedatabase.app",
+ projectId: "sell-my-phone-f9025",
+ storageBucket: "sell-my-phone-f9025.firebasestorage.app",
+ messagingSenderId: "1089742221736",
+ appId: "1:1089742221736:web:676855d47d577c1540ad9d",
+ measurementId: "G-JLQ1H1P7SP"
+};
+
+const ADMIN_EMAIL = "kishanbharti438@gmail.com";
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const storage = getStorage(app);
+
+let isAdmin = false;
+let currentUser = null;
+let testResults = {};
+
+window.show = function(id){
+ document.querySelectorAll("main section").forEach(s=>s.classList.add("hide"));
+ document.getElementById(id).classList.remove("hide");
+};
+
+function status(id,msg){
+ document.getElementById(id).textContent = msg;
 }
 
+function escapeText(value){
+ return String(value ?? "").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+/* Authentication: customers use anonymous login */
+onAuthStateChanged(auth,async user=>{
+ currentUser=user;
+ isAdmin=!!(user && user.email &&
+ user.email.toLowerCase()===ADMIN_EMAIL.toLowerCase());
+
+ document.getElementById("adminpanel").classList.toggle("hide",!isAdmin);
+ document.getElementById("logoutBtn").classList.toggle("hide",!isAdmin);
+ document.getElementById("loginBtn").classList.toggle("hide",isAdmin);
+
+ if(isAdmin){
+  status("adminstatus","Admin login सफल हुआ।");
+  loadRequests();
+  loadPurchased();
+ }else{
+  status("adminstatus","Admin लॉगिन करें।");
+  if(!user){
+   try{await signInAnonymously(auth);}
+   catch(e){console.error(e);}
+  }
+ }
+});
+
+/* Mobile tests */
 const testNames=[
-"Display Test","Touch Test","Camera Test",
-"Microphone Test","Speaker Test","Battery Information",
-"Charging Check","Wi-Fi Check","Bluetooth Check",
-"Network Check","Proximity Sensor","Motion Sensor",
-"Fingerprint Check"
+ "Display Test","Touch Test","Camera Test","Microphone Test",
+ "Speaker Test","Battery Information","Charging Check",
+ "Wi-Fi Check","Bluetooth Check","Network Check",
+ "Proximity Sensor","Motion Sensor","Fingerprint Check"
 ];
 
 function makeTests(){
-let html="";
-testNames.forEach((t,i)=>{
-html+=`<div class="result"><b>${t}</b><br>
-<button class="action test" onclick="runTest(${i})">Test करें</button>
-<span id="t${i}">अभी टेस्ट नहीं हुआ</span></div>`;
-});
-document.getElementById("tests").innerHTML=html;
+ const box=document.getElementById("tests");
+ box.innerHTML="";
+ testNames.forEach((name,i)=>{
+  const div=document.createElement("div");
+  div.className="result";
+  const b=document.createElement("b");
+  b.textContent=name;
+  const btn=document.createElement("button");
+  btn.className="action";
+  btn.textContent="Test करें";
+  btn.onclick=()=>runTest(i);
+  const out=document.createElement("span");
+  out.id="test"+i;
+  out.textContent="अभी टेस्ट नहीं हुआ";
+  div.append(b,document.createElement("br"),btn,out);
+  box.appendChild(div);
+ });
 }
 
 async function runTest(i){
-let msg="इस ब्राउज़र में मैन्युअल जाँच आवश्यक है।";
-try{
-if(i===0){
-msg="स्क्रीन पर रंग और डेड पिक्सल अपनी आंखों से जाँचें।";
-window.open("data:text/html,<body style='background:white' onclick='this.style.background=this.style.background===\"white\"?\"black\":\"white\"'><h1 style='text-align:center'>Screen Test - Tap Screen</h1></body>","_blank");
-}
-if(i===1){
-msg="स्क्रीन के सभी हिस्सों को छूकर जाँचें।";
-}
-if(i===2){
-const s=await navigator.mediaDevices.getUserMedia({video:true});
-msg="कैमरा अनुमति मिली। कैमरा चालू है।";
-s.getTracks().forEach(t=>t.stop());
-}
-if(i===3){
-const s=await navigator.mediaDevices.getUserMedia({audio:true});
-msg="माइक अनुमति मिली।";
-s.getTracks().forEach(t=>t.stop());
-}
-if(i===4){
-msg="स्पीकर से आवाज चलाकर जाँचें।";
-let a=new Audio("data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=");
-await a.play().catch(()=>{});
-}
-if(i===5){
-msg=navigator.getBattery?"बैटरी जानकारी उपलब्ध है।":"बैटरी हेल्थ API उपलब्ध नहीं है।";
-if(navigator.getBattery){
-let b=await navigator.getBattery();
-msg="Battery Level: "+Math.round(b.level*100)+"%";
-}
-}
-if(i===6){
-msg="चार्जर लगाकर चार्जिंग आइकन और प्रतिशत में बदलाव देखें।";
-}
-if(i===7){
-msg="Wi-Fi सेटिंग खोलकर कनेक्शन जाँचें।";
-}
-if(i===8){
-msg="Bluetooth सेटिंग में डिवाइस खोजकर जाँचें।";
-}
-if(i===9){
-msg="नेटवर्क और इंटरनेट कनेक्शन जाँचें।";
-}
-if(i===10){
-msg="कॉल के दौरान कान के पास ले जाकर स्क्रीन बंद होने की जाँच करें।";
-}
-if(i===11){
-if(window.DeviceMotionEvent){
-msg="फोन हिलाकर सेंसर की प्रतिक्रिया देखें।";
-}else msg="सेंसर API उपलब्ध नहीं है।";
-}
-if(i===12){
-msg="फिंगरप्रिंट सेंसर में फिंगर जोड़कर जाँचें।";
-}
-}catch(e){msg="अनुमति नहीं मिली या यह टेस्ट उपलब्ध नहीं है।";}
-testResults[testNames[i]]=msg;
-document.getElementById("t"+i).innerText=msg;
-}
-
-function report(){
-let r=Object.entries(testResults).map(([k,v])=>k+": "+v).join("\n");
-document.getElementById("testresult").innerText=r||"अभी कोई टेस्ट नहीं किया गया।";
-}
-
-function getDevice(){
-document.getElementById("device").innerText=
-"Browser: "+navigator.userAgent+
-"\nPlatform: "+navigator.platform+
-"\nScreen: "+screen.width+" x "+screen.height+
-"\nLanguage: "+navigator.language+
-"\nOnline: "+navigator.onLine;
+ let msg="मैन्युअल जाँच आवश्यक है।";
+ try{
+  if(i===0){
+   msg="स्क्रीन के रंग, दाग और डेड पिक्सल अपनी आंखों से जाँचें।";
+   const w=window.open("","_blank");
+   if(w){
+    w.document.write("<!doctype html><html><body style='margin:0;background:white' onclick=\"document.body.style.background=document.body.style.background==='white'?'black':document.body.style.background==='black'?'red':document.body.style.background==='red'?'green':document.body.style.background==='green'?'blue':'white'\"><h2 style='text-align:center;margin-top:40vh'>स्क्रीन पर टैप करें</h2></body></html>");
+   }
+  }
+  if(i===1){
+   msg="स्क्रीन के चारों कोनों और बीच में टच करके देखें।";
+  }
+  if(i===2){
+   if(!navigator.mediaDevices?.getUserMedia)throw new Error();
+   const stream=await navigator.mediaDevices.getUserMedia({video:true});
+   msg="कैमरा अनुमति मिल गई।";
+   stream.getTracks().forEach(t=>t.stop());
+  }
+  if(i===3){
+   if(!navigator.mediaDevices?.getUserMedia)throw new Error();
+   const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+   msg="माइक्रोफोन अनुमति मिल गई।";
+   stream.getTracks().forEach(t=>t.stop());
+  }
+  if(i===4){
+   const ctx=new (window.AudioContext||window.webkitAudioContext)();
+   const osc=ctx.createOscillator();
+   const gain=ctx.createGain();
+   osc.connect(gain);gain.connect(ctx.destination);
+   osc.frequency.value=440;
+   gain.gain.value=.15;
+   osc.start();
+   osc.stop(ctx.currentTime+.5);
+   msg="टेस्ट टोन चलाया गया। आवाज सुनकर स्पीकर जाँचें।";
+  }
+  if(i===5){
+   if(navigator.getBattery){
+    const b=await navigator.getBattery();
+    msg="बैटरी स्तर: "+Math.round(b.level*100)+"%";
+   }else msg="इस ब्राउज़र में Battery API उपलब्ध नहीं है।";
+  }
+  if(i===6){
+   msg="चार्जर लगाकर चार्जिंग आइकन और बैटरी प्रतिशत में बदलाव देखें।";
+  }
+  if(i===7){
+   msg="Wi-Fi सेटिंग खोलकर नेटवर्क से कनेक्शन जाँचें।";
+  }
+  if(i===8){
+   msg="Bluetooth सेटिंग में किसी डिवाइस को खोजकर जाँचें।";
+  }
+  if(i===9){
+   msg=navigator.onLine?"फोन इंटरनेट से जुड़ा हुआ दिख रहा है।":"फोन ऑफलाइन दिख रहा है।";
+  }
+  if(i===10){
+   msg="कॉल के दौरान फोन कान के पास ले जाकर स्क्रीन बंद होने की जाँचें।";
+  }
+  if(i===11){
+   if("DeviceMotionEvent" in window){
+    msg="फोन को धीरे से हिलाकर प्रतिक्रिया जाँचें।";
+   }else msg="Motion API उपलब्ध नहीं है।";
+  }
+  if(i===12){
+   msg="Fingerprint सेंसर को सेटिंग में फिंगर जोड़कर जाँचें।";
+  }
+ }catch(e){
+  msg="अनुमति नहीं मिली या यह टेस्ट इस फोन/ब्राउज़र में उपलब्ध नहीं है।";
+ }
+ testResults[testNames[i]]=msg;
+ document.getElementById("test"+i).textContent=" — "+msg;
 }
 
-let photoData="";
+window.report=function(){
+ const text=Object.entries(testResults).map(([k,v])=>k+": "+v).join("\n");
+ status("testresult",text||"अभी कोई टेस्ट नहीं किया गया।");
+};
+
+window.getDevice=function(){
+ status("device",
+ "Browser: "+navigator.userAgent+
+ "\nPlatform: "+navigator.platform+
+ "\nScreen: "+screen.width+" x "+screen.height+
+ "\nLanguage: "+navigator.language+
+ "\nOnline: "+(navigator.onLine?"Yes":"No"));
+};
+
+/* Photo preview */
 document.getElementById("photo").addEventListener("change",e=>{
-const file=e.target.files[0];
-if(!file)return;
-if(file.size>8*1024*1024){
-alert("फोटो 8 MB से छोटी चुनें");
-e.target.value="";
-return;
-}
-const reader=new FileReader();
-reader.onload=()=>{
-photoData=reader.result;
-const p=document.getElementById("preview");
-p.src=photoData;
-p.classList.remove("hide");
-};
-reader.readAsDataURL(file);
+ const file=e.target.files[0];
+ const preview=document.getElementById("preview");
+ if(!file){preview.classList.add("hide");return;}
+ if(!file.type.startsWith("image/")||file.size>8*1024*1024){
+  alert("कृपया 8 MB से छोटी सही फोटो चुनें।");
+  e.target.value="";
+  preview.classList.add("hide");
+  return;
+ }
+ preview.src=URL.createObjectURL(file);
+ preview.classList.remove("hide");
 });
 
-async function saveData(path,data,method="POST"){
-const response=await fetch(DB+"/"+path+".json",{
-method,
-headers:{"Content-Type":"application/json"},
-body:JSON.stringify(data)
-});
-if(!response.ok)throw new Error("Firebase database error: "+response.status);
-return response.json();
-}
-
+/* Submit sell request */
 document.getElementById("sellform").addEventListener("submit",async e=>{
-e.preventDefault();
-const data={
-name:name.value.trim(),
-phone:phone.value.trim(),
-city:city.value.trim(),
-brand:brand.value,
-model:model.value.trim(),
-ram:ram.value,
-storage:storage.value,
-age:age.value,
-condition:condition.value,
-price:Number(price.value),
-photo:photoData,
-notes:notes.value,
-status:"New",
-createdAt:new Date().toISOString()
-};
-const status=document.getElementById("sellstatus");
-status.innerText="रिक्वेस्ट भेजी जा रही है...";
-try{
-await saveData("requests",data);
-status.innerText="रिक्वेस्ट सफलतापूर्वक भेज दी गई! धन्यवाद ❤️";
-e.target.reset();
-photoData="";
-document.getElementById("preview").classList.add("hide");
-}catch(err){
-status.innerText="डेटा सेव नहीं हुआ। Firebase Database Rules जाँचें।";
-}
+ e.preventDefault();
+ const btn=document.getElementById("submitBtn");
+ const statusBox=document.getElementById("sellstatus");
+ if(!auth.currentUser){
+  statusBox.textContent="कनेक्शन तैयार हो रहा है। थोड़ी देर बाद फिर प्रयास करें।";
+  return;
+ }
+
+ btn.disabled=true;
+ statusBox.textContent="रिक्वेस्ट भेजी जा रही है...";
+
+ try{
+  const file=document.getElementById("photo").files[0];
+  let photoURL="";
+
+  if(file){
+   const safeName=Date.now()+"_"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+   const photoRef=ref(storage,"phonePhotos/"+auth.currentUser.uid+"/"+safeName);
+   await uploadBytes(photoRef,file);
+   photoURL=await getDownloadURL(photoRef);
+  }
+
+  const data={
+   name:document.getElementById("name").value.trim(),
+   phone:document.getElementById("phone").value.trim(),
+   city:document.getElementById("city").value.trim(),
+   brand:document.getElementById("brand").value,
+   model:document.getElementById("model").value.trim(),
+   ram:document.getElementById("ram").value,
+   storage:document.getElementById("storage").value,
+   age:document.getElementById("age").value,
+   condition:document.getElementById("condition").value,
+   price:Number(document.getElementById("price").value),
+   photoURL,
+   notes:document.getElementById("notes").value.trim(),
+   status:"New",
+   customerUid:auth.currentUser.uid,
+   createdAt:serverTimestamp()
+  };
+
+  await addDoc(collection(db,"Requests"),data);
+  statusBox.textContent="आपकी रिक्वेस्ट सफलतापूर्वक भेज दी गई। धन्यवाद ❤️";
+  e.target.reset();
+  document.getElementById("preview").classList.add("hide");
+ }catch(err){
+  console.error(err);
+  statusBox.textContent="रिक्वेस्ट सेव नहीं हुई: "+(err.message||"Firebase Rules और कनेक्शन जाँचें।");
+ }finally{
+  btn.disabled=false;
+ }
 });
 
-function adminLogin(){
-if(document.getElementById("adminemail").value.trim().toLowerCase()!==ADMIN.toLowerCase()){
-alert("गलत ईमेल");
-return;
-}
-document.getElementById("adminpanel").classList.remove("hide");
-loadRequests();
+/* Admin login */
+window.adminLogin=async function(){
+ const email=document.getElementById("adminemail").value.trim();
+ const password=document.getElementById("adminpassword").value;
+ if(email.toLowerCase()!==ADMIN_EMAIL.toLowerCase()){
+  status("adminstatus","यह Admin Email सही नहीं है।");
+  return;
+ }
+ if(!password){
+  status("adminstatus","पासवर्ड डालें।");
+  return;
+ }
+ const btn=document.getElementById("loginBtn");
+ btn.disabled=true;
+ try{
+  await signInWithEmailAndPassword(auth,email,password);
+  status("adminstatus","Login सफल।");
+ }catch(err){
+  console.error(err);
+  status("adminstatus","Login नहीं हुआ: "+err.message);
+ }finally{
+  btn.disabled=false;
+ }
+};
+
+window.adminLogout=async function(){
+ try{
+  await signOut(auth);
+  status("adminstatus","Logout हो गया।");
+ }catch(e){
+  status("adminstatus","Logout में समस्या: "+e.message);
+ }
+};
+
+/* Load requests */
+window.loadRequests=async function(){
+ if(!isAdmin)return;
+ const box=document.getElementById("requests");
+ box.textContent="रिक्वेस्ट लोड हो रही हैं...";
+ try{
+  const q=query(collection(db,"Requests"),orderBy("createdAt","desc"));
+  const snap=await getDocs(q);
+  document.getElementById("total").textContent=snap.size;
+  box.innerHTML="";
+  if(snap.empty){box.textContent="अभी कोई रिक्वेस्ट नहीं है।";return;}
+
+  snap.forEach(item=>{
+   const d=item.data();
+   const card=document.createElement("div");
+   card.className="card";
+   const title=document.createElement("h3");
+   title.textContent=(d.brand||"")+" "+(d.model||"");
+   const details=document.createElement("p");
+   details.style.whiteSpace="pre-wrap";
+   details.textContent=
+    "नाम: "+(d.name||"")+
+    "\nमोबाइल: "+(d.phone||"")+
+    "\nशहर: "+(d.city||"")+
+    "\nRAM: "+(d.ram||"")+
+    "\nStorage: "+(d.storage||"")+
+    "\nउम्र: "+(d.age||"")+
+    "\nस्थिति: "+(d.condition||"")+
+    "\nमांगी कीमत: ₹"+(d.price??"")+
+    "\nअन्य जानकारी: "+(d.notes||"")+
+    "\nस्टेटस: "+(d.status||"New");
+
+   card.append(title,details);
+
+   if(d.photoURL){
+    const img=document.createElement("img");
+    img.src=d.photoURL;
+    img.alt="Mobile photo";
+    card.appendChild(img);
+   }
+
+   const select=document.createElement("select");
+   ["New","Checking","Offer Sent","Purchased","Rejected"].forEach(s=>{
+    const opt=document.createElement("option");
+    opt.value=s;opt.textContent=s;
+    if((d.status||"New")===s)opt.selected=true;
+    select.appendChild(opt);
+   });
+
+   const update=document.createElement("button");
+   update.className="action";
+   update.textContent="Status Update";
+   update.onclick=async()=>{
+    try{
+     await updateDoc(doc(db,"Requests",item.id),{status:select.value});
+     alert("Status अपडेट हो गया।");
+     loadRequests();
+    }catch(err){alert("Update नहीं हुआ: "+err.message);}
+   };
+
+   const purchase=document.createElement("button");
+   purchase.className="action green";
+   purchase.textContent="Purchased / Complete";
+   purchase.onclick=()=>markPurchased(item.id,d);
+
+   card.append(select,update,purchase);
+   box.appendChild(card);
+  });
+ }catch(err){
+  console.error(err);
+  box.textContent="रिक्वेस्ट लोड नहीं हुई: "+err.message;
+ }
+};
+
+/* Mark purchased and create inventory record */
+async function markPurchased(requestId,data){
+ if(!isAdmin)return;
+ if(!confirm("क्या यह मोबाइल खरीदा जा चुका है?"))return;
+ try{
+  const requestRef=doc(db,"Requests",requestId);
+  const inventoryRef=doc(collection(db,"PurchasedPhones"));
+  await runTransaction(db,async tx=>{
+   const snap=await tx.get(requestRef);
+   if(!snap.exists())throw new Error("रिक्वेस्ट नहीं मिली।");
+   tx.update(requestRef,{status:"Purchased"});
+   tx.set(inventoryRef,{
+    ...data,
+    originalRequestId:requestId,
+    inventoryStatus:"Purchased",
+    purchasedAt:serverTimestamp()
+   });
+  });
+  alert("मोबाइल Purchased रिकॉर्ड में जोड़ दिया गया।");
+  loadRequests();
+  loadPurchased();
+ }catch(err){
+  console.error(err);
+  alert("रिकॉर्ड सेव नहीं हुआ: "+err.message);
+ }
 }
 
-async function loadRequests(){
-const box=document.getElementById("requests");
-box.innerText="लोड हो रहा है...";
-try{
-const r=await fetch(DB+"/requests.json");
-if(!r.ok)throw new Error();
-const data=await r.json();
-const entries=Object.entries(data||{}).reverse();
-document.getElementById("total").innerText=entries.length;
-box.innerHTML="";
-entries.forEach(([id,d])=>{
-const div=document.createElement("div");
-div.className="card";
-const title=document.createElement("h3");
-title.textContent=d.brand+" "+d.model;
-const details=document.createElement("p");
-details.textContent="नाम: "+d.name+"\nफोन: "+d.phone+"\nशहर: "+d.city+"\nRAM: "+d.ram+"\nStorage: "+d.storage+"\nमांगी कीमत: ₹"+d.price+"\nस्थिति: "+d.condition+"\nरिक्वेस्ट: "+d.status;
-div.append(title,details);
-if(d.photo){
-const img=document.createElement("img");
-img.src=d.photo;
-div.appendChild(img);
-}
-const done=document.createElement("button");
-done.className="action";
-done.textContent="Purchased / Complete";
-done.onclick=async()=>{
-await saveData("requests/"+id+"/status","Purchased","PUT");
-loadRequests();
+/* Purchased phones */
+window.loadPurchased=async function(){
+ if(!isAdmin)return;
+ const box=document.getElementById("purchased");
+ box.textContent="रिकॉर्ड लोड हो रहा है...";
+ try{
+  const snap=await getDocs(collection(db,"PurchasedPhones"));
+  box.innerHTML="";
+  if(snap.empty){box.textContent="अभी कोई खरीदा हुआ मोबाइल नहीं है।";return;}
+  snap.forEach(item=>{
+   const d=item.data();
+   const card=document.createElement("div");
+   card.className="result";
+   card.textContent=
+    (d.brand||"")+" "+(d.model||"")+
+    "\nनाम: "+(d.name||"")+
+    "\nफोन: "+(d.phone||"")+
+    "\nशहर: "+(d.city||"")+
+    "\nकीमत: ₹"+(d.price??"")+
+    "\nरिकॉर्ड: "+(d.inventoryStatus||"Purchased");
+   box.appendChild(card);
+  });
+ }catch(err){
+  box.textContent="Purchased रिकॉर्ड नहीं मिला: "+err.message;
+ }
 };
-div.appendChild(done);
-box.appendChild(div);
-});
-}catch(e){
-box.innerText="रिक्वेस्ट नहीं मिली। Database Rules जाँचें।";
-}
-}
 
 makeTests();
 </script>
