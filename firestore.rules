@@ -60,11 +60,19 @@ service cloud.firestore {
             && request.resource.data.offerPrice <= 1000000
           )
         )
-        && request.resource.data.adminNote is string
-        && request.resource.data.adminNote.size() <= 1000
-        && request.resource.data.inspectionResult in [
-          "जाँच बाकी", "सही पाया गया", "कमी मिली", "जाँच पूरी नहीं हुई"
-        ];
+        && (
+          !("adminNote" in request.resource.data)
+          || (
+            request.resource.data.adminNote is string
+            && request.resource.data.adminNote.size() <= 1000
+          )
+        )
+        && (
+          !("inspectionResult" in request.resource.data)
+          || request.resource.data.inspectionResult in [
+            "जाँच बाकी", "सही पाया गया", "कमी मिली", "जाँच पूरी नहीं हुई"
+          ]
+        );
 
       allow delete: if false;
     }
