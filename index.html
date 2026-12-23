@@ -429,14 +429,27 @@ function renderRequests(){
     select.appendChild(o);
    });
    const save=document.createElement("button");
+   save.type="button";
    save.textContent="स्टेटस अपडेट करें";
    save.style.marginTop="9px";
-   save.onclick=async()=>{
+   save.addEventListener("click",async(event)=>{
+    event.preventDefault();
+    event.stopPropagation();
+    save.disabled=true;
+    save.textContent="अपडेट हो रहा है...";
+    msg("adminMessage","स्टेटस अपडेट किया जा रहा है...");
     try{
      await updateDoc(doc(db,"Requests",r.id),{status:select.value});
+     r.status=select.value;
      msg("adminMessage","स्टेटस अपडेट हो गया।");
-    }catch(e){msg("adminMessage","अपडेट नहीं हुआ: "+e.message)}
-   };
+     renderRequests();
+    }catch(e){
+     console.error("Status update failed:",e);
+     msg("adminMessage","अपडेट नहीं हुआ: "+(e.code||"")+" "+e.message);
+     save.disabled=false;
+     save.textContent="स्टेटस अपडेट करें";
+    }
+   });
    card.appendChild(select);card.appendChild(document.createElement("br"));
    card.appendChild(save);
    const bought=document.createElement("button");bought.textContent="खरीद रिकॉर्ड में जोड़ें";bought.className="green";bought.style.margin="9px 0 0 8px";
