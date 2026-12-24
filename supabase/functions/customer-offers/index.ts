@@ -29,12 +29,6 @@ async function hashPin(mobile: string, pin: string) {
   const digest = await crypto.subtle.digest("SHA-256", bytes);
   return [...new Uint8Array(digest)].map(x => x.toString(16).padStart(2, "0")).join("");
 }
-function safeEqual(a: string, b: string) {
-  if (a.length !== b.length) return false;
-  let diff = 0;
-  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return diff === 0;
-}
 async function verifyPin(mobile: string, pin: string, ip: string, requestId: string) {
   if (!/^\d{10}$/.test(mobile) || !/^\d{6}$/.test(pin)
       || !/^[A-Za-z0-9_-]{10,150}$/.test(requestId)) throw new Error("INVALID_CREDENTIALS");
@@ -42,11 +36,11 @@ async function verifyPin(mobile: string, pin: string, ip: string, requestId: str
   const { data: allowed, error: limitError } = await supabase.rpc("consume_customer_lookup", { p_lookup_key: limiterKey });
   if (limitError) throw limitError;
   if (!allowed) throw new Error("RATE_LIMITED");
-  const { data, error } = await supabase.from("customer_requests_private")
-    .select("request_id,mobile,pin_hash").eq("mobile", mobile).eq("request_id", requestId).limit(1);
-  if (error) throw error;
   const wanted = await hashPin(mobile, pin);
-  const match = (data || []).find(row => safeEqual(String(row.pin_hash), wanted));
+  const { data, error } = await supabase.from("customer_requests_private")
+    .select("request_id,mobile").eq("mobile", mobile).eq("request_id", requestId).eq("pin_hash", wanted).limit(1);
+  if (error) throw error;
+  const match = data?.[0];
   if (!match) throw new Error("INVALID_CREDENTIALS");
   return match;
 }
