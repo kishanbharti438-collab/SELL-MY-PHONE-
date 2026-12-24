@@ -256,7 +256,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/fireba
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config.js";
 import {
- getAuth, signInAnonymously, signInWithEmailAndPassword,
+ getAuth, signInAnonymously, signInWithEmailAndPassword, sendEmailVerification,
  signOut, onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 import {
@@ -387,7 +387,7 @@ $("sellForm").addEventListener("submit",async e=>{
 
 async function callCustomerOffers(action, payload={}) {
  const user=auth.currentUser;
- const token=user ? await user.getIdToken() : null;
+ const token=user ? await user.getIdToken(true) : null;
  if(!token) throw new Error("सुरक्षित लॉगिन उपलब्ध नहीं है।");
  const response=await fetch(SUPABASE_URL+"/functions/v1/customer-offers",{
   method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+token},
@@ -499,11 +499,17 @@ window.adminLogin=async function(){
  const password=$("adminPassword").value;
  try{
   if(email!==ADMIN_EMAIL) throw new Error("यह Admin Email सही नहीं है।");
-  await signInWithEmailAndPassword(auth,email,password);
+  const credential=await signInWithEmailAndPassword(auth,email,password);
+  if(!credential.user.emailVerified){
+   await sendEmailVerification(credential.user);
+   await signOut(auth);
+   throw new Error("आपके Gmail पर Firebase verification link भेजा गया है। Gmail खोलकर Verify करें, फिर Admin Login दोबारा करें।");
+  }
+  await credential.user.getIdToken(true);
   adminMode=true;
   $("adminLogin").classList.add("hidden");
   $("adminPanel").classList.remove("hidden");
-  msg("adminMessage","लॉगिन सफल!");
+  msg("adminMessage","लॉगिन सफल! ईमेल verified है।");
   await loadRequests();
  }catch(e){msg("adminMessage","लॉगिन नहीं हुआ: "+e.message)}
 };
