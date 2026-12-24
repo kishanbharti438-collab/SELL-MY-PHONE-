@@ -4,7 +4,7 @@
 This is an additive, un-deployed feature branch. It does not modify `main`, the live Pages site, Firebase `Requests`, the existing `customer-request-access` function, existing migrations, or existing Storage/RLS policies. It adds a separate Edge Function named `customer-offers` and two new tables. Do not deploy or run the migration against production until the owner reviews and explicitly approves.
 
 ## Included
-- Admin-only offer creation using a verified Firebase ID token for the configured admin.
+- Admin-only offer creation and request-scoped decision history using a verified Firebase ID token for the configured admin.
 - INR offer amount and expiry (1–30 days; default 7).
 - Previous still-open offer becomes superseded; every issue/supersede/decision is recorded in append-only event rows.
 - Customer retrieves offers using the existing mobile + PIN credential.
@@ -30,6 +30,7 @@ This is an additive, un-deployed feature branch. It does not modify `main`, the 
 ## API
 POST `/functions/v1/customer-offers`:
 - Admin: `{action:"create_offer", requestId, mobile, amountInr, validDays?}` with Firebase bearer token.
+- Admin: `{action:"admin_get_offers", requestId}` with verified Firebase admin bearer token.
 - Customer: `{action:"get_offers", mobile, pin, requestId}`.
 - Customer: `{action:"decide_offer", mobile, pin, requestId, offerId, decision:"accepted"|"rejected"}`.
 
@@ -50,7 +51,7 @@ Responses never include admin notes, PIN hashes, customer UID, or internal event
 12. Verify no logs expose PINs, tokens, secrets, or personal request payloads.
 
 ## Website integration now present on this branch
-- Admin request cards include an offer validity selector and a separate secure-offer action. This action calls the new Edge Function; it does not replace the legacy offerPrice field or status-save action.
+- Admin request cards include an offer validity selector, a secure-offer action, and an admin-only offer/decision history panel. This action calls the new Edge Function; it does not replace the legacy offerPrice field or status-save action.
 - Customer PIN lookup now returns the matching request ID with each safe request record. The customer can load offers and accept/reject a still-open offer from that request card.
 - Existing lookup and admin status workflows remain in place. No offer API writes directly from the browser to the database.
 - The existing customer lookup function source is changed on this feature branch only to include requestId; production remains unchanged.
