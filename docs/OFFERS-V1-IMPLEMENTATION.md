@@ -19,13 +19,14 @@ This is an additive, un-deployed feature branch. It does not modify `main`, the 
 
 ## Deployment plan (not performed)
 1. Review SQL and function source.
-2. Test in a separate Supabase staging project with a non-production Firebase test user and dummy request/PIN.
-3. Apply the additive migration in staging.
-4. Deploy function under exact slug `customer-offers`; set only the required existing server secrets (`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `PIN_PEPPER`) in staging. Deploy with Supabase JWT gateway verification disabled for this function (`--no-verify-jwt` / `verify_jwt = false`) because the admin path validates Firebase ID tokens itself and the customer path validates mobile + PIN. Do not disable verification on the existing production function.
-5. Run the test matrix below.
-6. Before staging, resolve the existing function-name mismatch: the website currently calls `/functions/v1/clever-handler`, while the repository/setup guide names `customer-request-access`. Confirm the deployed slug in the Supabase dashboard and deploy the matching branch source under that exact slug. Do not guess or change the live endpoint during this review.
-7. Run browser smoke tests for request submission, PIN lookup, admin login, admin status update, CSV export, and customer offer actions. Do not edit or deploy the live `index.html` directly.
-8. Only after owner approval, schedule production migration/function deployment. Do not toggle Verify JWT blindly: both Edge Functions validate Firebase identity/credentials in application code and need the gateway setting documented for their exact deployment.
+2. Prepare a separate Supabase staging project and non-production Firebase test user with dummy customer data only.
+3. Apply the prerequisite base migration `202612230001_customer_request_access.sql` and confirm `customer_requests_private` plus `consume_customer_lookup` exist in staging.
+4. Apply the additive offer migration `202612240001_customer_offers.sql` in staging.
+5. Deploy function under exact slug `customer-offers`; set only the required existing server secrets (`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `PIN_PEPPER`) in staging. Deploy with Supabase JWT gateway verification disabled for this function (`--no-verify-jwt` / `verify_jwt = false`) because the admin path validates Firebase ID tokens itself and the customer path validates mobile + PIN. Do not disable verification on the existing production function.
+6. Run the test matrix below.
+7. Before staging, resolve the existing function-name mismatch: the website currently calls `/functions/v1/clever-handler`, while the repository/setup guide names `customer-request-access`. Confirm the deployed slug in the Supabase dashboard and deploy the matching branch source under that exact slug. Do not guess or change the live endpoint during this review.
+8. Run browser smoke tests for request submission, PIN lookup, admin login, admin status update, CSV export, and customer offer actions. Do not edit or deploy the live `index.html` directly.
+9. Only after owner approval, schedule production migration/function deployment. Do not toggle Verify JWT blindly: both Edge Functions validate Firebase identity/credentials in application code and need the gateway setting documented for their exact deployment.
 
 ## API
 POST `/functions/v1/customer-offers`:
@@ -57,4 +58,4 @@ Responses never include admin notes, PIN hashes, customer UID, or internal event
 - The existing customer lookup function source is changed on this feature branch only to include requestId; production remains unchanged.
 
 ## Remaining release gates
-The integration is committed on this isolated branch but has not been built or run against staging. The SQL migration has had a static source review and one SQL quoting defect was corrected; it has not been executed by PostgreSQL. The existing function slug mismatch is still a release blocker until confirmed in Supabase. Apply the migration and deploy the two Edge Functions only in a separate staging Supabase project after resolving that slug, then complete the full test matrix. Production deployment, migration, PR merge, and any live-site change require the owner's explicit approval.
+The integration is committed on this isolated branch but has not been built or run against staging. The SQL migration has had a static source review, including a corrected SQL dollar-quoting defect and stricter validation/concurrency handling; it has not been executed by PostgreSQL. The frontend module passed a JavaScript syntax parse; Edge Function type-checking and live integration tests have not run. The existing function slug mismatch is still a release blocker until confirmed in Supabase. Apply the migration and deploy the two Edge Functions only in a separate staging Supabase project after resolving that slug, then complete the full test matrix. Production deployment, migration, PR merge, and any live-site change require the owner's explicit approval.
