@@ -10,7 +10,7 @@ This is an additive, un-deployed feature branch. It does not modify `main`, the 
 - Customer retrieves offers using the existing mobile + PIN credential.
 - Customer can accept or reject only an active, unexpired offer.
 - Decisions are serialized in a database transaction via a security-definer RPC; repeated decisions return the current status and cannot overwrite it.
-- Service-role-only database access; no service key in browser code.
+- Service-role-only database access; the private request mirror explicitly grants only SELECT/INSERT/UPDATE to `service_role`; offer writes are restricted to security-definer RPCs; no service key in browser code.
 - Reuses the existing PIN hash and lookup rate limiter. The existing customer lookup source is minimally updated on this feature branch to return the matching request ID and use the same platform IP source for rate limiting.
 
 ## Files
@@ -24,9 +24,9 @@ This is an additive, un-deployed feature branch. It does not modify `main`, the 
 4. Apply the prerequisite base migration `202612230001_customer_request_access.sql` and confirm `customer_requests_private` plus `consume_customer_lookup` exist in staging.
 5. Apply the additive offer migration `202612240001_customer_offers.sql` in staging.
 6. Deploy function under exact slug `customer-offers`; set only the required existing server secrets (`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `PIN_PEPPER`) in staging. Deploy with Supabase JWT gateway verification disabled for this function (`--no-verify-jwt` / `verify_jwt = false`) because the admin path validates Firebase ID tokens itself and the customer path validates mobile + PIN. Do not disable verification on the existing production function.
-7. Run the test matrix below.
-8. Deploy the branch's updated existing lookup function under the exact confirmed slug, with the Firebase-token verification setting matching the existing code; then run browser smoke tests for request submission, PIN lookup, admin login, admin status update, CSV export, and customer offer actions. Do not edit or deploy the live `index.html` directly.
-9. Only after owner approval, schedule production migration/function deployment. Do not toggle Verify JWT blindly: both Edge Functions validate Firebase identity/credentials in application code and need the gateway setting documented for their exact deployment.
+8. Run the test matrix below.
+9. Deploy the branch's updated existing lookup function under the exact confirmed slug, with the Firebase-token verification setting matching the existing code; then run browser smoke tests for request submission, PIN lookup, admin login, admin status update, CSV export, and customer offer actions. Do not edit or deploy the live `index.html` directly.
+10. Only after owner approval, schedule production migration/function deployment. Do not toggle Verify JWT blindly: both Edge Functions validate Firebase identity/credentials in application code and need the gateway setting documented for their exact deployment.
 
 ## API
 POST `/functions/v1/customer-offers`:
