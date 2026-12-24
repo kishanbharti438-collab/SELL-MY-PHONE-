@@ -62,12 +62,13 @@ jobs:
           assert '.hasOnly(["status", "offerPrice", "inspectionResult"])' in rules
           assert "AdminPrivateNotes" in html and "migrateAdminNotes" in html
           assert "deleteField()" in html
-          assert "amount between 1 and 1000000" in Path("supabase/migrations/202612240001_customer_offers.sql").read_text(encoding="utf-8")
+          migration = Path("supabase/migrations/202612240001_customer_offers.sql").read_text(encoding="utf-8")
+          assert "amount_inr integer not null check (amount_inr between 1 and 1000000)" in migration
           assert "p_amount_inr > 1000000" in Path("supabase/migrations/202612240001_customer_offers.sql").read_text(encoding="utf-8")
-          assert "amount > 1000000" in offers
           assert "resource.data.customerUid == request.auth.uid" in rules
           assert 'allow update: if isAdmin()' in rules
           offers = Path("supabase/functions/customer-offers/index.ts").read_text(encoding="utf-8")
+          assert "amount > 1000000" in offers
           assert '"Cache-Control": "no-store"' in source
           assert '"Cache-Control": "no-store"' in offers
           assert "function db()" in source and "function db()" in offers
