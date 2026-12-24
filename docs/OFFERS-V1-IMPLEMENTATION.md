@@ -15,15 +15,19 @@ This is an additive, un-deployed feature branch. It does not modify `main`, the 
 
 ## Files
 - `supabase/migrations/202612240001_customer_offers.sql`
+- `supabase/migrations/202612240002_customer_request_access_service_role_grants.sql`
 - `supabase/functions/customer-offers/index.ts`
+- `supabase/tests/offers-v1-postgres.sql`
+- `.github/workflows/offers-v1-checks.yml`
 
 ## Deployment plan (not performed)
 1. Review SQL and function source.
 2. Prepare a separate Supabase staging project and non-production Firebase test user with dummy customer data only.
 3. Resolve the existing function-name mismatch before staging: the website currently calls `/functions/v1/clever-handler`, while the repository/setup guide names `customer-request-access`. Confirm the actual deployed slug in the Supabase dashboard; do not guess or change the live endpoint during this review.
 4. Apply the prerequisite base migration `202612230001_customer_request_access.sql` and confirm `customer_requests_private` plus `consume_customer_lookup` exist in staging.
-5. Apply the additive offer migration `202612240001_customer_offers.sql` in staging.
-6. Deploy function under exact slug `customer-offers`; set only the required existing server secrets (`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `PIN_PEPPER`) in staging. Deploy with Supabase JWT gateway verification disabled for this function (`--no-verify-jwt` / `verify_jwt = false`) because the admin path validates Firebase ID tokens itself and the customer path validates mobile + PIN. Do not disable verification on the existing production function.
+5. Apply `202612240002_customer_request_access_service_role_grants.sql` to explicitly grant only SELECT/INSERT/UPDATE on the private request mirror to `service_role`. This is required for projects using Supabase's secure default grants.
+6. Apply the additive offers migration `202612240001_customer_offers.sql`.
+7. Deploy function under exact slug `customer-offers`; set only the required server secrets (`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `PIN_PEPPER`) in staging. Deploy with Supabase JWT gateway verification disabled for this function (`--no-verify-jwt` / `verify_jwt = false`) because the admin path validates Firebase ID tokens itself and the customer path validates mobile + PIN. Do not disable verification on the existing production function.
 8. Run the test matrix below.
 9. Deploy the branch's updated existing lookup function under the exact confirmed slug, with the Firebase-token verification setting matching the existing code; then run browser smoke tests for request submission, PIN lookup, admin login, admin status update, CSV export, and customer offer actions. Do not edit or deploy the live `index.html` directly.
 10. Only after owner approval, schedule production migration/function deployment. Do not toggle Verify JWT blindly: both Edge Functions validate Firebase identity/credentials in application code and need the gateway setting documented for their exact deployment.
