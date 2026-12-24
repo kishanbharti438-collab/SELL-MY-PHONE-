@@ -586,6 +586,24 @@ function renderRequests(){
     finally{sendOffer.disabled=false;sendOffer.textContent="ग्राहक को सुरक्षित ऑफर भेजें";}
    });
    card.append(validity,sendOffer);
+   const historyBox=document.createElement("div");historyBox.className="result";historyBox.style.marginTop="8px";
+   const historyButton=document.createElement("button");historyButton.type="button";historyButton.className="secondary";historyButton.textContent="ऑफर / ग्राहक का निर्णय देखें";
+   historyButton.addEventListener("click",async()=>{
+    historyButton.disabled=true;historyBox.textContent="ऑफर रिकॉर्ड लोड हो रहे हैं...";
+    try{
+     const data=await callCustomerOffers("admin_get_offers",{requestId:r.id});
+     historyBox.innerHTML="";
+     if(!data.offers?.length){historyBox.textContent="इस रिक्वेस्ट पर अभी कोई सुरक्षित ऑफर रिकॉर्ड नहीं है।";return;}
+     data.offers.forEach(o=>{
+      const line=document.createElement("p");
+      const statusNames={sent:"ग्राहक का जवाब बाकी",accepted:"ग्राहक ने स्वीकार किया",rejected:"ग्राहक ने अस्वीकार किया",expired:"समय समाप्त",superseded:"नई ऑफर से बदली गई"};
+      line.textContent="₹"+o.amount_inr+" — "+(statusNames[o.status]||o.status)+" | भेजी: "+new Date(o.created_at).toLocaleString("hi-IN")+" | अंतिम समय: "+new Date(o.expires_at).toLocaleString("hi-IN")+(o.decided_at?" | निर्णय: "+new Date(o.decided_at).toLocaleString("hi-IN"):"");
+      historyBox.appendChild(line);
+     });
+    }catch(err){historyBox.textContent="ऑफर रिकॉर्ड नहीं खुला: "+err.message;}
+    finally{historyButton.disabled=false;}
+   });
+   historyBox.appendChild(historyButton);card.appendChild(historyBox);
    const inspectionLabel=document.createElement("label");
    inspectionLabel.textContent="मोबाइल जाँच का नतीजा";inspectionLabel.style.display="block";inspectionLabel.style.marginTop="10px";
    const inspectionSelect=document.createElement("select");
