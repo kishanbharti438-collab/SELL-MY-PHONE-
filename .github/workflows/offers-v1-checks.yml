@@ -107,6 +107,19 @@ jobs:
           Path("/tmp/sell-my-phone.mjs").write_text(html[start:end], encoding="utf-8")
           PY
           node --check /tmp/sell-my-phone.mjs
+      - name: Parse account page JavaScript
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          for name in ("auth.html", "dashboard.html", "reset-password.html"):
+              html = Path(name).read_text(encoding="utf-8")
+              scripts = re.findall(r'<script type="module">(.*?)</script>', html, re.S)
+              assert scripts, f"No module script found in {name}"
+              for i, script in enumerate(scripts):
+                  Path(f"/tmp/{name}-{i}.mjs").write_text(script, encoding="utf-8")
+          PY
+          for file in /tmp/auth.html-*.mjs /tmp/dashboard.html-*.mjs /tmp/reset-password.html-*.mjs; do node --check "$file"; done
       - name: Install PostgreSQL client
         run: |
           sudo apt-get update
