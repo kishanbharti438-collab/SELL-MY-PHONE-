@@ -36,7 +36,8 @@ function safeEqual(a: string, b: string) {
   return diff === 0;
 }
 async function verifyPin(mobile: string, pin: string, ip: string, requestId: string) {
-  if (!/^\d{10}$/.test(mobile) || !/^\d{6}$/.test(pin)) throw new Error("INVALID_CREDENTIALS");
+  if (!/^\d{10}$/.test(mobile) || !/^\d{6}$/.test(pin)
+      || !/^[A-Za-z0-9_-]{10,150}$/.test(requestId)) throw new Error("INVALID_CREDENTIALS");
   const limiterKey = await hashPin(mobile, ip.slice(0, 80));
   const { data: allowed, error: limitError } = await supabase.rpc("consume_customer_lookup", { p_lookup_key: limiterKey });
   if (limitError) throw limitError;
@@ -53,7 +54,8 @@ async function verifyPin(mobile: string, pin: string, ip: string, requestId: str
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return reply({ error: "Method not allowed" }, 405);
-  if (!pepper) return reply({ error: "Server is not configured" }, 500);
+  if (!pepper || !Deno.env.get("SUPABASE_URL") || !Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"))
+    return reply({ error: "Server is not configured" }, 500);
   try {
     const body = await req.json();
     const action = String(body?.action || "");
@@ -81,7 +83,9 @@ Deno.serve(async (req) => {
     if (action === "get_offers" || action === "decide_offer") {
       const mobile = String(body.mobile || "");
       const pin = String(body.pin || "");
-      const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+      const ip = req.headers.get("cf-connecting-ip")
+        || req.headers.get("x-forwarded-for")?.split(",")[0]?.trim()
+        || "unknown";
       const requestId = String(body.requestId || "");
       const request = await verifyPin(mobile, pin, ip, requestId);
       if (requestId !== request.request_id) return reply({ error: "Invalid request" }, 404);
