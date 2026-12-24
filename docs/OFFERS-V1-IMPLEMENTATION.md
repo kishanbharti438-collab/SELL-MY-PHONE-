@@ -63,11 +63,11 @@ Responses never include admin notes, PIN hashes, customer UID, or internal event
 - The existing customer lookup function source is changed on this feature branch only to include requestId; production remains unchanged.
 
 ## Verification completed on the isolated branch
-The GitHub Actions check completed successfully on commit `9ae476c7d453fbed0a45966f0eafc5af9467f071`:
+The GitHub Actions check completed successfully on commit `85f9b8b4487529b3566d371979f28de1540d80dd`:
 - Deno type-check passed for both Edge Functions.
 - Node syntax parse passed for the frontend JavaScript module.
-- Both the prerequisite customer-access migration and the new offers migration executed successfully on an ephemeral PostgreSQL 16 database.
-- PostgreSQL integration tests passed for offer creation, superseding, customer acceptance, rejection not overwriting an earlier decision, expiry, audit-event creation, and database-role privileges.
+- The prerequisite customer-access migration, explicit `service_role` grants migration, and new offers migration executed successfully on an ephemeral PostgreSQL 16 database.
+- PostgreSQL integration tests passed for private request mirror read/upsert/update permissions, offer creation, superseding, customer acceptance, rejection not overwriting an earlier decision, expiry, audit-event creation, and database-role privileges.
 - API roles cannot directly write offer rows or read/mutate event rows; the service role reads offers and invokes the restricted RPCs.
 
 These checks are not a Supabase staging deployment and do not validate Firebase token behavior against the real Firebase project, the actual Supabase Edge Function gateway settings, or browser end-to-end behavior.
