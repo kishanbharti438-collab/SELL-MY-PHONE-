@@ -132,7 +132,7 @@ jobs:
           create role service_role nologin bypassrls;
           create extension if not exists pgcrypto;
           create schema auth;
-          create table auth.users (id uuid primary key, email text);
+          create table auth.users (id uuid primary key, email text, raw_user_meta_data jsonb not null default '{}'::jsonb);
           create or replace function auth.uid() returns uuid language sql stable
           as 'select nullif(current_setting(''request.jwt.claim.sub'', true), '''')::uuid';
           grant usage on schema auth to authenticated;
@@ -144,7 +144,10 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/202612230002_customer_request_access_service_role_grants.sql
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/202612240001_customer_offers.sql
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/202612240002_profiles.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/202612240003_profiles_privilege_hardening.sql
       - name: Test offer lifecycle and database permissions
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/offers-v1-postgres.sql
       - name: Test profile row-level security
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/profiles-rls.sql
+      - name: Test profile privilege hardening and signup trigger
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/profiles-hardening.sql
