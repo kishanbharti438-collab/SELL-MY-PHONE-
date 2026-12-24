@@ -154,7 +154,7 @@ returns integer
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 declare
   v_count integer := 0;
   v_old record;
@@ -171,7 +171,7 @@ begin
   end loop;
   return v_count;
 end;
-$;
+$$;
 
 revoke all on function public.create_customer_offer(text,text,integer,timestamptz,text) from public, anon, authenticated;
 revoke all on function public.decide_customer_offer(uuid,text,text,text,text) from public, anon, authenticated;
