@@ -11,7 +11,7 @@ This is an additive, un-deployed feature branch. It does not modify `main`, the 
 - Customer can accept or reject only an active, unexpired offer.
 - Decisions are serialized in a database transaction via a security-definer RPC; repeated decisions return the current status and cannot overwrite it.
 - Service-role-only database access; no service key in browser code.
-- Reuses existing PIN hash and lookup rate limiter without changing the existing lookup function.
+- Reuses the existing PIN hash and lookup rate limiter. The existing customer lookup source is minimally updated on this feature branch to return the matching request ID and use the same platform IP source for rate limiting.
 
 ## Files
 - `supabase/migrations/202612240001_customer_offers.sql`
@@ -23,14 +23,15 @@ This is an additive, un-deployed feature branch. It does not modify `main`, the 
 3. Apply the additive migration in staging.
 4. Deploy function under exact slug `customer-offers`; set only the required existing server secrets (`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `PIN_PEPPER`) in staging. Deploy with Supabase JWT gateway verification disabled for this function (`--no-verify-jwt` / `verify_jwt = false`) because the admin path validates Firebase ID tokens itself and the customer path validates mobile + PIN. Do not disable verification on the existing production function.
 5. Run the test matrix below.
-6. Only after owner approval, schedule production migration/function deployment. Do not toggle Verify JWT blindly: the function verifies Firebase JWT itself, matching the existing function's pattern.
-7. Integrate UI in a separate reviewed change. Do not edit live `index.html` directly.
+6. Before staging, resolve the existing function-name mismatch: the website currently calls `/functions/v1/clever-handler`, while the repository/setup guide names `customer-request-access`. Confirm the deployed slug in the Supabase dashboard and deploy the matching branch source under that exact slug. Do not guess or change the live endpoint during this review.
+7. Run browser smoke tests for request submission, PIN lookup, admin login, admin status update, CSV export, and customer offer actions. Do not edit or deploy the live `index.html` directly.
+8. Only after owner approval, schedule production migration/function deployment. Do not toggle Verify JWT blindly: both Edge Functions validate Firebase identity/credentials in application code and need the gateway setting documented for their exact deployment.
 
 ## API
 POST `/functions/v1/customer-offers`:
 - Admin: `{action:"create_offer", requestId, mobile, amountInr, validDays?}` with Firebase bearer token.
 - Customer: `{action:"get_offers", mobile, pin, requestId}`.
-- Customer: `{action:"decide_offer", mobile, pin, requestId?, offerId, decision:"accepted"|"rejected"}`.
+- Customer: `{action:"decide_offer", mobile, pin, requestId, offerId, decision:"accepted"|"rejected"}`.
 
 Responses never include admin notes, PIN hashes, customer UID, or internal event data.
 
@@ -55,4 +56,4 @@ Responses never include admin notes, PIN hashes, customer UID, or internal event
 - The existing customer lookup function source is changed on this feature branch only to include requestId; production remains unchanged.
 
 ## Remaining release gates
-The integration is committed on this isolated branch but has not been built or run against staging. Review the SQL/function code, apply the migration and deploy both Edge Functions in a separate staging Supabase project, then complete the test matrix. Production deployment, migration, PR merge, and any live-site change require the owner's explicit approval.
+The integration is committed on this isolated branch but has not been built or run against staging. The SQL migration has had a static source review and one SQL quoting defect was corrected; it has not been executed by PostgreSQL. The existing function slug mismatch is still a release blocker until confirmed in Supabase. Apply the migration and deploy the two Edge Functions only in a separate staging Supabase project after resolving that slug, then complete the full test matrix. Production deployment, migration, PR merge, and any live-site change require the owner's explicit approval.
