@@ -577,7 +577,7 @@ function renderRequests(){
    sendOffer.addEventListener("click",async()=>{
     const amount=Number(offerInput.value);
     if(!Number.isSafeInteger(amount)||amount<=0){msg("adminMessage","पहले सही ऑफर कीमत भरें।");return;}
-    if(!r.id||!/^\\d{10}$/.test(String(r.mobile||""))){msg("adminMessage","रिक्वेस्ट ID या मोबाइल नंबर सही नहीं है।");return;}
+    if(!r.id||!/^[0-9]{10}$/.test(String(r.mobile||""))){msg("adminMessage","रिक्वेस्ट ID या मोबाइल नंबर सही नहीं है।");return;}
     sendOffer.disabled=true;sendOffer.textContent="ऑफर भेजी जा रही है...";
     try{
      await callCustomerOffers("create_offer",{requestId:r.id,mobile:String(r.mobile),amountInr:amount,validDays:Number(validity.value)});
