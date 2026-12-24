@@ -53,6 +53,9 @@ jobs:
           assert sql.count("$$;") == 3, "Unbalanced PL/pgSQL dollar quoting"
           assert "alter table public.customer_offers enable row level security" in sql
           assert "alter table public.customer_offer_events enable row level security" in sql
+          assert "revoke all on public.customer_offers from public, anon, authenticated, service_role" in sql
+          assert "revoke all on public.customer_offer_events from public, anon, authenticated, service_role" in sql
+          assert "grant select on public.customer_offers to service_role" in sql
           assert "grant execute on function public.create_customer_offer" in sql
           assert "grant execute on function public.decide_customer_offer" in sql
           assert "grant execute on function public.expire_customer_offers" in sql
