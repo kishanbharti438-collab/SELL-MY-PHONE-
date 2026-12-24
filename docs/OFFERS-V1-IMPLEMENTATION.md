@@ -45,18 +45,18 @@ Responses never include admin notes, PIN hashes, customer UID, or internal event
 ## Required staging test matrix
 1. Admin token missing, unverified, or wrong email => denied.
 2. PIN registration with a missing request, another customer's request ID, mismatched UID, or mismatched mobile => denied.
-2. Valid admin, unknown request/mobile mismatch, invalid amount, and expiry outside 1–30 days => denied.
-3. Valid admin offer => one active offer and `offer_sent` event.
-4. New offer on same request => previous active offer superseded and event retained.
-5. Correct mobile + PIN => only that request's offers returned; wrong PIN/mobile => denied.
-6. Customer accepts active offer => status accepted, timestamp set, event written.
-7. Customer rejects active offer => status rejected, timestamp set, event written.
-8. Expired offer => cannot be accepted/rejected; status becomes expired.
-9. Repeat or race accept/reject => first valid decision wins; later request cannot overwrite it.
-10. Non-admin request for admin offer history => denied.
-11. Anonymous direct table access => denied.
-12. Existing customer request submission, PIN lookup, admin update, and live site smoke tests remain unchanged.
-13. Verify no logs expose PINs, tokens, secrets, or personal request payloads.
+3. Valid admin, unknown request/mobile mismatch, invalid amount, and expiry outside 1–30 days => denied.
+4. Valid admin offer => one active offer and `offer_sent` event.
+5. New offer on same request => previous active offer superseded and event retained.
+6. Correct mobile + PIN => only that request's offers returned; wrong PIN/mobile => denied.
+7. Customer accepts active offer => status accepted, timestamp set, event written.
+8. Customer rejects active offer => status rejected, timestamp set, event written.
+9. Expired offer => cannot be accepted/rejected; status becomes expired.
+10. Repeat or race accept/reject => first valid decision wins; later request cannot overwrite it.
+11. Non-admin request for admin offer history => denied.
+12. Anonymous direct table access => denied.
+13. Existing customer request submission, PIN lookup, admin update, CSV export, and live site regression checks remain unchanged.
+14. Verify no logs expose PINs, tokens, secrets, or personal request payloads.
 
 ## Website integration now present on this branch
 - Admin request cards include an offer validity selector, a secure-offer action, and an admin-only offer/decision history panel. This action calls the new Edge Function; it does not replace the legacy offerPrice field or status-save action.
