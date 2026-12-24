@@ -261,7 +261,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 import {
  getFirestore, collection, addDoc, getDocs, query, where,
- doc, updateDoc, setDoc, deleteField, serverTimestamp
+ doc, updateDoc, setDoc, deleteField, serverTimestamp, writeBatch
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -535,8 +535,10 @@ window.migrateAdminNotes=async function(){
     const privateRecord={requestId:item.id,note:privateNote,updatedAt:serverTimestamp()};
     // Preserve unexpected legacy values as a backup instead of silently discarding them.
     if(typeof data.adminNote!=="string")privateRecord.legacyAdminNote=data.adminNote;
-    await setDoc(doc(db,"AdminPrivateNotes",item.id),privateRecord);
-    await updateDoc(doc(db,"Requests",item.id),{adminNote:deleteField()});
+    const batch=writeBatch(db);
+    batch.set(doc(db,"AdminPrivateNotes",item.id),privateRecord);
+    batch.update(doc(db,"Requests",item.id),{adminNote:deleteField()});
+    await batch.commit();
     moved++;
    }catch(error){failed++;console.error("Private note migration failed for",item.id,error);}
   }
@@ -668,8 +670,10 @@ function renderRequests(){
       const offerPrice=offerText==="" ? null : Number(offerText);
       if(offerText!=="" && (!Number.isSafeInteger(offerPrice)||offerPrice<1||offerPrice>1000000)) throw new Error("ऑफर कीमत ₹1 से ₹10,00,000 के बीच पूरी संख्या में लिखें।");
       const adminNote=noteInput.value.trim();
-      await setDoc(doc(db,"AdminPrivateNotes",r.id),{requestId:r.id,note:adminNote,updatedAt:serverTimestamp()});
-      await updateDoc(doc(db,"Requests",r.id),{status:select.value,offerPrice,inspectionResult:inspectionSelect.value});
+      const batch=writeBatch(db);
+      batch.set(doc(db,"AdminPrivateNotes",r.id),{requestId:r.id,note:adminNote,updatedAt:serverTimestamp()});
+      batch.update(doc(db,"Requests",r.id),{status:select.value,offerPrice,inspectionResult:inspectionSelect.value});
+      await batch.commit();
       try{await callCustomerAccess("sync",{requestId:r.id,payload:{...r,status:select.value,offerPrice,inspectionResult:inspectionSelect.value}});}
       catch(syncError){console.error("Customer status mirror sync pending:",syncError);}
       r.status=select.value;r.offerPrice=offerPrice;r.inspectionResult=inspectionSelect.value;r.adminNote=adminNote;
