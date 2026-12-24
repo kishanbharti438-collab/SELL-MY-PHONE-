@@ -45,6 +45,16 @@ jobs:
         run: |
           deno check supabase/functions/customer-request-access/index.ts
           deno check supabase/functions/customer-offers/index.ts
+      - name: Check PIN registration ownership guard
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          source = Path("supabase/functions/customer-request-access/index.ts").read_text(encoding="utf-8")
+          assert "verifyOwnRequest(token, requestId, mobile, String(user.sub))" in source
+          assert "firestore.googleapis.com/v1/projects/" in source
+          assert "document?.fields?.customerUid?.stringValue" in source
+          assert "document?.fields?.mobile?.stringValue" in source
+          PY
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
