@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - "index.html"
+      - "firestore.rules"
+      - "docs/firestore-rules-phase1-interim.rules"
       - "supabase/functions/**"
       - "supabase/migrations/**"
       - "supabase/tests/**"
@@ -62,6 +64,10 @@ jobs:
           assert '.hasOnly(["status", "offerPrice", "inspectionResult"])' in rules
           assert "AdminPrivateNotes" in html and "migrateAdminNotes" in html
           assert "deleteField()" in html
+          assert "legacyAdminNote" in html
+          interim = Path("docs/firestore-rules-phase1-interim.rules").read_text(encoding="utf-8")
+          assert 'affectedKeys().hasOnly(["adminNote"])' in interim
+          assert '!("adminNote" in request.resource.data)' in interim
           migration = Path("supabase/migrations/202612240001_customer_offers.sql").read_text(encoding="utf-8")
           assert "amount_inr integer not null check (amount_inr between 1 and 1000000)" in migration
           assert "p_amount_inr > 1000000" in Path("supabase/migrations/202612240001_customer_offers.sql").read_text(encoding="utf-8")
