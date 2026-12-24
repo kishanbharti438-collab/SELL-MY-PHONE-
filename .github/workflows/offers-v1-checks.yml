@@ -58,6 +58,13 @@ jobs:
           rules = Path("firestore.rules").read_text(encoding="utf-8")
           assert "customerUid:auth.currentUser.uid" in html
           assert "request.resource.data.customerUid == request.auth.uid" in rules
+          assert "AdminPrivateNotes" in rules and "allow read, write: if isAdmin()" in rules
+          assert '.hasOnly(["status", "offerPrice", "inspectionResult"])' in rules
+          assert "AdminPrivateNotes" in html and "migrateAdminNotes" in html
+          assert "deleteField()" in html
+          assert "amount between 1 and 1000000" in Path("supabase/migrations/202612240001_customer_offers.sql").read_text(encoding="utf-8")
+          assert "p_amount_inr > 1000000" in Path("supabase/migrations/202612240001_customer_offers.sql").read_text(encoding="utf-8")
+          assert "amount > 1000000" in offers
           assert "resource.data.customerUid == request.auth.uid" in rules
           assert 'allow update: if isAdmin()' in rules
           offers = Path("supabase/functions/customer-offers/index.ts").read_text(encoding="utf-8")
