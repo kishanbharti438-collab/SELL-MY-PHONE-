@@ -1,4 +1,4 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { createRemoteJWKSet, jwtVerify } from "https://deno.land/x/jose@v5.9.6/index.ts";
 
 const PROJECT_ID = "sell-my-phone-f9025";
@@ -12,12 +12,12 @@ const cors = {
   "Cache-Control": "no-store"
 };
 const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: cors });
-let supabase: ReturnType<typeof createClient> | undefined;
+let supabase: SupabaseClient<any> | undefined;
 function db() {
   const url = Deno.env.get("SUPABASE_URL");
   const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!url || !key) throw new Error("SERVER_NOT_CONFIGURED");
-  if (!supabase) supabase = createClient(url, key);
+  if (!supabase) supabase = createClient<any>(url, key);
   return supabase;
 }
 const pepper = Deno.env.get("PIN_PEPPER");
