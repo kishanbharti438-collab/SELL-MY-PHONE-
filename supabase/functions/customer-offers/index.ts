@@ -42,7 +42,7 @@ async function verifyPin(mobile: string, pin: string, ip: string) {
   if (limitError) throw limitError;
   if (!allowed) throw new Error("RATE_LIMITED");
   const { data, error } = await supabase.from("customer_requests_private")
-    .select("request_id,mobile,pin_hash").eq("mobile", mobile).limit(20);
+    .select("request_id,mobile,pin_hash").eq("mobile", mobile).eq("request_id", requestId).limit(1);
   if (error) throw error;
   const wanted = await hashPin(mobile, pin);
   const match = (data || []).find(row => safeEqual(String(row.pin_hash), wanted));
@@ -82,8 +82,8 @@ Deno.serve(async (req) => {
       const mobile = String(body.mobile || "");
       const pin = String(body.pin || "");
       const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-      const request = await verifyPin(mobile, pin, ip);
-      const requestId = String(body.requestId || request.request_id);
+      const requestId = String(body.requestId || "");
+      const request = await verifyPin(mobile, pin, ip, requestId);
       if (requestId !== request.request_id) return reply({ error: "Invalid request" }, 404);
 
       if (action === "get_offers") {
