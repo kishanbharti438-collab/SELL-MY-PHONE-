@@ -21,7 +21,7 @@ This is an additive, un-deployed feature branch. It does not modify `main`, the 
 1. Review SQL and function source.
 2. Test in a separate Supabase staging project with a non-production Firebase test user and dummy request/PIN.
 3. Apply the additive migration in staging.
-4. Deploy function under exact slug `customer-offers`; set only the required existing server secrets (`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `PIN_PEPPER`) in staging.
+4. Deploy function under exact slug `customer-offers`; set only the required existing server secrets (`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `PIN_PEPPER`) in staging. Deploy with Supabase JWT gateway verification disabled for this function (`--no-verify-jwt` / `verify_jwt = false`) because the admin path validates Firebase ID tokens itself and the customer path validates mobile + PIN. Do not disable verification on the existing production function.
 5. Run the test matrix below.
 6. Only after owner approval, schedule production migration/function deployment. Do not toggle Verify JWT blindly: the function verifies Firebase JWT itself, matching the existing function's pattern.
 7. Integrate UI in a separate reviewed change. Do not edit live `index.html` directly.
