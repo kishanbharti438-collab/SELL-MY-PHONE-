@@ -576,7 +576,7 @@ function renderRequests(){
    const sendOffer=document.createElement("button");sendOffer.type="button";sendOffer.className="green";sendOffer.textContent="ग्राहक को सुरक्षित ऑफर भेजें";sendOffer.style.marginTop="8px";
    sendOffer.addEventListener("click",async()=>{
     const amount=Number(offerInput.value);
-    if(!Number.isSafeInteger(amount)||amount<=0){msg("adminMessage","पहले सही ऑफर कीमत भरें।");return;}
+    if(!Number.isSafeInteger(amount)||amount<1||amount>1000000){msg("adminMessage","ऑफर कीमत ₹1 से ₹10,00,000 के बीच पूरी संख्या में लिखें।");return;}
     if(!r.id||!/^[0-9]{10}$/.test(String(r.mobile||""))){msg("adminMessage","रिक्वेस्ट ID या मोबाइल नंबर सही नहीं है।");return;}
     sendOffer.disabled=true;sendOffer.textContent="ऑफर भेजी जा रही है...";
     try{
