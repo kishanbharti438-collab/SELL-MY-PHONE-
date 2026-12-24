@@ -26,7 +26,15 @@ async function verifyFirebase(req: Request) {
     issuer: `https://securetoken.google.com/${PROJECT_ID}`,
     audience: PROJECT_ID
   });
-  return payload;
+  return { payload, token };
+}
+async function verifyOwnRequest(token: string, requestId: string, mobile: string, uid: string) {
+  const url = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents/Requests/${encodeURIComponent(requestId)}`;
+  const response = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+  if (!response.ok) return false;
+  const document = await response.json();
+  return document?.fields?.customerUid?.stringValue === uid
+    && document?.fields?.mobile?.stringValue === mobile;
 }
 async function hashPin(mobile: string, pin: string) {
   const bytes = new TextEncoder().encode(`${pepper}:${mobile}:${pin}`);
@@ -49,14 +57,15 @@ Deno.serve(async (req) => {
     const action = body?.action;
 
     if (action === "register") {
-      const user = await verifyFirebase(req);
-      // Any valid Firebase account may register its own request; UID ownership is enforced below.
+      const { payload: user, token } = await verifyFirebase(req);
       const requestId = String(body.requestId || "");
       const mobile = String(body.mobile || "");
       const pin = String(body.pin || "");
       if (!/^[A-Za-z0-9_-]{10,150}$/.test(requestId) || !/^\d{10}$/.test(mobile) || !/^\d{6}$/.test(pin))
         return reply({ error: "Invalid request details" }, 400);
       if (String(user.sub) !== String(body.customerUid || "")) return reply({ error: "User mismatch" }, 403);
+      if (!await verifyOwnRequest(token, requestId, mobile, String(user.sub)))
+        return reply({ error: "Request ownership could not be verified" }, 403);
       const { error } = await supabase.from("customer_requests_private").upsert({
         request_id: requestId, mobile, customer_uid: String(user.sub),
         pin_hash: await hashPin(mobile, pin), safe_payload: safePayload(body.payload && typeof body.payload === "object" ? body.payload : {}), updated_at: new Date().toISOString()
@@ -66,7 +75,7 @@ Deno.serve(async (req) => {
     }
 
     if (action === "sync") {
-      const user = await verifyFirebase(req);
+      const { payload: user } = await verifyFirebase(req);
       if (user.email !== ADMIN_EMAIL || user.email_verified !== true) return reply({ error: "Admin only" }, 403);
       const requestId = String(body.requestId || "");
       const payload = body.payload && typeof body.payload === "object" ? body.payload : {};
