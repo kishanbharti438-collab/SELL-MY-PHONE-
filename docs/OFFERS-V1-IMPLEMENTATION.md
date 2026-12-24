@@ -58,5 +58,15 @@ Responses never include admin notes, PIN hashes, customer UID, or internal event
 - Existing lookup and admin status workflows remain in place. No offer API writes directly from the browser to the database.
 - The existing customer lookup function source is changed on this feature branch only to include requestId; production remains unchanged.
 
+## Verification completed on the isolated branch
+The GitHub Actions check completed successfully on commit `9ae476c7d453fbed0a45966f0eafc5af9467f071`:
+- Deno type-check passed for both Edge Functions.
+- Node syntax parse passed for the frontend JavaScript module.
+- Both the prerequisite customer-access migration and the new offers migration executed successfully on an ephemeral PostgreSQL 16 database.
+- PostgreSQL integration tests passed for offer creation, superseding, customer acceptance, rejection not overwriting an earlier decision, expiry, audit-event creation, and database-role privileges.
+- API roles cannot directly write offer rows or read/mutate event rows; the service role reads offers and invokes the restricted RPCs.
+
+These checks are not a Supabase staging deployment and do not validate Firebase token behavior against the real Firebase project, the actual Supabase Edge Function gateway settings, or browser end-to-end behavior.
+
 ## Remaining release gates
-The integration is committed on this isolated branch but has not been built or run against staging. The SQL migration has had a static source review, including a corrected SQL dollar-quoting defect and stricter validation/concurrency handling; it has not been executed by PostgreSQL. The frontend module passed a JavaScript syntax parse; Edge Function type-checking and live integration tests have not run. The existing function slug mismatch is still a release blocker until confirmed in Supabase. Apply the migration and deploy the two Edge Functions only in a separate staging Supabase project after resolving that slug, then complete the full test matrix. Production deployment, migration, PR merge, and any live-site change require the owner's explicit approval.
+The existing function slug mismatch remains a release blocker until the deployed Supabase slug is confirmed: the website calls `/functions/v1/clever-handler`, while the repository/setup guide names `customer-request-access`. Confirm the deployed slug and JWT gateway setting in Supabase before staging; do not guess or change the live endpoint. Next, deploy only to a separate staging Supabase project with dummy data, then complete the full browser/customer/admin regression matrix. Production deployment, production migration, PR merge, and any live-site change still require the owner's explicit approval.
