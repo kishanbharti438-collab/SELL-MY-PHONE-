@@ -62,7 +62,7 @@ begin
      or p_amount_inr <= 0
      or p_expires_at <= now()
      or p_expires_at > now() + interval '30 days'
-     or lower(p_admin_email) <> 'kishanbhari438@gmail.com' then
+     or lower(p_admin_email) <> 'kishanbharti438@gmail.com' then
     raise exception 'invalid offer details';
   end if;
 
