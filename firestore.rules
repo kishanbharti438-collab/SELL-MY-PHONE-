@@ -44,12 +44,11 @@ service cloud.firestore {
         || (
           request.auth != null
           && resource.data.customerUid == request.auth.uid
-          && !("adminNote" in resource.data)
         );
 
       allow update: if isAdmin()
         && request.resource.data.diff(resource.data).affectedKeys()
-          .hasOnly(["status", "offerPrice", "adminNote", "inspectionResult"])
+          .hasOnly(["status", "offerPrice", "inspectionResult"])
         && request.resource.data.status in [
           "जाँच बाकी", "ग्राहक से संपर्क बाकी", "ग्राहक का फोन नहीं उठा",
           "दोबारा कॉल करना है", "ग्राहक से बात हो गई", "फोटो/जानकारी माँगी",
@@ -64,13 +63,6 @@ service cloud.firestore {
             request.resource.data.offerPrice is number
             && request.resource.data.offerPrice > 0
             && request.resource.data.offerPrice <= 1000000
-          )
-        )
-        && (
-          !("adminNote" in request.resource.data)
-          || (
-            request.resource.data.adminNote is string
-            && request.resource.data.adminNote.size() <= 1000
           )
         )
         && (
