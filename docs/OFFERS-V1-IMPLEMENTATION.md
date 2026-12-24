@@ -1,7 +1,7 @@
 # Sell My Phone — Offers v1 (isolated implementation)
 
 ## Safety boundary
-This is an additive, un-deployed feature branch. It does not modify `main`, the live Pages site, Firebase `Requests`, the existing `customer-request-access` function, existing migrations, or existing Storage/RLS policies. It adds a separate Edge Function named `customer-offers` and two new tables. Do not deploy or run the migration against production until the owner reviews and explicitly approves.
+This is an additive, un-deployed feature branch. It does not modify `main`, the live Pages site, production Firebase `Requests`, the deployed Edge Functions, existing migrations, or existing Storage/RLS policies. It adds a separate Edge Function named `customer-offers`, updates the existing lookup function source on this branch only, and adds two new tables. Do not deploy or run the migration against production until the owner reviews and explicitly approves.
 
 ## Included
 - Admin-only offer creation and request-scoped decision history using a verified Firebase ID token for the configured admin.
@@ -20,12 +20,12 @@ This is an additive, un-deployed feature branch. It does not modify `main`, the 
 ## Deployment plan (not performed)
 1. Review SQL and function source.
 2. Prepare a separate Supabase staging project and non-production Firebase test user with dummy customer data only.
-3. Apply the prerequisite base migration `202612230001_customer_request_access.sql` and confirm `customer_requests_private` plus `consume_customer_lookup` exist in staging.
-4. Apply the additive offer migration `202612240001_customer_offers.sql` in staging.
-5. Deploy function under exact slug `customer-offers`; set only the required existing server secrets (`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `PIN_PEPPER`) in staging. Deploy with Supabase JWT gateway verification disabled for this function (`--no-verify-jwt` / `verify_jwt = false`) because the admin path validates Firebase ID tokens itself and the customer path validates mobile + PIN. Do not disable verification on the existing production function.
-6. Run the test matrix below.
-7. Before staging, resolve the existing function-name mismatch: the website currently calls `/functions/v1/clever-handler`, while the repository/setup guide names `customer-request-access`. Confirm the deployed slug in the Supabase dashboard and deploy the matching branch source under that exact slug. Do not guess or change the live endpoint during this review.
-8. Run browser smoke tests for request submission, PIN lookup, admin login, admin status update, CSV export, and customer offer actions. Do not edit or deploy the live `index.html` directly.
+3. Resolve the existing function-name mismatch before staging: the website currently calls `/functions/v1/clever-handler`, while the repository/setup guide names `customer-request-access`. Confirm the actual deployed slug in the Supabase dashboard; do not guess or change the live endpoint during this review.
+4. Apply the prerequisite base migration `202612230001_customer_request_access.sql` and confirm `customer_requests_private` plus `consume_customer_lookup` exist in staging.
+5. Apply the additive offer migration `202612240001_customer_offers.sql` in staging.
+6. Deploy function under exact slug `customer-offers`; set only the required existing server secrets (`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `PIN_PEPPER`) in staging. Deploy with Supabase JWT gateway verification disabled for this function (`--no-verify-jwt` / `verify_jwt = false`) because the admin path validates Firebase ID tokens itself and the customer path validates mobile + PIN. Do not disable verification on the existing production function.
+7. Run the test matrix below.
+8. Deploy the branch's updated existing lookup function under the exact confirmed slug, with the Firebase-token verification setting matching the existing code; then run browser smoke tests for request submission, PIN lookup, admin login, admin status update, CSV export, and customer offer actions. Do not edit or deploy the live `index.html` directly.
 9. Only after owner approval, schedule production migration/function deployment. Do not toggle Verify JWT blindly: both Edge Functions validate Firebase identity/credentials in application code and need the gateway setting documented for their exact deployment.
 
 ## API
@@ -47,9 +47,10 @@ Responses never include admin notes, PIN hashes, customer UID, or internal event
 7. Customer rejects active offer => status rejected, timestamp set, event written.
 8. Expired offer => cannot be accepted/rejected; status becomes expired.
 9. Repeat or race accept/reject => first valid decision wins; later request cannot overwrite it.
-10. Anonymous direct table access => denied.
-11. Existing customer request submission, PIN lookup, admin update, and live site smoke tests remain unchanged.
-12. Verify no logs expose PINs, tokens, secrets, or personal request payloads.
+10. Non-admin request for admin offer history => denied.
+11. Anonymous direct table access => denied.
+12. Existing customer request submission, PIN lookup, admin update, and live site smoke tests remain unchanged.
+13. Verify no logs expose PINs, tokens, secrets, or personal request payloads.
 
 ## Website integration now present on this branch
 - Admin request cards include an offer validity selector, a secure-offer action, and an admin-only offer/decision history panel. This action calls the new Edge Function; it does not replace the legacy offerPrice field or status-save action.
