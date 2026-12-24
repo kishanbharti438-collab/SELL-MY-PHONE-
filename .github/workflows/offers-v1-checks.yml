@@ -54,6 +54,12 @@ jobs:
           assert "firestore.googleapis.com/v1/projects/" in source
           assert "document?.fields?.customerUid?.stringValue" in source
           assert "document?.fields?.mobile?.stringValue" in source
+          html = Path("index.html").read_text(encoding="utf-8")
+          rules = Path("firestore.rules").read_text(encoding="utf-8")
+          assert "customerUid:auth.currentUser.uid" in html
+          assert "request.resource.data.customerUid == request.auth.uid" in rules
+          assert "resource.data.customerUid == request.auth.uid" in rules
+          assert 'allow update: if isAdmin()' in rules
           PY
       - name: Set up Node
         uses: actions/setup-node@v4
