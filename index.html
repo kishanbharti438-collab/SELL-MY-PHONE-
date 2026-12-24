@@ -529,14 +529,18 @@ window.migrateAdminNotes=async function(){
   let moved=0,failed=0;
   for(const item of snap.docs){
    const data=item.data();
-   if(typeof data.adminNote!=="string" || !data.adminNote.trim())continue;
+   if(!Object.prototype.hasOwnProperty.call(data,"adminNote"))continue;
    try{
-    await setDoc(doc(db,"AdminPrivateNotes",item.id),{requestId:item.id,note:data.adminNote,updatedAt:serverTimestamp()});
+    const privateNote=typeof data.adminNote==="string"?data.adminNote:"";
+    await setDoc(doc(db,"AdminPrivateNotes",item.id),{requestId:item.id,note:privateNote,updatedAt:serverTimestamp()});
     await updateDoc(doc(db,"Requests",item.id),{adminNote:deleteField()});
     moved++;
    }catch(error){failed++;console.error("Private note migration failed for",item.id,error);}
   }
-  msg("adminMessage",`पुरानी निजी टिप्पणियाँ सुरक्षित: ${moved} | त्रुटि: ${failed}. त्रुटि शून्य होने तक Firestore Rules अपडेट न करें।`);
+  const verifySnap=await getDocs(collection(db,"Requests"));
+  let remaining=0;
+  verifySnap.forEach(item=>{if(Object.prototype.hasOwnProperty.call(item.data(),"adminNote"))remaining++;});
+  msg("adminMessage",`सुरक्षित की गई: ${moved} | त्रुटि: ${failed} | अभी बाकी पुराने नोट: ${remaining}. बाकी और त्रुटि दोनों शून्य होने पर ही अंतिम Firestore Rules लागू करें।`);
   await loadRequests();
  }catch(error){msg("adminMessage","माइग्रेशन नहीं हुआ: "+error.message);}
  finally{if(button){button.disabled=false;button.textContent="पुरानी निजी टिप्पणियाँ सुरक्षित करें";}}
@@ -661,10 +665,8 @@ function renderRequests(){
       const offerPrice=offerText==="" ? null : Number(offerText);
       if(offerText!=="" && (!Number.isSafeInteger(offerPrice)||offerPrice<1||offerPrice>1000000)) throw new Error("ऑफर कीमत ₹1 से ₹10,00,000 के बीच पूरी संख्या में लिखें।");
       const adminNote=noteInput.value.trim();
-      await Promise.all([
-       updateDoc(doc(db,"Requests",r.id),{status:select.value,offerPrice,inspectionResult:inspectionSelect.value}),
-       setDoc(doc(db,"AdminPrivateNotes",r.id),{requestId:r.id,note:adminNote,updatedAt:serverTimestamp()})
-      ]);
+      await setDoc(doc(db,"AdminPrivateNotes",r.id),{requestId:r.id,note:adminNote,updatedAt:serverTimestamp()});
+      await updateDoc(doc(db,"Requests",r.id),{status:select.value,offerPrice,inspectionResult:inspectionSelect.value});
       try{await callCustomerAccess("sync",{requestId:r.id,payload:{...r,status:select.value,offerPrice,inspectionResult:inspectionSelect.value}});}
       catch(syncError){console.error("Customer status mirror sync pending:",syncError);}
       r.status=select.value;r.offerPrice=offerPrice;r.inspectionResult=inspectionSelect.value;r.adminNote=adminNote;
