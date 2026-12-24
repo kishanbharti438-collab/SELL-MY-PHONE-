@@ -48,7 +48,7 @@ service cloud.firestore {
 
       allow update: if isAdmin()
         && request.resource.data.diff(resource.data).affectedKeys()
-          .hasOnly(["status", "offerPrice", "adminNote", "inspectionResult"])
+          .hasOnly(["status", "offerPrice", "inspectionResult"])
         && request.resource.data.status in [
           "जाँच बाकी", "ग्राहक से संपर्क बाकी", "ग्राहक का फोन नहीं उठा",
           "दोबारा कॉल करना है", "ग्राहक से बात हो गई", "फोटो/जानकारी माँगी",
@@ -66,13 +66,6 @@ service cloud.firestore {
           )
         )
         && (
-          !("adminNote" in request.resource.data)
-          || (
-            request.resource.data.adminNote is string
-            && request.resource.data.adminNote.size() <= 1000
-          )
-        )
-        && (
           !("inspectionResult" in request.resource.data)
           || request.resource.data.inspectionResult in [
             "जाँच बाकी", "सही पाया गया", "कमी मिली", "जाँच पूरी नहीं हुई"
@@ -80,6 +73,11 @@ service cloud.firestore {
         );
 
       allow delete: if false;
+    }
+
+    // Private admin notes are never readable or writable by customers.
+    match /AdminPrivateNotes/{requestId} {
+      allow read, write: if isAdmin();
     }
   }
 }
