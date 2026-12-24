@@ -11,10 +11,14 @@ const cors = {
   "Content-Type": "application/json"
 };
 const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: cors });
-const supabase = createClient(
-  Deno.env.get("SUPABASE_URL")!,
-  Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
-);
+let supabase: ReturnType<typeof createClient> | undefined;
+function db() {
+  const url = Deno.env.get("SUPABASE_URL");
+  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!url || !key) throw new Error("SERVER_NOT_CONFIGURED");
+  if (!supabase) supabase = createClient(url, key);
+  return supabase;
+}
 const pepper = Deno.env.get("PIN_PEPPER");
 if (!pepper) console.error("PIN_PEPPER secret is not configured");
 
@@ -51,7 +55,8 @@ function safePayload(p: Record<string, unknown>) {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return reply({ error: "Method not allowed" }, 405);
-  if (!pepper) return reply({ error: "Server is not configured" }, 500);
+  if (!pepper || !Deno.env.get("SUPABASE_URL") || !Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"))
+    return reply({ error: "Server is not configured" }, 500);
   try {
     const body = await req.json();
     const action = body?.action;
@@ -66,7 +71,7 @@ Deno.serve(async (req) => {
       if (String(user.sub) !== String(body.customerUid || "")) return reply({ error: "User mismatch" }, 403);
       if (!await verifyOwnRequest(token, requestId, mobile, String(user.sub)))
         return reply({ error: "Request ownership could not be verified" }, 403);
-      const { error } = await supabase.from("customer_requests_private").upsert({
+      const { error } = await db().from("customer_requests_private").upsert({
         request_id: requestId, mobile, customer_uid: String(user.sub),
         pin_hash: await hashPin(mobile, pin), safe_payload: safePayload(body.payload && typeof body.payload === "object" ? body.payload : {}), updated_at: new Date().toISOString()
       }, { onConflict: "request_id" });
@@ -80,7 +85,7 @@ Deno.serve(async (req) => {
       const requestId = String(body.requestId || "");
       const payload = body.payload && typeof body.payload === "object" ? body.payload : {};
       if (!/^[A-Za-z0-9_-]{10,150}$/.test(requestId)) return reply({ error: "Invalid request ID" }, 400);
-      const { error } = await supabase.from("customer_requests_private")
+      const { error } = await db().from("customer_requests_private")
         .update({ safe_payload: safePayload(payload), updated_at: new Date().toISOString() })
         .eq("request_id", requestId);
       if (error) throw error;
@@ -93,11 +98,11 @@ Deno.serve(async (req) => {
       if (!/^\d{10}$/.test(mobile) || !/^\d{6}$/.test(pin)) return reply({ error: "मोबाइल नंबर या PIN सही नहीं है।" }, 400);
       const ip = req.headers.get("cf-connecting-ip") || req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
       const limiterKey = await hashPin(mobile, ip.slice(0, 80));
-      const { data: allowed, error: limitError } = await supabase.rpc("consume_customer_lookup", { p_lookup_key: limiterKey });
+      const { data: allowed, error: limitError } = await db().rpc("consume_customer_lookup", { p_lookup_key: limiterKey });
       if (limitError) throw limitError;
       if (!allowed) return reply({ error: "बहुत प्रयास हो गए। 15 मिनट बाद फिर कोशिश करें।" }, 429);
       const wanted = await hashPin(mobile, pin);
-      const { data, error } = await supabase.from("customer_requests_private")
+      const { data, error } = await db().from("customer_requests_private")
         .select("request_id,safe_payload").eq("mobile", mobile).eq("pin_hash", wanted).limit(20);
       if (error) throw error;
       if (!data?.length) return reply({ error: "मोबाइल नंबर या PIN सही नहीं है।" }, 401);
