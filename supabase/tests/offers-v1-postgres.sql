@@ -77,7 +77,7 @@ begin
     );
     raise exception 'wrong PIN hash was accepted';
   exception when others then
-    if sqlerrm = 'wrong PIN hash was accepted' then raise; end if;
+    if sqlerrm <> 'request not found' then raise; end if;
   end;
 
   begin
@@ -86,7 +86,7 @@ begin
     );
     raise exception 'mobile mismatch was accepted';
   exception when others then
-    if sqlerrm = 'mobile mismatch was accepted' then raise; end if;
+    if sqlerrm <> 'request not found' then raise; end if;
   end;
 
   begin
@@ -96,7 +96,7 @@ begin
     );
     raise exception 'zero amount was accepted';
   exception when others then
-    if sqlerrm = 'zero amount was accepted' then raise; end if;
+    if sqlerrm <> 'invalid offer details' then raise; end if;
   end;
 
   begin
@@ -106,7 +106,7 @@ begin
     );
     raise exception 'unknown request was accepted';
   exception when others then
-    if sqlerrm = 'unknown request was accepted' then raise; end if;
+    if sqlerrm <> 'request not found' then raise; end if;
   end;
 end;
 $main$;
