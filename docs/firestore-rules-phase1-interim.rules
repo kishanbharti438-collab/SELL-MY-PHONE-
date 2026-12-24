@@ -47,7 +47,12 @@ service cloud.firestore {
         );
 
       allow update: if isAdmin()
-        && request.resource.data.diff(resource.data).affectedKeys()
+        && (
+          // Permit deleting only the legacy private-note field even if an old request has an unusual status.
+          (request.resource.data.diff(resource.data).affectedKeys().hasOnly(["adminNote"])
+            && !("adminNote" in request.resource.data))
+          || (
+        request.resource.data.diff(resource.data).affectedKeys()
           .hasOnly(["status", "offerPrice", "adminNote", "inspectionResult"])
         && request.resource.data.status in [
           "जाँच बाकी", "ग्राहक से संपर्क बाकी", "ग्राहक का फोन नहीं उठा",
@@ -77,6 +82,8 @@ service cloud.firestore {
           || request.resource.data.inspectionResult in [
             "जाँच बाकी", "सही पाया गया", "कमी मिली", "जाँच पूरी नहीं हुई"
           ]
+        )
+          )
         );
 
       allow delete: if false;
