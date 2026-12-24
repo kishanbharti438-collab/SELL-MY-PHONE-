@@ -62,8 +62,53 @@ begin
   if (select status from public.customer_offers where id = v_second) <> 'accepted' then
     raise exception 'a later decision overwrote the first decision';
   end if;
+
+  v_result := public.decide_customer_offer(
+    v_first, 'testrequest_12345', '1234567890', v_hash, 'accepted'
+  );
+  if v_result->>'status' <> 'superseded' then
+    raise exception 'a superseded offer was allowed to change';
+  end if;
+
+  begin
+    perform public.decide_customer_offer(
+      v_second, 'testrequest_12345', '1234567890', repeat('f', 64), 'rejected'
+    );
+    raise exception 'wrong PIN hash was accepted';
+  exception when others then
+    if sqlerrm = 'wrong PIN hash was accepted' then raise; end if;
+  end;
+
+  begin
+    perform public.decide_customer_offer(
+      v_second, 'testrequest_12345', '1234567891', v_hash, 'rejected'
+    );
+    raise exception 'mobile mismatch was accepted';
+  exception when others then
+    if sqlerrm = 'mobile mismatch was accepted' then raise; end if;
+  end;
+
+  begin
+    perform public.create_customer_offer(
+      'testrequest_12345', '1234567890', 0, now() + interval '7 days',
+      'kishanbharti438@gmail.com'
+    );
+    raise exception 'zero amount was accepted';
+  exception when others then
+    if sqlerrm = 'zero amount was accepted' then raise; end if;
+  end;
+
+  begin
+    perform public.create_customer_offer(
+      'missingrequest_12345', '1234567890', 1000, now() + interval '7 days',
+      'kishanbharti438@gmail.com'
+    );
+    raise exception 'unknown request was accepted';
+  exception when others then
+    if sqlerrm = 'unknown request was accepted' then raise; end if;
+  end;
 end;
-$$;
+$;
 reset role;
 
 -- Use separate transactions because PostgreSQL now() is fixed at transaction start.
@@ -80,7 +125,27 @@ reset role;
 select pg_sleep(1.2);
 select public.expire_customer_offers('testrequest_12345');
 
-do $$
+set role service_role;
+do $expiredecision$
+declare
+  v_expired_id uuid;
+  v_hash text := encode(digest('test-pepper:1234567890:123456', 'sha256'), 'hex');
+  v_result jsonb;
+begin
+  select id into v_expired_id from public.customer_offers
+    where request_id = 'testrequest_12345' and status = 'expired'
+    order by created_at desc limit 1;
+  v_result := public.decide_customer_offer(
+    v_expired_id, 'testrequest_12345', '1234567890', v_hash, 'accepted'
+  );
+  if v_result->>'status' <> 'expired' then
+    raise exception 'expired offer was allowed to be accepted';
+  end if;
+end;
+$expiredecision$;
+reset role;
+
+do $
 begin
   if (select count(*) from public.customer_offers
       where request_id = 'testrequest_12345' and status = 'expired') <> 1 then
