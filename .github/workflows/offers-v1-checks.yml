@@ -75,6 +75,7 @@ jobs:
       - name: Execute migrations against PostgreSQL 16
         run: |
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/202612230001_customer_request_access.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/202612240002_customer_request_access_service_role_grants.sql
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/202612240001_customer_offers.sql
       - name: Test offer lifecycle and database permissions
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/offers-v1-postgres.sql
