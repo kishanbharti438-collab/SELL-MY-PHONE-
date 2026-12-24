@@ -87,13 +87,12 @@ Deno.serve(async (req) => {
       const { data: allowed, error: limitError } = await supabase.rpc("consume_customer_lookup", { p_lookup_key: limiterKey });
       if (limitError) throw limitError;
       if (!allowed) return reply({ error: "बहुत प्रयास हो गए। 15 मिनट बाद फिर कोशिश करें।" }, 429);
-      const { data, error } = await supabase.from("customer_requests_private")
-        .select("request_id,pin_hash,safe_payload").eq("mobile", mobile).limit(20);
-      if (error) throw error;
       const wanted = await hashPin(mobile, pin);
-      const matches = (data || []).filter(row => row.pin_hash === wanted);
-      if (!matches.length) return reply({ error: "मोबाइल नंबर या PIN सही नहीं है।" }, 401);
-      return reply({ requests: matches.map(row => ({ requestId: row.request_id, ...(row.safe_payload || {}) })) });
+      const { data, error } = await supabase.from("customer_requests_private")
+        .select("request_id,safe_payload").eq("mobile", mobile).eq("pin_hash", wanted).limit(20);
+      if (error) throw error;
+      if (!data?.length) return reply({ error: "मोबाइल नंबर या PIN सही नहीं है।" }, 401);
+      return reply({ requests: data.map(row => ({ requestId: row.request_id, ...(row.safe_payload || {}) })) });
     }
     return reply({ error: "Unknown action" }, 400);
   } catch (error) {
