@@ -65,6 +65,7 @@ jobs:
           assert "AdminPrivateNotes" in html and "migrateAdminNotes" in html
           assert "deleteField()" in html
           assert "legacyAdminNote" in html
+          assert "writeBatch(db)" in html
           interim = Path("docs/firestore-rules-phase1-interim.rules").read_text(encoding="utf-8")
           assert 'affectedKeys().hasOnly(["adminNote"])' in interim
           assert '!("adminNote" in request.resource.data)' in interim
