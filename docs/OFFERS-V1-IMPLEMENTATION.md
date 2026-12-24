@@ -65,14 +65,15 @@ Responses never include admin notes, PIN hashes, customer UID, or internal event
 - The existing customer lookup function source is changed on this feature branch only to include requestId; production remains unchanged.
 
 ## Verification completed on the isolated branch
-The GitHub Actions check completed successfully on commit `4e9828c120f4fd22c0a53916faa6f6f1b5d6db3b`:
+The GitHub Actions check completed successfully on commit `f6ed40d01560582170083cc44d686baf68e3e7c3`:
 - Deno type-check passed for both Edge Functions.
+- Static ownership-guard check passed: PIN registration reads the request document through Firestore REST using the customer's Firebase token and compares the stored UID and mobile.
 - Node syntax parse passed for the frontend JavaScript module.
 - The prerequisite customer-access migration, explicit `service_role` grants migration, and new offers migration executed successfully on an ephemeral PostgreSQL 16 database.
 - PostgreSQL integration tests passed for private request mirror read/upsert/update permissions; offer creation and superseding; acceptance and rejection not overwriting an earlier decision; wrong PIN hash and mobile mismatch rejection; invalid amount and unknown request rejection; expiry and rejection of expired/superseded decisions; audit-event creation; and database-role privileges.
 - API roles cannot directly write offer rows or read/mutate event rows; the service role reads offers and invokes the restricted RPCs.
 
-These checks are not a Supabase staging deployment and do not validate Firebase token behavior against the real Firebase project, the actual Supabase Edge Function gateway settings, or browser end-to-end behavior.
+These checks are not a Supabase staging deployment. The Firestore ownership check has not yet been exercised with a real Firebase token against the live Firestore rules. The checks also do not validate the actual Supabase Edge Function gateway settings or browser end-to-end behavior.
 
 ## Remaining release gates
 The existing function slug mismatch remains a release blocker until the deployed Supabase slug is confirmed: the website calls `/functions/v1/clever-handler`, while the repository/setup guide names `customer-request-access`. Confirm the deployed slug and JWT gateway setting in Supabase before staging; do not guess or change the live endpoint. Next, deploy only to a separate staging Supabase project with dummy data, then complete the full browser/customer/admin regression matrix. Production deployment, production migration, PR merge, and any live-site change still require the owner's explicit approval.
