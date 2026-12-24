@@ -5,6 +5,10 @@ on:
     branches: [main]
     paths:
       - "index.html"
+      - "auth.html"
+      - "dashboard.html"
+      - "reset-password.html"
+      - "supabase-config.js"
       - "firestore.rules"
       - "docs/firestore-rules-phase1-interim.rules"
       - "supabase/functions/**"
@@ -81,6 +85,12 @@ jobs:
           assert "function db()" in source and "function db()" in offers
           assert 'Deno.env.get("FIREBASE_PROJECT_ID") || "sell-my-phone-f9025"' in source
           assert 'Deno.env.get("FIREBASE_PROJECT_ID") || "sell-my-phone-f9025"' in offers
+          auth_page = Path("auth.html").read_text(encoding="utf-8")
+          dashboard = Path("dashboard.html").read_text(encoding="utf-8")
+          reset_page = Path("reset-password.html").read_text(encoding="utf-8")
+          assert "reset-password.html" in auth_page
+          assert "profiles" in dashboard and "display_name" in dashboard
+          assert "updateUser({password})" in reset_page
           PY
       - name: Set up Node
         uses: actions/setup-node@v4
@@ -108,11 +118,21 @@ jobs:
           create role authenticated nologin;
           create role service_role nologin bypassrls;
           create extension if not exists pgcrypto;
+          create schema auth;
+          create table auth.users (id uuid primary key, email text);
+          create or replace function auth.uid() returns uuid language sql stable as $
+            select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
+          $;
+          grant usage on schema auth to authenticated;
+          grant execute on function auth.uid() to authenticated;
           SQL
       - name: Execute migrations against PostgreSQL 16
         run: |
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/202612230001_customer_request_access.sql
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/202612230002_customer_request_access_service_role_grants.sql
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/202612240001_customer_offers.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/202612240002_profiles.sql
       - name: Test offer lifecycle and database permissions
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/offers-v1-postgres.sql
+      - name: Test profile row-level security
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/profiles-rls.sql
