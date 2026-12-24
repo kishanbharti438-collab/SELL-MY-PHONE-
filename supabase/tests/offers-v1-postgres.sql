@@ -8,7 +8,7 @@ values
 
 -- Exercise the RPCs using the same database role as the Edge Function.
 set role service_role;
-do $$
+do $main$
 declare
   v_hash text := encode(digest('test-pepper:1234567890:123456', 'sha256'), 'hex');
   v_first uuid;
@@ -109,7 +109,7 @@ begin
     if sqlerrm = 'unknown request was accepted' then raise; end if;
   end;
 end;
-$;
+$main$;
 reset role;
 
 -- Use separate transactions because PostgreSQL now() is fixed at transaction start.
