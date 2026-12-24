@@ -12,7 +12,6 @@ service cloud.firestore {
 
     match /Requests/{requestId} {
       allow create: if request.auth != null
-        && request.auth.token.firebase.sign_in_provider == "anonymous"
         && request.resource.data.keys().hasOnly([
           "name", "mobile", "city", "company", "model", "ram", "storage",
           "age", "condition", "price", "details", "photoURL", "customerUid",
@@ -44,7 +43,6 @@ service cloud.firestore {
       allow read: if isAdmin()
         || (
           request.auth != null
-          && request.auth.token.firebase.sign_in_provider == "anonymous"
           && resource.data.customerUid == request.auth.uid
         );
 
