@@ -7,7 +7,8 @@ on conflict (id) do nothing;
 set role authenticated;
 select set_config('request.jwt.claim.sub', '11111111-1111-4111-8111-111111111111', false);
 insert into public.profiles(id, email, display_name)
-values ('11111111-1111-4111-8111-111111111111', 'one@example.test', 'User One');
+values ('11111111-1111-4111-8111-111111111111', 'one@example.test', 'User One')
+on conflict (id) do update set display_name = excluded.display_name;
 
 do $$
 declare affected integer;
