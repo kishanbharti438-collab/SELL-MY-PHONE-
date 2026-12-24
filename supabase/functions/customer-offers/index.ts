@@ -2,7 +2,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { createRemoteJWKSet, jwtVerify } from "https://deno.land/x/jose@v5.9.6/index.ts";
 
 const PROJECT_ID = "sell-my-phone-f9025";
-const ADMIN_EMAIL = "kishanbhari438@gmail.com";
+const ADMIN_EMAIL = "kishanbharti438@gmail.com";
 const JWKS = createRemoteJWKSet(new URL("https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com"));
 const cors = {
   "Access-Control-Allow-Origin": "*",
