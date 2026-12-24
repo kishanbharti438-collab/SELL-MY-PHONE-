@@ -88,12 +88,12 @@ Deno.serve(async (req) => {
       if (limitError) throw limitError;
       if (!allowed) return reply({ error: "बहुत प्रयास हो गए। 15 मिनट बाद फिर कोशिश करें।" }, 429);
       const { data, error } = await supabase.from("customer_requests_private")
-        .select("pin_hash,safe_payload").eq("mobile", mobile).limit(20);
+        .select("request_id,pin_hash,safe_payload").eq("mobile", mobile).limit(20);
       if (error) throw error;
       const wanted = await hashPin(mobile, pin);
       const matches = (data || []).filter(row => row.pin_hash === wanted);
       if (!matches.length) return reply({ error: "मोबाइल नंबर या PIN सही नहीं है।" }, 401);
-      return reply({ requests: matches.map(row => row.safe_payload) });
+      return reply({ requests: matches.map(row => ({ requestId: row.request_id, ...(row.safe_payload || {}) })) });
     }
     return reply({ error: "Unknown action" }, 400);
   } catch (error) {
