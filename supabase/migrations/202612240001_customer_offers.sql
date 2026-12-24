@@ -149,7 +149,33 @@ begin
 end;
 $$;
 
+create or replace function public.expire_customer_offers(p_request_id text)
+returns integer
+language plpgsql
+security definer
+set search_path = ''
+as $
+declare
+  v_count integer := 0;
+  v_old record;
+begin
+  for v_old in
+    update public.customer_offers
+      set status = 'expired'
+      where request_id = p_request_id and status = 'sent' and expires_at <= now()
+      returning id, request_id
+  loop
+    insert into public.customer_offer_events(offer_id, request_id, event_type, actor_type)
+    values (v_old.id, v_old.request_id, 'offer_expired', 'system');
+    v_count := v_count + 1;
+  end loop;
+  return v_count;
+end;
+$;
+
 revoke all on function public.create_customer_offer(text,text,integer,timestamptz,text) from public, anon, authenticated;
 revoke all on function public.decide_customer_offer(uuid,text,text,text,text) from public, anon, authenticated;
+revoke all on function public.expire_customer_offers(text) from public, anon, authenticated;
 grant execute on function public.create_customer_offer(text,text,integer,timestamptz,text) to service_role;
 grant execute on function public.decide_customer_offer(uuid,text,text,text,text) to service_role;
+grant execute on function public.expire_customer_offers(text) to service_role;
