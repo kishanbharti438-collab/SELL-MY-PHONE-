@@ -11,6 +11,7 @@ This is an additive, un-deployed feature branch. It does not modify `main`, the 
 - Customer can accept or reject only an active, unexpired offer.
 - Decisions are serialized in a database transaction via a security-definer RPC; repeated decisions return the current status and cannot overwrite it.
 - Service-role-only database access; the private request mirror explicitly grants only SELECT/INSERT/UPDATE to `service_role`; offer writes are restricted to security-definer RPCs; no service key in browser code.
+- PIN registration verifies the Firestore request document using the customer's Firebase token and existing Firestore rules; the stored customer UID and mobile must match before a PIN can be registered.
 - Reuses the existing PIN hash and lookup rate limiter. The existing customer lookup source is minimally updated on this feature branch to return the matching request ID and use the same platform IP source for rate limiting.
 
 ## Files
@@ -43,6 +44,7 @@ Responses never include admin notes, PIN hashes, customer UID, or internal event
 
 ## Required staging test matrix
 1. Admin token missing, unverified, or wrong email => denied.
+2. PIN registration with a missing request, another customer's request ID, mismatched UID, or mismatched mobile => denied.
 2. Valid admin, unknown request/mobile mismatch, invalid amount, and expiry outside 1–30 days => denied.
 3. Valid admin offer => one active offer and `offer_sent` event.
 4. New offer on same request => previous active offer superseded and event retained.
