@@ -29,7 +29,7 @@ This is an additive, un-deployed feature branch. It does not modify `main`, the 
 ## API
 POST `/functions/v1/customer-offers`:
 - Admin: `{action:"create_offer", requestId, mobile, amountInr, validDays?}` with Firebase bearer token.
-- Customer: `{action:"get_offers", mobile, pin, requestId?}`.
+- Customer: `{action:"get_offers", mobile, pin, requestId}`.
 - Customer: `{action:"decide_offer", mobile, pin, requestId?, offerId, decision:"accepted"|"rejected"}`.
 
 Responses never include admin notes, PIN hashes, customer UID, or internal event data.
@@ -48,5 +48,11 @@ Responses never include admin notes, PIN hashes, customer UID, or internal event
 11. Existing customer request submission, PIN lookup, admin update, and live site smoke tests remain unchanged.
 12. Verify no logs expose PINs, tokens, secrets, or personal request payloads.
 
-## Known integration work still required
-This backend is deliberately separate. The current website UI does not yet call this function, so the customer offer buttons and admin create-offer panel are not live. UI integration, staging tests, and production rollout remain pending owner review/approval.
+## Website integration now present on this branch
+- Admin request cards include an offer validity selector and a separate secure-offer action. This action calls the new Edge Function; it does not replace the legacy offerPrice field or status-save action.
+- Customer PIN lookup now returns the matching request ID with each safe request record. The customer can load offers and accept/reject a still-open offer from that request card.
+- Existing lookup and admin status workflows remain in place. No offer API writes directly from the browser to the database.
+- The existing customer lookup function source is changed on this feature branch only to include requestId; production remains unchanged.
+
+## Remaining release gates
+The integration is committed on this isolated branch but has not been built or run against staging. Review the SQL/function code, apply the migration and deploy both Edge Functions in a separate staging Supabase project, then complete the test matrix. Production deployment, migration, PR merge, and any live-site change require the owner's explicit approval.
