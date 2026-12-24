@@ -9,9 +9,6 @@ on:
       - "supabase/migrations/**"
       - "supabase/tests/**"
       - ".github/workflows/offers-v1-checks.yml"
-  push:
-    branches: ["feature/sell-my-phone-offers-v1"]
-
 permissions:
   contents: read
 
