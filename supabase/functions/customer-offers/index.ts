@@ -87,6 +87,8 @@ Deno.serve(async (req) => {
       if (requestId !== request.request_id) return reply({ error: "Invalid request" }, 404);
 
       if (action === "get_offers") {
+        const { error: expiryError } = await supabase.rpc("expire_customer_offers", { p_request_id: requestId });
+        if (expiryError) throw expiryError;
         const { data, error } = await supabase.from("customer_offers")
           .select("id,request_id,amount_inr,currency,status,expires_at,created_at,decided_at")
           .eq("request_id", requestId).order("created_at", { ascending: false }).limit(20);
