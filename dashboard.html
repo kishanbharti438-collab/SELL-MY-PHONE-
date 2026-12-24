@@ -1,11 +1,22 @@
 <!doctype html>
-<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sell My Phone | Protected Dashboard</title><style>body{font-family:Arial;background:#f1f5f9;margin:0;color:#111827}main{max-width:700px;margin:30px auto;padding:16px}.card{background:white;padding:22px;border-radius:14px}button{padding:12px 16px;border:0;border-radius:8px;background:#b91c1c;color:white;font-weight:bold}#status{background:#f1f5f9;padding:12px;border-radius:8px}</style></head>
-<body><main><div class="card"><h1>🔒 Login वाला Dashboard</h1><p id="status">आपका Login जाँचा जा रहा है...</p><button id="logout">Logout</button><p><a href="./index.html">Sell My Phone मुख्य ऐप</a></p></div></main>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111827"><title>Sell My Phone | Protected Dashboard</title><style>*{box-sizing:border-box}body{font-family:Arial,sans-serif;background:#f1f5f9;margin:0;color:#111827}main{max-width:700px;margin:30px auto;padding:16px}.card{background:white;padding:22px;border-radius:14px;box-shadow:0 2px 10px #0001}label{display:block;font-weight:bold;margin:12px 0 6px}input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;font-size:16px}button{padding:12px 16px;border:0;border-radius:8px;background:#2563eb;color:white;font-weight:bold;margin:8px 6px 0 0}button.red{background:#b91c1c}#status,#message{background:#f1f5f9;padding:12px;border-radius:8px;overflow-wrap:anywhere}</style></head>
+<body><main><div class="card"><h1>🔒 Sell My Phone अकाउंट</h1><p id="status">Login जाँचा जा रहा है...</p>
+<h2>मेरी प्रोफाइल</h2><label>नाम</label><input id="displayName" maxlength="80" placeholder="आपका नाम"><label>ईमेल</label><input id="email" type="email" disabled><button id="save">प्रोफाइल सेव करें</button><p id="message" aria-live="polite"></p>
+<button id="logout" class="red">Logout</button><p><a href="./index.html">मुख्य Sell My Phone ऐप</a></p></div></main>
 <script type="module">
 import {createClient} from "https://esm.sh/@supabase/supabase-js@2";
 import {SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY} from "./supabase-config.js";
 const sb=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const $=id=>document.getElementById(id);
+let user=null;
 const {data:{session},error}=await sb.auth.getSession();
-if(error||!session){location.replace("./auth.html");}else{document.getElementById("status").textContent="Login सफल। यह पेज केवल Supabase अकाउंट वाले यूज़र के लिए है: "+session.user.email;}
-document.getElementById("logout").onclick=async()=>{await sb.auth.signOut();location.replace("./auth.html");};
+if(error||!session){location.replace("./auth.html");}
+else{
+ user=session.user;$("status").textContent="Login सफल। सुरक्षित अकाउंट क्षेत्र खुला है।";$("email").value=user.email||"";
+ const {data,error:profileError}=await sb.from("profiles").select("display_name,email").eq("id",user.id).maybeSingle();
+ if(profileError){$("message").textContent="प्रोफाइल लोड नहीं हुई: "+profileError.message;}
+ else if(data){$("displayName").value=data.display_name||"";}
+}
+$("save").onclick=async()=>{if(!user){location.replace("./auth.html");return;}const display_name=$("displayName").value.trim();const {error}=await sb.from("profiles").upsert({id:user.id,email:user.email,display_name,updated_at:new Date().toISOString()});$("message").textContent=error?"सेव नहीं हुआ: "+error.message:"प्रोफाइल सेव हो गई।";};
+$("logout").onclick=async()=>{await sb.auth.signOut();location.replace("./auth.html");};
 </script></body></html>
