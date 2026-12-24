@@ -1,0 +1,60 @@
+name: Offers v1 static checks
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "supabase/functions/**"
+      - "supabase/migrations/**"
+      - ".github/workflows/offers-v1-checks.yml"
+  push:
+    branches: ["feature/sell-my-phone-offers-v1"]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check Edge Functions
+        run: |
+          deno check supabase/functions/customer-request-access/index.ts
+          deno check supabase/functions/customer-offers/index.ts
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Parse frontend JavaScript module
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path("index.html").read_text(encoding="utf-8")
+          match = re.search(r'<script type="module">([\\s\\S]*?)</script>', html)
+          if not match:
+              raise SystemExit("Frontend module script not found")
+          Path("/tmp/sell-my-phone.mjs").write_text(match.group(1), encoding="utf-8")
+          PY
+          node --check /tmp/sell-my-phone.mjs
+      - name: Check migration structure and security declarations
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          sql = Path("supabase/migrations/202612240001_customer_offers.sql").read_text(encoding="utf-8")
+          assert sql.count("as $$") == 3, "Expected exactly three PL/pgSQL function bodies"
+          assert sql.count("$$;") == 3, "Unbalanced PL/pgSQL dollar quoting"
+          assert "alter table public.customer_offers enable row level security" in sql
+          assert "alter table public.customer_offer_events enable row level security" in sql
+          assert "grant execute on function public.create_customer_offer" in sql
+          assert "grant execute on function public.decide_customer_offer" in sql
+          assert "grant execute on function public.expire_customer_offers" in sql
+          print("Migration static structure checks passed (not a PostgreSQL execution test).")
+          PY
