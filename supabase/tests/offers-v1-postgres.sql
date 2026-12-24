@@ -101,6 +101,16 @@ begin
 
   begin
     perform public.create_customer_offer(
+      'testrequest_12345', '1234567890', 1000001, now() + interval '7 days',
+      'kishanbharti438@gmail.com'
+    );
+    raise exception 'amount above one million was accepted';
+  exception when others then
+    if sqlerrm <> 'invalid offer details' then raise; end if;
+  end;
+
+  begin
+    perform public.create_customer_offer(
       'missingrequest_12345', '1234567890', 1000, now() + interval '7 days',
       'kishanbharti438@gmail.com'
     );
