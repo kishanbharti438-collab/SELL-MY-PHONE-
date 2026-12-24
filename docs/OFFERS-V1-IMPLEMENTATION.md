@@ -9,6 +9,8 @@ This is an additive, un-deployed feature branch. It does not modify `main`, the 
 - Previous still-open offer becomes superseded; every issue/supersede/decision is recorded in append-only event rows.
 - Customer retrieves offers using the existing mobile + PIN credential.
 - Customer can accept or reject only an active, unexpired offer.
+- Offer amounts are capped at ₹10,00,000 in the UI, Edge Function, and database constraint.
+- Admin notes are moved to `AdminPrivateNotes/{requestId}`; this collection is admin-only. New request documents no longer store admin notes. The admin panel includes a migration action that copies every legacy `adminNote` and removes that field from the customer-readable `Requests` document, then verifies no legacy fields remain.
 - Decisions are serialized in a database transaction via a security-definer RPC; repeated decisions return the current status and cannot overwrite it.
 - Service-role-only database access; the private request mirror explicitly grants only SELECT/INSERT/UPDATE to `service_role`; offer writes are restricted to security-definer RPCs; no service key in browser code.
 - PIN registration verifies the Firestore request document using the customer's Firebase token and existing Firestore rules; the stored customer UID and mobile must match before a PIN can be registered.
@@ -19,8 +21,18 @@ This is an additive, un-deployed feature branch. It does not modify `main`, the 
 - `supabase/migrations/202612230002_customer_request_access_service_role_grants.sql`
 - `supabase/migrations/202612240001_customer_offers.sql`
 - `supabase/functions/customer-offers/index.ts`
+- `firestore.rules` (final rules; apply only after phase-1 note migration and zero remaining legacy `adminNote` fields)
+- `docs/firestore-rules-phase1-interim.rules` (interim rules for enabling the admin-only notes collection before running migration)
 - `supabase/tests/offers-v1-postgres.sql`
 - `.github/workflows/offers-v1-checks.yml`
+
+## Admin-note privacy migration (required before final rules)
+1. Do not publish the final `firestore.rules` yet.
+2. First publish `docs/firestore-rules-phase1-interim.rules`. This adds admin-only access to `AdminPrivateNotes` while preserving the existing request access long enough for the migration. It does not itself hide old `adminNote` fields.
+3. Deploy the updated website only after review/merge. Admin signs in, opens the dashboard, and taps **पुरानी निजी टिप्पणियाँ सुरक्षित करें** once.
+4. Wait for the dashboard result. It must show **त्रुटि: 0** and **अभी बाकी पुराने नोट: 0**. If either is non-zero, stop and do not publish final rules. Refresh admin requests and confirm notes still appear.
+5. Only after zero remaining legacy fields, publish the final `firestore.rules`. It removes `adminNote` from the allowed update fields and keeps `AdminPrivateNotes` admin-only. This prevents future admin notes from being written into customer-readable request documents.
+6. Verify customer PIN lookup and the “इसी डिवाइस की रिक्वेस्ट देखें” flow still work, and verify admin notes remain visible only in the admin panel.
 
 ## Deployment plan (not performed)
 1. Review SQL and function source.
@@ -81,4 +93,4 @@ The complete GitHub Actions workflow passed on the current reviewed commit `eb7a
 These checks are not a Supabase staging deployment. The Firestore ownership check has not yet been exercised with a real Firebase token against the live Firestore rules. The checks also do not validate the actual Supabase Edge Function gateway settings or browser end-to-end behavior.
 
 ## Remaining release gates
-The existing function slug mismatch remains a release blocker until the deployed Supabase slug is confirmed: the website calls `/functions/v1/clever-handler`, while the repository/setup guide names `customer-request-access`. Confirm the deployed slug and JWT gateway setting in Supabase before staging; do not guess or change the live endpoint. Next, deploy only to a separate staging Supabase project with dummy data, then complete the full browser/customer/admin regression matrix. Production deployment, production migration, PR merge, and any live-site change still require the owner's explicit approval.
+The existing function slug mismatch is resolved by inspection: the live website calls `/functions/v1/clever-handler`, and the Supabase dashboard lists the deployed function as `customer-request-access` with URL slug `clever-handler`. Preserve that exact old endpoint. The new `customer-offers` function is a separate endpoint and must be deployed separately. Next, deploy only to a separate staging Supabase project with dummy data, then complete the full browser/customer/admin regression matrix. Production deployment, production migration, PR merge, and any live-site change still require the owner's explicit approval.
