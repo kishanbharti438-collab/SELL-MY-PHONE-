@@ -14,6 +14,24 @@ declare
   v_first uuid;
   v_second uuid;
 begin
+  if (select count(*) from public.customer_requests_private
+      where request_id = 'testrequest_12345' and mobile = '1234567890') <> 1 then
+    raise exception 'service_role cannot read the private request record';
+  end if;
+
+  insert into public.customer_requests_private
+    (request_id, mobile, customer_uid, pin_hash, safe_payload)
+  values
+    ('testrequest_67890', '1234567891', 'test-user-2',
+     encode(digest('test-pepper:1234567891:123456', 'sha256'), 'hex'),
+     '{"model":"Second test handset"}'::jsonb)
+  on conflict (request_id) do update
+    set safe_payload = excluded.safe_payload;
+
+  update public.customer_requests_private
+    set updated_at = now()
+    where request_id = 'testrequest_67890';
+
   v_first := public.create_customer_offer(
     'testrequest_12345', '1234567890', 5000, now() + interval '7 days',
     'kishanbharti438@gmail.com'
@@ -76,6 +94,14 @@ begin
      or has_table_privilege('service_role', 'public.customer_offer_events', 'select')
      or has_table_privilege('service_role', 'public.customer_offer_events', 'insert') then
     raise exception 'offer table privileges are too broad';
+  end if;
+
+  if not has_table_privilege('service_role', 'public.customer_requests_private', 'select')
+     or not has_table_privilege('service_role', 'public.customer_requests_private', 'insert')
+     or not has_table_privilege('service_role', 'public.customer_requests_private', 'update')
+     or has_table_privilege('anon', 'public.customer_requests_private', 'select')
+     or has_table_privilege('authenticated', 'public.customer_requests_private', 'select') then
+    raise exception 'private request table grants are incorrect';
   end if;
 
   if not has_table_privilege('service_role', 'public.customer_offers', 'select')
