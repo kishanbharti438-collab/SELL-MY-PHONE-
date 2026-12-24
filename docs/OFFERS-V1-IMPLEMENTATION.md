@@ -1,7 +1,7 @@
 # Sell My Phone — Offers v1 (isolated implementation)
 
 ## Safety boundary
-This is an additive, un-deployed feature branch. It does not modify `main`, the live Pages site, production Firebase `Requests`, the deployed Edge Functions, existing migrations, or existing Storage/RLS policies. It adds a separate Edge Function named `customer-offers`, updates the existing lookup function source on this branch only, and adds two new tables. Do not deploy or run the migration against production until the owner reviews and explicitly approves.
+This is an additive, un-deployed feature branch. It does not modify `main`, the live Pages site, production Firebase `Requests`, the deployed Edge Functions, existing migrations, or existing Storage/RLS policies. It adds a separate Edge Function named `customer-offers`, updates the existing lookup function source on this branch only, and adds the offer tables plus a user-owned profile table. Do not deploy or run the migration against production until the owner reviews and explicitly approves.
 
 ## Included
 - Admin-only offer creation and request-scoped decision history using a verified Firebase ID token for the configured admin.
@@ -20,6 +20,8 @@ This is an additive, un-deployed feature branch. It does not modify `main`, the 
 - `supabase/migrations/202612230001_customer_request_access.sql` (existing prerequisite; not modified)
 - `supabase/migrations/202612230002_customer_request_access_service_role_grants.sql`
 - `supabase/migrations/202612240001_customer_offers.sql`
+- `supabase/migrations/202612240002_profiles.sql` (RLS-protected account profiles used by the live account dashboard)
+- `reset-password.html` (completes the password-reset redirect already sent by `auth.html`)
 - `supabase/functions/customer-offers/index.ts`
 - `firestore.rules` (final rules; apply only after phase-1 note migration and zero remaining legacy `adminNote` fields)
 - `docs/firestore-rules-phase1-interim.rules` (interim rules for enabling the admin-only notes collection before running migration)
@@ -41,10 +43,11 @@ This is an additive, un-deployed feature branch. It does not modify `main`, the 
 4. Apply the prerequisite base migration `202612230001_customer_request_access.sql` and confirm `customer_requests_private` plus `consume_customer_lookup` exist in staging.
 5. Apply `202612230002_customer_request_access_service_role_grants.sql` to explicitly grant only SELECT/INSERT/UPDATE on the private request mirror to `service_role`. This is required for projects using Supabase's secure default grants.
 6. Apply the additive offers migration `202612240001_customer_offers.sql`.
-7. Deploy function under exact slug `customer-offers`; set only the required server secrets (`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `PIN_PEPPER`, and `FIREBASE_PROJECT_ID` pointing to the staging Firebase project) in staging. The staging website must also use that Firebase project's web config and the staging Supabase values in `supabase-config.js`; never deploy those staging config values to the live site. Deploy with Supabase JWT gateway verification disabled for this function (`--no-verify-jwt` / `verify_jwt = false`) because the admin path validates Firebase ID tokens itself and the customer path validates mobile + PIN. The existing lookup function also receives Firebase ID tokens, so its staging deployment must use `verify_jwt = false` under the exact confirmed function slug. Supabase's gateway expects a Supabase JWT by default and rejects an external Firebase bearer token before the handler can verify it. Do not change the existing production function's setting during this review.
-8. Run the test matrix below.
-9. Deploy the branch's updated existing lookup function under the exact confirmed slug with gateway JWT verification disabled for this Firebase-token custom-auth flow; then run browser smoke tests for request submission, PIN lookup, admin login, admin status update, CSV export, and customer offer actions. Do not edit or deploy the live `index.html` directly.
-10. Only after owner approval, schedule production migration/function deployment. Do not toggle Verify JWT blindly: both Edge Functions validate Firebase identity/credentials in application code and need the gateway setting documented for their exact deployment.
+7. Apply `202612240002_profiles.sql`; verify the `profiles` table has RLS enabled, authenticated users can access only their own row, and anonymous users have no table privileges. Add the GitHub Pages origin and exact `auth.html` / `reset-password.html` redirect URLs to Supabase Auth URL Configuration before testing email confirmation and password recovery.
+8. Deploy function under exact slug `customer-offers`; set only the required server secrets (`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `PIN_PEPPER`, and `FIREBASE_PROJECT_ID` pointing to the staging Firebase project) in staging. The staging website must also use that Firebase project's web config and the staging Supabase values in `supabase-config.js`; never deploy those staging config values to the live site. Deploy with Supabase JWT gateway verification disabled for this function (`--no-verify-jwt` / `verify_jwt = false`) because the admin path validates Firebase ID tokens itself and the customer path validates mobile + PIN. The existing lookup function also receives Firebase ID tokens, so its staging deployment must use `verify_jwt = false` under the exact confirmed function slug. Supabase's gateway expects a Supabase JWT by default and rejects an external Firebase bearer token before the handler can verify it. Do not change the existing production function's setting during this review.
+9. Run the test matrix below, including profile isolation and signup / confirmation / password-reset / login / logout flows.
+10. Deploy the branch's updated existing lookup function under the exact confirmed slug with gateway JWT verification disabled for this Firebase-token custom-auth flow; then run browser smoke tests for request submission, PIN lookup, admin login, admin status update, CSV export, and customer offer actions. Do not edit or deploy the live `index.html` directly.
+11. Only after owner approval, schedule production migration/function deployment. Do not toggle Verify JWT blindly: both Edge Functions validate Firebase identity/credentials in application code and need the gateway setting documented for their exact deployment.
 
 ## API
 POST `/functions/v1/customer-offers`:
@@ -70,6 +73,8 @@ Responses never include admin notes, PIN hashes, customer UID, or internal event
 12. Anonymous direct table access => denied.
 13. Existing customer request submission, PIN lookup, admin update, CSV export, and live site regression checks remain unchanged.
 14. Verify no logs expose PINs, tokens, secrets, or personal request payloads.
+15. Profile RLS: a signed-in user can read/create/update only their own profile; another user's profile is invisible and cannot be inserted or modified; anon cannot read or write profiles.
+16. Account flow: signup, email confirmation redirect, login, protected dashboard, profile save, logout, password reset email, and password update all work on the GitHub Pages origin.
 
 ## Website integration now present on this branch
 - Admin request cards include an offer validity selector, a secure-offer action, and an admin-only offer/decision history panel. This action calls the new Edge Function; it does not replace the legacy offerPrice field or status-save action.
@@ -90,7 +95,7 @@ The GitHub Actions workflow passed on an earlier implementation commit. Subseque
 - PostgreSQL integration tests passed for private request mirror read/upsert/update permissions; offer creation and superseding; acceptance and rejection not overwriting an earlier decision; wrong PIN hash and mobile mismatch rejection; invalid amount and unknown request rejection; expiry and rejection of expired/superseded decisions; audit-event creation; and database-role privileges.
 - API roles cannot directly write offer rows or read/mutate event rows; the service role reads offers and invokes the restricted RPCs.
 
-These checks are not a Supabase staging deployment. The current branch also includes a phase-1-only Firestore rule exception that permits deletion of only the legacy `adminNote` field even when an old record has an unusual status; ordinary status edits retain the original validation. The note migration and regular admin note/status save now use Firestore write batches so the private copy and public-field deletion/status update succeed or fail together. The Firestore ownership check has not yet been exercised with a real Firebase token against the live Firestore rules. The checks also do not validate the actual Supabase Edge Function gateway settings or browser end-to-end behavior.
+The profile migration and password-reset page were added to this branch after the earlier green run; the updated CI must pass before release. These checks are not a Supabase staging deployment. The current branch also includes a phase-1-only Firestore rule exception that permits deletion of only the legacy `adminNote` field even when an old record has an unusual status; ordinary status edits retain the original validation. The note migration and regular admin note/status save now use Firestore write batches so the private copy and public-field deletion/status update succeed or fail together. The Firestore ownership check has not yet been exercised with a real Firebase token against the live Firestore rules. The checks also do not validate the actual Supabase Edge Function gateway settings or browser end-to-end behavior.
 
 ## Remaining release gates
 The existing function slug mismatch is resolved by inspection: the live website calls `/functions/v1/clever-handler`, and the Supabase dashboard lists the deployed function as `customer-request-access` with URL slug `clever-handler`. Preserve that exact old endpoint. The new `customer-offers` function is a separate endpoint and must be deployed separately. Next, deploy only to a separate staging Supabase project with dummy data, then complete the full browser/customer/admin regression matrix. Production deployment, production migration, PR merge, and any live-site change still require the owner's explicit approval.
