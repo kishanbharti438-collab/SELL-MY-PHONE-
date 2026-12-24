@@ -82,7 +82,7 @@ Deno.serve(async (req) => {
       const mobile = String(body.mobile || "");
       const pin = String(body.pin || "");
       if (!/^\d{10}$/.test(mobile) || !/^\d{6}$/.test(pin)) return reply({ error: "मोबाइल नंबर या PIN सही नहीं है।" }, 400);
-      const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+      const ip = req.headers.get("cf-connecting-ip") || req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
       const limiterKey = await hashPin(mobile, ip.slice(0, 80));
       const { data: allowed, error: limitError } = await supabase.rpc("consume_customer_lookup", { p_lookup_key: limiterKey });
       if (limitError) throw limitError;
