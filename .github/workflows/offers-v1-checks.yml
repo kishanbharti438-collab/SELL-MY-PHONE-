@@ -60,6 +60,10 @@ jobs:
           assert "request.resource.data.customerUid == request.auth.uid" in rules
           assert "resource.data.customerUid == request.auth.uid" in rules
           assert 'allow update: if isAdmin()' in rules
+          offers = Path("supabase/functions/customer-offers/index.ts").read_text(encoding="utf-8")
+          assert '"Cache-Control": "no-store"' in source
+          assert '"Cache-Control": "no-store"' in offers
+          assert "function db()" in source and "function db()" in offers
           PY
       - name: Set up Node
         uses: actions/setup-node@v4
