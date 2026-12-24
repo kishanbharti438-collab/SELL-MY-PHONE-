@@ -30,7 +30,7 @@ type Database = {
 
 import { createRemoteJWKSet, jwtVerify } from "https://deno.land/x/jose@v5.9.6/index.ts";
 
-const PROJECT_ID = Deno.env.get("FIREBASE_PROJECT_ID") || "sell-my-phone-f9025";
+const PROJECT_ID = Deno.env.get("FIREBASE_PROJECT_ID") || "";
 const ADMIN_EMAIL = "kishanbharti438@gmail.com";
 const JWKS = createRemoteJWKSet(new URL("https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com"));
 const cors = {
@@ -52,6 +52,7 @@ function db() {
 const pepper = Deno.env.get("PIN_PEPPER");
 
 async function verifyFirebase(req: Request) {
+  if (!PROJECT_ID) throw new Error("SERVER_NOT_CONFIGURED");
   const auth = req.headers.get("Authorization") || "";
   const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
   if (!token) throw new Error("AUTH_REQUIRED");
@@ -85,7 +86,7 @@ async function verifyPin(mobile: string, pin: string, ip: string, requestId: str
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return reply({ error: "Method not allowed" }, 405);
-  if (!pepper || !Deno.env.get("SUPABASE_URL") || !Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"))
+  if (!PROJECT_ID || !pepper || pepper.length < 32 || !Deno.env.get("SUPABASE_URL") || !Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"))
     return reply({ error: "Server is not configured" }, 500);
   try {
     const body = await req.json();
