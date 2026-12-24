@@ -3,7 +3,8 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function isAdmin() {
       return request.auth != null
-        && request.auth.token.email == "kishanbharti438@gmail.com";
+        && request.auth.token.email == "kishanbharti438@gmail.com"
+        && request.auth.token.email_verified == true;
     }
 
     match /PurchasedPhones/{phoneId} {
@@ -48,7 +49,11 @@ service cloud.firestore {
 
       allow update: if isAdmin()
         && request.resource.data.diff(resource.data).affectedKeys()
-          .hasOnly(["status", "offerPrice", "inspectionResult"])
+          .hasOnly(["status", "offerPrice", "inspectionResult", "adminNote"])
+        && (
+          !request.resource.data.diff(resource.data).affectedKeys().hasAny(["adminNote"])
+          || !("adminNote" in request.resource.data)
+        )
         && request.resource.data.status in [
           "जाँच बाकी", "ग्राहक से संपर्क बाकी", "ग्राहक का फोन नहीं उठा",
           "दोबारा कॉल करना है", "ग्राहक से बात हो गई", "फोटो/जानकारी माँगी",
