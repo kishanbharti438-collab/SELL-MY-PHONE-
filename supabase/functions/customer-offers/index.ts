@@ -1,4 +1,33 @@
 import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+type Database = {
+  public: {
+    Tables: {
+      customer_requests_private: {
+        Row: { request_id: string; mobile: string; customer_uid: string; pin_hash: string; safe_payload: any; updated_at: string };
+        Insert: { request_id: string; mobile: string; customer_uid: string; pin_hash: string; safe_payload?: any; updated_at?: string };
+        Update: { request_id?: string; mobile?: string; customer_uid?: string; pin_hash?: string; safe_payload?: any; updated_at?: string };
+        Relationships: [];
+      };
+      customer_offers: {
+        Row: { id: string; request_id: string; mobile: string; amount_inr: number; currency: string; status: string; expires_at: string; created_by: string; created_at: string; decided_at: string | null; decision_source: string | null };
+        Insert: { id?: string; request_id: string; mobile: string; amount_inr: number; currency?: string; status?: string; expires_at: string; created_by: string; created_at?: string; decided_at?: string | null; decision_source?: string | null };
+        Update: { id?: string; request_id?: string; mobile?: string; amount_inr?: number; currency?: string; status?: string; expires_at?: string; created_by?: string; created_at?: string; decided_at?: string | null; decision_source?: string | null };
+        Relationships: [];
+      };
+    };
+    Views: {};
+    Functions: {
+      consume_customer_lookup: { Args: { p_lookup_key: string }; Returns: boolean };
+      create_customer_offer: { Args: { p_request_id: string; p_mobile: string; p_amount_inr: number; p_expires_at: string; p_admin_email: string }; Returns: string };
+      decide_customer_offer: { Args: { p_offer_id: string; p_request_id: string; p_mobile: string; p_pin_hash: string; p_decision: string }; Returns: any };
+      expire_customer_offers: { Args: { p_request_id: string }; Returns: number };
+    };
+    Enums: {};
+    CompositeTypes: {};
+  };
+};
+
 import { createRemoteJWKSet, jwtVerify } from "https://deno.land/x/jose@v5.9.6/index.ts";
 
 const PROJECT_ID = "sell-my-phone-f9025";
@@ -12,12 +41,12 @@ const cors = {
   "Cache-Control": "no-store"
 };
 const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: cors });
-let supabase: SupabaseClient<any> | undefined;
+let supabase: SupabaseClient<Database> | undefined;
 function db() {
   const url = Deno.env.get("SUPABASE_URL");
   const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!url || !key) throw new Error("SERVER_NOT_CONFIGURED");
-  if (!supabase) supabase = createClient<any>(url, key);
+  if (!supabase) supabase = createClient<Database>(url, key);
   return supabase;
 }
 const pepper = Deno.env.get("PIN_PEPPER");
