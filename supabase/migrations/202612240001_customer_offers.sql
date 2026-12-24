@@ -40,8 +40,11 @@ create index if not exists customer_offer_events_offer_idx
 
 alter table public.customer_offers enable row level security;
 alter table public.customer_offer_events enable row level security;
-revoke all on public.customer_offers from public, anon, authenticated;
-revoke all on public.customer_offer_events from public, anon, authenticated;
+revoke all on public.customer_offers from public, anon, authenticated, service_role;
+revoke all on public.customer_offer_events from public, anon, authenticated, service_role;
+-- The Edge Function can read offers; all writes and event inserts go through
+-- SECURITY DEFINER RPCs owned by the migration owner. Event rows are not
+-- directly readable or mutable by API roles.
 grant select on public.customer_offers to service_role;
 
 create or replace function public.create_customer_offer(
