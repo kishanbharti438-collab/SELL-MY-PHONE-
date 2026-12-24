@@ -10,7 +10,7 @@ This is an additive, un-deployed feature branch. It does not modify `main`, the 
 - Customer retrieves offers using the existing mobile + PIN credential.
 - Customer can accept or reject only an active, unexpired offer.
 - Offer amounts are capped at ₹10,00,000 in the UI, Edge Function, and database constraint.
-- Admin notes are moved to `AdminPrivateNotes/{requestId}`; this collection is admin-only. New request documents no longer store admin notes. The admin panel includes a migration action that copies every legacy `adminNote` and removes that field from the customer-readable `Requests` document, then verifies no legacy fields remain.
+- Admin notes are moved to `AdminPrivateNotes/{requestId}`; this collection is admin-only. New request documents no longer store admin notes. The admin panel includes a migration action that copies every legacy `adminNote` and removes that field from the customer-readable `Requests` document in one Firestore batch per request, then verifies no legacy fields remain. Unexpected non-string legacy values are retained in `legacyAdminNote` rather than silently discarded.
 - Decisions are serialized in a database transaction via a security-definer RPC; repeated decisions return the current status and cannot overwrite it.
 - Service-role-only database access; the private request mirror explicitly grants only SELECT/INSERT/UPDATE to `service_role`; offer writes are restricted to security-definer RPCs; no service key in browser code.
 - PIN registration verifies the Firestore request document using the customer's Firebase token and existing Firestore rules; the stored customer UID and mobile must match before a PIN can be registered.
@@ -78,7 +78,7 @@ Responses never include admin notes, PIN hashes, customer UID, or internal event
 - The existing customer lookup function source is changed on this feature branch only to include requestId; production remains unchanged.
 
 ## Verification completed on the isolated branch
-The complete GitHub Actions workflow passed on the current reviewed commit `eb7ac98df9ad6a0031c644b89cebcce675d73fef`:
+The GitHub Actions workflow passed on an earlier implementation commit. Subsequent code-review hardening added a migration-only Firestore rule path, preservation of unexpected legacy note values, and atomic Firestore batches; these later commits still require a fresh CI run before release:
 - Deno type-check passed for both Edge Functions using explicit database schema types.
 - Both Edge Functions lazily initialize the Supabase client only after checking required server configuration; missing configuration returns a controlled server error instead of failing at module initialization.
 - Firebase project ID is configurable through `FIREBASE_PROJECT_ID`, allowing staging functions to validate tokens from a separate Firebase project while preserving the existing production project as the default.
@@ -90,7 +90,7 @@ The complete GitHub Actions workflow passed on the current reviewed commit `eb7a
 - PostgreSQL integration tests passed for private request mirror read/upsert/update permissions; offer creation and superseding; acceptance and rejection not overwriting an earlier decision; wrong PIN hash and mobile mismatch rejection; invalid amount and unknown request rejection; expiry and rejection of expired/superseded decisions; audit-event creation; and database-role privileges.
 - API roles cannot directly write offer rows or read/mutate event rows; the service role reads offers and invokes the restricted RPCs.
 
-These checks are not a Supabase staging deployment. The Firestore ownership check has not yet been exercised with a real Firebase token against the live Firestore rules. The checks also do not validate the actual Supabase Edge Function gateway settings or browser end-to-end behavior.
+These checks are not a Supabase staging deployment. The current branch also includes a phase-1-only Firestore rule exception that permits deletion of only the legacy `adminNote` field even when an old record has an unusual status; ordinary status edits retain the original validation. The note migration and regular admin note/status save now use Firestore write batches so the private copy and public-field deletion/status update succeed or fail together. The Firestore ownership check has not yet been exercised with a real Firebase token against the live Firestore rules. The checks also do not validate the actual Supabase Edge Function gateway settings or browser end-to-end behavior.
 
 ## Remaining release gates
 The existing function slug mismatch is resolved by inspection: the live website calls `/functions/v1/clever-handler`, and the Supabase dashboard lists the deployed function as `customer-request-access` with URL slug `clever-handler`. Preserve that exact old endpoint. The new `customer-offers` function is a separate endpoint and must be deployed separately. Next, deploy only to a separate staging Supabase project with dummy data, then complete the full browser/customer/admin regression matrix. Production deployment, production migration, PR merge, and any live-site change still require the owner's explicit approval.
