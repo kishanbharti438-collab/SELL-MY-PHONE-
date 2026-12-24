@@ -35,7 +35,7 @@ function safeEqual(a: string, b: string) {
   for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return diff === 0;
 }
-async function verifyPin(mobile: string, pin: string, ip: string) {
+async function verifyPin(mobile: string, pin: string, ip: string, requestId: string) {
   if (!/^\d{10}$/.test(mobile) || !/^\d{6}$/.test(pin)) throw new Error("INVALID_CREDENTIALS");
   const limiterKey = await hashPin(mobile, ip.slice(0, 80));
   const { data: allowed, error: limitError } = await supabase.rpc("consume_customer_lookup", { p_lookup_key: limiterKey });
