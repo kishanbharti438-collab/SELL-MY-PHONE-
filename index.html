@@ -568,7 +568,7 @@ function renderRequests(){
    const offerLabel=document.createElement("label");
    offerLabel.textContent="हमारी ऑफर कीमत (₹)";offerLabel.style.display="block";offerLabel.style.marginTop="10px";
    const offerInput=document.createElement("input");
-   offerInput.type="number";offerInput.min="1";offerInput.step="1";offerInput.inputMode="numeric";
+   offerInput.type="number";offerInput.min="1";offerInput.max="1000000";offerInput.step="1";offerInput.inputMode="numeric";
    offerInput.placeholder="जैसे 2000";offerInput.value=r.offerPrice || "";offerInput.style.width="100%";
    card.appendChild(offerLabel);card.appendChild(offerInput);
    const validity=document.createElement("select");validity.style.marginTop="8px";
@@ -633,7 +633,7 @@ function renderRequests(){
     try{
      const offerText=offerInput.value.trim();
       const offerPrice=offerText==="" ? null : Number(offerText);
-      if(offerText!=="" && (!Number.isFinite(offerPrice)||offerPrice<=0)) throw new Error("ऑफर कीमत सही लिखें।");
+      if(offerText!=="" && (!Number.isSafeInteger(offerPrice)||offerPrice<1||offerPrice>1000000)) throw new Error("ऑफर कीमत ₹1 से ₹10,00,000 के बीच पूरी संख्या में लिखें।");
       const adminNote=noteInput.value.trim();
       await updateDoc(doc(db,"Requests",r.id),{status:select.value,offerPrice,inspectionResult:inspectionSelect.value,adminNote});
       try{await callCustomerAccess("sync",{requestId:r.id,payload:{...r,status:select.value,offerPrice,inspectionResult:inspectionSelect.value}});}
