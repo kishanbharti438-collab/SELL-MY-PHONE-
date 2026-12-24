@@ -13,6 +13,7 @@ declare
   v_hash text := encode(digest('test-pepper:1234567890:123456', 'sha256'), 'hex');
   v_first uuid;
   v_second uuid;
+  v_duplicate uuid;
   v_result jsonb;
 begin
   if (select count(*) from public.customer_requests_private
@@ -41,6 +42,17 @@ begin
     'testrequest_12345', '1234567890', 4500, now() + interval '7 days',
     'kishanbharti438@gmail.com'
   );
+  v_duplicate := public.create_customer_offer(
+    'testrequest_12345', '1234567890', 4500, now() + interval '7 days',
+    'kishanbharti438@gmail.com'
+  );
+  if v_duplicate <> v_second then
+    raise exception 'rapid duplicate offer submission created a second offer';
+  end if;
+  if (select count(*) from public.customer_offers
+      where request_id = 'testrequest_12345' and status = 'sent') <> 1 then
+    raise exception 'rapid duplicate submission left multiple active offers';
+  end if;
 
   if (select status from public.customer_offers where id = v_first) <> 'superseded' then
     raise exception 'previous active offer was not superseded';
