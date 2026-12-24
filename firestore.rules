@@ -44,6 +44,7 @@ service cloud.firestore {
         || (
           request.auth != null
           && resource.data.customerUid == request.auth.uid
+          && !("adminNote" in resource.data)
         );
 
       allow update: if isAdmin()
@@ -80,6 +81,11 @@ service cloud.firestore {
         );
 
       allow delete: if false;
+    }
+
+    // Private admin notes are never readable or writable by customers.
+    match /AdminPrivateNotes/{requestId} {
+      allow read, write: if isAdmin();
     }
   }
 }
