@@ -49,11 +49,16 @@ $$;
 reset role;
 
 -- Use separate transactions because PostgreSQL now() is fixed at transaction start.
-insert into public.customer_offers
-  (request_id, mobile, amount_inr, expires_at, created_by)
-values
-  ('testrequest_12345', '1234567890', 4000, clock_timestamp() + interval '1 second',
-   'kishanbharti438@gmail.com');
+set role service_role;
+do $
+begin
+  perform public.create_customer_offer(
+    'testrequest_12345', '1234567890', 4000, now() + interval '1 second',
+    'kishanbharti438@gmail.com'
+  );
+end;
+$;
+reset role;
 select pg_sleep(1.2);
 select public.expire_customer_offers('testrequest_12345');
 
