@@ -1,4 +1,4 @@
-name: Offers v1 static checks
+name: Offers v1 static and database checks
 
 on:
   pull_request:
@@ -7,6 +7,7 @@ on:
       - "index.html"
       - "supabase/functions/**"
       - "supabase/migrations/**"
+      - "supabase/tests/**"
       - ".github/workflows/offers-v1-checks.yml"
   push:
     branches: ["feature/sell-my-phone-offers-v1"]
@@ -17,6 +18,25 @@ permissions:
 jobs:
   checks:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: sell_my_phone_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d sell_my_phone_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: sell_my_phone_test
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -36,28 +56,28 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          import re
           html = Path("index.html").read_text(encoding="utf-8")
-          match = re.search(r'<script type="module">([\\s\\S]*?)</script>', html)
-          if not match:
-              raise SystemExit("Frontend module script not found")
-          Path("/tmp/sell-my-phone.mjs").write_text(match.group(1), encoding="utf-8")
+          marker = '<script type="module">'
+          start = html.index(marker) + len(marker)
+          end = html.index('</script>', start)
+          Path("/tmp/sell-my-phone.mjs").write_text(html[start:end], encoding="utf-8")
           PY
           node --check /tmp/sell-my-phone.mjs
-      - name: Check migration structure and security declarations
+      - name: Install PostgreSQL client
         run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          sql = Path("supabase/migrations/202612240001_customer_offers.sql").read_text(encoding="utf-8")
-          assert sql.count("as $$") == 3, "Expected exactly three PL/pgSQL function bodies"
-          assert sql.count("$$;") == 3, "Unbalanced PL/pgSQL dollar quoting"
-          assert "alter table public.customer_offers enable row level security" in sql
-          assert "alter table public.customer_offer_events enable row level security" in sql
-          assert "revoke all on public.customer_offers from public, anon, authenticated, service_role" in sql
-          assert "revoke all on public.customer_offer_events from public, anon, authenticated, service_role" in sql
-          assert "grant select on public.customer_offers to service_role" in sql
-          assert "grant execute on function public.create_customer_offer" in sql
-          assert "grant execute on function public.decide_customer_offer" in sql
-          assert "grant execute on function public.expire_customer_offers" in sql
-          print("Migration static structure checks passed (not a PostgreSQL execution test).")
-          PY
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+      - name: Prepare isolated test roles
+        run: |
+          psql -v ON_ERROR_STOP=1 <<'SQL'
+          create role anon nologin;
+          create role authenticated nologin;
+          create role service_role nologin bypassrls;
+          create extension if not exists pgcrypto;
+          SQL
+      - name: Execute migrations against PostgreSQL 16
+        run: |
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/202612230001_customer_request_access.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/202612240001_customer_offers.sql
+      - name: Test offer lifecycle and database permissions
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/offers-v1-postgres.sql
