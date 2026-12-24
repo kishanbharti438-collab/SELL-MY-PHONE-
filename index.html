@@ -532,7 +532,10 @@ window.migrateAdminNotes=async function(){
    if(!Object.prototype.hasOwnProperty.call(data,"adminNote"))continue;
    try{
     const privateNote=typeof data.adminNote==="string"?data.adminNote:"";
-    await setDoc(doc(db,"AdminPrivateNotes",item.id),{requestId:item.id,note:privateNote,updatedAt:serverTimestamp()});
+    const privateRecord={requestId:item.id,note:privateNote,updatedAt:serverTimestamp()};
+    // Preserve unexpected legacy values as a backup instead of silently discarding them.
+    if(typeof data.adminNote!=="string")privateRecord.legacyAdminNote=data.adminNote;
+    await setDoc(doc(db,"AdminPrivateNotes",item.id),privateRecord);
     await updateDoc(doc(db,"Requests",item.id),{adminNote:deleteField()});
     moved++;
    }catch(error){failed++;console.error("Private note migration failed for",item.id,error);}
