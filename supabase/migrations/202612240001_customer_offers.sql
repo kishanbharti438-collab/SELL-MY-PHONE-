@@ -5,7 +5,7 @@ create table if not exists public.customer_offers (
   id uuid primary key default gen_random_uuid(),
   request_id text not null check (request_id ~ '^[A-Za-z0-9_-]{10,150}$'),
   mobile text not null check (mobile ~ '^[0-9]{10}$'),
-  amount_inr integer not null check (amount_inr > 0),
+  amount_inr integer not null check (amount_inr between 1 and 1000000),
   currency text not null default 'INR' check (currency = 'INR'),
   status text not null default 'sent'
     check (status in ('sent','accepted','rejected','expired','superseded')),
@@ -64,7 +64,7 @@ declare
 begin
   if p_request_id is null or p_request_id !~ '^[A-Za-z0-9_-]{10,150}$'
      or p_mobile is null or p_mobile !~ '^[0-9]{10}$'
-     or p_amount_inr is null or p_amount_inr <= 0
+     or p_amount_inr is null or p_amount_inr < 1 or p_amount_inr > 1000000
      or p_expires_at is null or p_expires_at <= now()
      or p_expires_at > now() + interval '30 days'
      or coalesce(lower(p_admin_email), '') <> 'kishanbharti438@gmail.com' then
