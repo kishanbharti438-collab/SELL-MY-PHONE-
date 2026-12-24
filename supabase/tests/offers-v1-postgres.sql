@@ -13,6 +13,7 @@ declare
   v_hash text := encode(digest('test-pepper:1234567890:123456', 'sha256'), 'hex');
   v_first uuid;
   v_second uuid;
+  v_result jsonb;
 begin
   if (select count(*) from public.customer_requests_private
       where request_id = 'testrequest_12345' and mobile = '1234567890') <> 1 then
@@ -145,7 +146,7 @@ end;
 $expiredecision$;
 reset role;
 
-do $
+do $assert$
 begin
   if (select count(*) from public.customer_offers
       where request_id = 'testrequest_12345' and status = 'expired') <> 1 then
@@ -190,4 +191,4 @@ begin
     raise exception 'offer event audit trail is incomplete';
   end if;
 end;
-$$;
+$assert$;
