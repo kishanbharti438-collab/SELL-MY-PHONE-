@@ -83,8 +83,10 @@ jobs:
           assert '"Cache-Control": "no-store"' in source
           assert '"Cache-Control": "no-store"' in offers
           assert "function db()" in source and "function db()" in offers
-          assert 'Deno.env.get("FIREBASE_PROJECT_ID") || "sell-my-phone-f9025"' in source
-          assert 'Deno.env.get("FIREBASE_PROJECT_ID") || "sell-my-phone-f9025"' in offers
+          assert 'Deno.env.get("FIREBASE_PROJECT_ID") || ""' in source
+          assert 'if (!PROJECT_ID || !pepper || pepper.length < 32' in source
+          assert 'Deno.env.get("FIREBASE_PROJECT_ID") || ""' in offers
+          assert 'if (!PROJECT_ID || !pepper || pepper.length < 32' in offers
           auth_page = Path("auth.html").read_text(encoding="utf-8")
           dashboard = Path("dashboard.html").read_text(encoding="utf-8")
           reset_page = Path("reset-password.html").read_text(encoding="utf-8")
