@@ -609,16 +609,18 @@ function renderRequests(){
    const validity=document.createElement("select");validity.style.marginTop="8px";
    [3,7,15,30].forEach(days=>{const opt=document.createElement("option");opt.value=String(days);opt.textContent="ऑफर "+days+" दिन मान्य";if(days===7)opt.selected=true;validity.appendChild(opt)});
    const sendOffer=document.createElement("button");sendOffer.type="button";sendOffer.className="green";sendOffer.textContent="ग्राहक को सुरक्षित ऑफर भेजें";sendOffer.style.marginTop="8px";
+   let offerSending=false;
    sendOffer.addEventListener("click",async()=>{
+    if(offerSending)return;
     const amount=Number(offerInput.value);
     if(!Number.isSafeInteger(amount)||amount<1||amount>1000000){msg("adminMessage","ऑफर कीमत ₹1 से ₹10,00,000 के बीच पूरी संख्या में लिखें।");return;}
     if(!r.id||!/^[0-9]{10}$/.test(String(r.mobile||""))){msg("adminMessage","रिक्वेस्ट ID या मोबाइल नंबर सही नहीं है।");return;}
-    sendOffer.disabled=true;sendOffer.textContent="ऑफर भेजी जा रही है...";
+    offerSending=true;sendOffer.disabled=true;sendOffer.textContent="ऑफर भेजी जा रही है...";
     try{
      await callCustomerOffers("create_offer",{requestId:r.id,mobile:String(r.mobile),amountInr:amount,validDays:Number(validity.value)});
      msg("adminMessage","सुरक्षित ऑफर ग्राहक को भेज दी गई। ग्राहक मोबाइल नंबर + PIN से ऑफर देख सकता है।");
     }catch(err){msg("adminMessage","ऑफर नहीं भेजी गई: "+err.message);}
-    finally{sendOffer.disabled=false;sendOffer.textContent="ग्राहक को सुरक्षित ऑफर भेजें";}
+    finally{offerSending=false;sendOffer.disabled=false;sendOffer.textContent="ग्राहक को सुरक्षित ऑफर भेजें";}
    });
    card.append(validity,sendOffer);
    const historyBox=document.createElement("div");historyBox.className="result";historyBox.style.marginTop="8px";
