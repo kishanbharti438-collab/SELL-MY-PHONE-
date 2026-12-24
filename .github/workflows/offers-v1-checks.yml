@@ -64,6 +64,8 @@ jobs:
           assert '"Cache-Control": "no-store"' in source
           assert '"Cache-Control": "no-store"' in offers
           assert "function db()" in source and "function db()" in offers
+          assert 'Deno.env.get("FIREBASE_PROJECT_ID") || "sell-my-phone-f9025"' in source
+          assert 'Deno.env.get("FIREBASE_PROJECT_ID") || "sell-my-phone-f9025"' in offers
           PY
       - name: Set up Node
         uses: actions/setup-node@v4
