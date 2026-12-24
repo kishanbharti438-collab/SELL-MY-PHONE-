@@ -15,8 +15,9 @@ This is an additive, un-deployed feature branch. It does not modify `main`, the 
 - Reuses the existing PIN hash and lookup rate limiter. The existing customer lookup source is minimally updated on this feature branch to return the matching request ID and use the same platform IP source for rate limiting.
 
 ## Files
-- `supabase/migrations/202612240001_customer_offers.sql`
+- `supabase/migrations/202612230001_customer_request_access.sql` (existing prerequisite; not modified)
 - `supabase/migrations/202612230002_customer_request_access_service_role_grants.sql`
+- `supabase/migrations/202612240001_customer_offers.sql`
 - `supabase/functions/customer-offers/index.ts`
 - `supabase/tests/offers-v1-postgres.sql`
 - `.github/workflows/offers-v1-checks.yml`
@@ -65,9 +66,10 @@ Responses never include admin notes, PIN hashes, customer UID, or internal event
 - The existing customer lookup function source is changed on this feature branch only to include requestId; production remains unchanged.
 
 ## Verification completed on the isolated branch
-The GitHub Actions check completed successfully on commit `f6ed40d01560582170083cc44d686baf68e3e7c3`:
+The GitHub Actions checks completed successfully through commit `709d5f6d9778adcae467f8a32bd7404e182c3ff8`; a further Firestore ownership/rules assertion has now been added and is awaiting its own CI run:
 - Deno type-check passed for both Edge Functions.
 - Static ownership-guard check passed: PIN registration reads the request document through Firestore REST using the customer's Firebase token and compares the stored UID and mobile.
+- Firestore rules inspection confirms a customer can read only a request with their own UID and cannot update it; the submission sets `customerUid` to the signed-in Firebase UID. A CI assertion now guards these assumptions.
 - Node syntax parse passed for the frontend JavaScript module.
 - The prerequisite customer-access migration, explicit `service_role` grants migration, and new offers migration executed successfully on an ephemeral PostgreSQL 16 database.
 - PostgreSQL integration tests passed for private request mirror read/upsert/update permissions; offer creation and superseding; acceptance and rejection not overwriting an earlier decision; wrong PIN hash and mobile mismatch rejection; invalid amount and unknown request rejection; expiry and rejection of expired/superseded decisions; audit-event creation; and database-role privileges.
