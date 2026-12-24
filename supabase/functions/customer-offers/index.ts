@@ -31,7 +31,7 @@ type Database = {
 import { createRemoteJWKSet, jwtVerify } from "https://deno.land/x/jose@v5.9.6/index.ts";
 
 const PROJECT_ID = Deno.env.get("FIREBASE_PROJECT_ID") || "";
-const ADMIN_EMAIL = "kishanbharti438@gmail.com";
+const ADMIN_EMAIL = "bhumipandit2025@gmail.com";
 const JWKS = createRemoteJWKSet(new URL("https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com"));
 const cors = {
   "Access-Control-Allow-Origin": "*",
