@@ -99,7 +99,7 @@ Deno.serve(async (req) => {
       const amount = Number(body.amountInr);
       const days = Number(body.validDays ?? 7);
       if (!/^[A-Za-z0-9_-]{10,150}$/.test(requestId) || !/^\d{10}$/.test(mobile)
-          || !Number.isSafeInteger(amount) || amount <= 0 || !Number.isInteger(days) || days < 1 || days > 30) {
+          || !Number.isSafeInteger(amount) || amount < 1 || amount > 1000000 || !Number.isInteger(days) || days < 1 || days > 30) {
         return reply({ error: "Invalid offer details" }, 400);
       }
       const expiresAt = new Date(Date.now() + days * 86400000).toISOString();
