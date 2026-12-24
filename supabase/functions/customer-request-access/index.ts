@@ -50,7 +50,7 @@ Deno.serve(async (req) => {
 
     if (action === "register") {
       const user = await verifyFirebase(req);
-      if (user.firebase?.sign_in_provider !== "anonymous") return reply({ error: "Customer login required" }, 403);
+      // Any valid Firebase account may register its own request; UID ownership is enforced below.
       const requestId = String(body.requestId || "");
       const mobile = String(body.mobile || "");
       const pin = String(body.pin || "");
