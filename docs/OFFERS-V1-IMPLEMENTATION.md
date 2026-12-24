@@ -66,10 +66,12 @@ Responses never include admin notes, PIN hashes, customer UID, or internal event
 - The existing customer lookup function source is changed on this feature branch only to include requestId; production remains unchanged.
 
 ## Verification completed on the isolated branch
-The GitHub Actions checks completed successfully through commit `709d5f6d9778adcae467f8a32bd7404e182c3ff8`; a further Firestore ownership/rules assertion has now been added and is awaiting its own CI run:
-- Deno type-check passed for both Edge Functions.
+The complete GitHub Actions workflow passed on the current reviewed commit `eb7ac98df9ad6a0031c644b89cebcce675d73fef`:
+- Deno type-check passed for both Edge Functions using explicit database schema types.
+- Both Edge Functions lazily initialize the Supabase client only after checking required server configuration; missing configuration returns a controlled server error instead of failing at module initialization.
+- Private lookup and offer responses include `Cache-Control: no-store`.
 - Static ownership-guard check passed: PIN registration reads the request document through Firestore REST using the customer's Firebase token and compares the stored UID and mobile.
-- Firestore rules inspection confirms a customer can read only a request with their own UID and cannot update it; the submission sets `customerUid` to the signed-in Firebase UID. A CI assertion now guards these assumptions.
+- Firestore rules inspection confirms a customer can read only a request with their own UID and cannot update it; the submission sets `customerUid` to the signed-in Firebase UID. CI asserts these assumptions.
 - Node syntax parse passed for the frontend JavaScript module.
 - The prerequisite customer-access migration, explicit `service_role` grants migration, and new offers migration executed successfully on an ephemeral PostgreSQL 16 database.
 - PostgreSQL integration tests passed for private request mirror read/upsert/update permissions; offer creation and superseding; acceptance and rejection not overwriting an earlier decision; wrong PIN hash and mobile mismatch rejection; invalid amount and unknown request rejection; expiry and rejection of expired/superseded decisions; audit-event creation; and database-role privileges.
