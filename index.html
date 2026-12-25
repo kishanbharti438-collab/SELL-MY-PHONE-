@@ -248,6 +248,17 @@ body.test-modal-open{overflow:hidden}
 #customer .home-diagnostics{border-radius:20px;border-color:#c9def7;background:linear-gradient(135deg,#edf5ff,#effcf8)}
 #customer .home-hero{border-radius:22px}
 @media(max-width:520px){#customer .insta-post-art{padding:22px 13px}#customer .insta-shortcut{min-height:92px}}
+
+/* Home refresh: five clear bottom actions and a responsive phone illustration */
+@media(max-width:680px){.mobile-bottom-nav{grid-template-columns:repeat(5,minmax(0,1fr))}.mobile-bottom-nav button{font-size:10px}.mobile-bottom-nav button[data-mobile-page="sell"]{color:#fff;background:linear-gradient(135deg,#1766c2,#078a83);margin:0 3px;min-height:51px;border-radius:14px}.mobile-bottom-nav button[data-mobile-page="sell"] .mobile-nav-icon{font-size:24px}}
+.insta-post-art{position:relative;overflow:hidden;min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.phone-visual{width:108px;height:158px;border:5px solid #17385e;border-radius:23px;background:linear-gradient(155deg,#142c4c,#2872a4 65%,#13a69a);box-shadow:0 13px 24px #123b6330;position:relative;margin:0 auto 13px;padding:17px 8px 13px;transform:rotate(-5deg)}
+.phone-visual:before{content:"";position:absolute;top:6px;left:38px;width:22px;height:5px;border-radius:8px;background:#b8d5e9}
+.phone-visual-camera{position:absolute;top:5px;right:10px;width:6px;height:6px;border-radius:50%;background:#9ed6f1}
+.phone-visual-screen{height:100%;border-radius:12px;background:linear-gradient(145deg,#e7f4ff,#d7fbf1);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#17446b;gap:4px}
+.phone-visual-screen span{font-size:9px;font-weight:900;letter-spacing:2px;color:#16827e}.phone-visual-screen b{font-size:12px;letter-spacing:.4px}.phone-visual-screen i{font-style:normal;margin-top:6px;width:27px;height:27px;display:grid;place-items:center;border-radius:50%;background:#0d927c;color:white;font-size:17px;font-weight:900}
+.phone-visual-button{position:absolute;bottom:4px;left:44px;width:10px;height:3px;border-radius:8px;background:#b8d5e9}.phone-visual-spark{position:absolute;right:-31px;top:12px;color:#e6a93d;font-size:29px;text-shadow:0 3px 8px #e6a93d55}
+@media(max-width:520px){.insta-post-art{min-height:250px}.phone-visual{width:96px;height:143px}.insta-post-art h2{max-width:95%;text-align:center}}
 </style>
 </head>
 <body>
@@ -268,8 +279,9 @@ body.test-modal-open{overflow:hidden}
 </nav>
 <div class="mobile-bottom-nav" role="navigation" aria-label="मुख्य ऐप नेविगेशन">
  <button type="button" data-mobile-page="customer" class="active" aria-current="page" onclick="showPage('customer')"><span class="mobile-nav-icon">⌂</span><span>होम</span></button>
- <button type="button" data-mobile-page="myRequests" onclick="showPage('myRequests')"><span class="mobile-nav-icon">▤</span><span>रिक्वेस्ट</span></button>
+ <button type="button" data-mobile-page="sell" onclick="document.getElementById('sellForm').scrollIntoView({behavior:'smooth',block:'start'});showPage('customer')"><span class="mobile-nav-icon">＋</span><span>बेचें</span></button>
  <button type="button" data-mobile-page="tests" onclick="showPage('tests')"><span class="mobile-nav-icon">⌕</span><span>टेस्ट</span></button>
+ <button type="button" data-mobile-page="myRequests" onclick="showPage('myRequests')"><span class="mobile-nav-icon">▤</span><span>रिक्वेस्ट</span></button>
  <button type="button" data-mobile-page="admin" onclick="showPage('admin')"><span class="mobile-nav-icon">⚙</span><span>एडमिन</span></button>
 </div>
 
@@ -287,7 +299,7 @@ body.test-modal-open{overflow:hidden}
 </div>
 <div class="insta-welcome-post">
  <div class="insta-post-head"><div class="insta-post-avatar">📱</div><div><strong>sellmyphone • आधिकारिक</strong><small>आसान और भरोसेमंद मोबाइल सेवा</small></div></div>
- <div class="insta-post-art"><div class="phone-emoji">📱</div><h2>पुराना फोन बेचें, सही ऑफर पाएँ</h2><p>अपने फोन की जानकारी और फोटो भेजें। जाँच के बाद ऑफर मिलेगा—फैसला पूरी तरह आपका होगा।</p></div>
+ <div class="insta-post-art"><div class="phone-visual" role="img" aria-label="मोबाइल फोन की चित्रात्मक झलक"><div class="phone-visual-camera"></div><div class="phone-visual-screen"><span>SELL</span><b>MY PHONE</b><i>✓</i></div><div class="phone-visual-button"></div><span class="phone-visual-spark">✦</span></div><h2>पुराना फोन बेचें, सही ऑफर पाएँ</h2><p>अपने फोन की जानकारी और फोटो भेजें। जाँच के बाद ऑफर मिलेगा—फैसला पूरी तरह आपका होगा।</p></div>
  <div class="insta-post-actions"><button type="button" onclick="document.getElementById('sellForm').scrollIntoView({behavior:'smooth',block:'start'})">＋ मोबाइल बेचें</button><button type="button" class="secondary" onclick="showPage('tests')">🔍 टेस्ट करें</button></div>
 </div>
 <div class="insta-section-title"><span>आपके लिए सुविधाएँ</span><small>सब कुछ एक जगह</small></div>
