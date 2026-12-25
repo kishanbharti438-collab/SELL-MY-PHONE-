@@ -775,6 +775,26 @@ header{background:linear-gradient(115deg,#101b45 0%,#283b8f 55%,#087f8c 100%)!im
 </div>
 </section>
 
+<section id="promoter" class="page hidden">
+ <div class="card">
+  <h2>🧑‍💼 Promoter Dashboard</h2>
+  <div id="promoterLoginBox">
+   <p class="small">यह लॉगिन केवल पहले से Admin द्वारा मंजूर किए गए प्रमोटर के लिए है।</p>
+   <label>Promoter Email</label><input id="promoterEmail" type="email" autocomplete="username" placeholder="आपका रजिस्टर्ड ईमेल">
+   <label>Password</label><input id="promoterPassword" type="password" autocomplete="current-password" placeholder="पासवर्ड">
+   <button type="button" onclick="smpPromoterSignIn()">सुरक्षित लॉगिन</button>
+  </div>
+  <div id="promoterPanel" class="hidden">
+   <p id="promoterWelcome" class="result"></p>
+   <p class="small">यहाँ केवल आपको असाइन की गई रिक्वेस्ट दिखाई देंगी। ग्राहक की निजी जानकारी का उपयोग केवल काम के लिए करें।</p>
+   <button type="button" onclick="smpLoadPromoterRequests()">रिक्वेस्ट रीफ्रेश करें</button>
+   <button type="button" class="secondary" onclick="smpPromoterSignOut()">लॉगआउट</button>
+   <div id="promoterRequestList" aria-live="polite"></div>
+  </div>
+  <p id="promoterMessage" class="result" aria-live="polite"></p>
+ </div>
+</section>
+
 </main>
 
 <footer>SELL MY PHONE • सुरक्षित और आसान मोबाइल बिक्री<br><span class="footer-creator">Created &amp; Managed by K.K. HINDUSTHANI</span><br><span class="footer-founder">Founder: Krishna Bihari Sharma</span><br><a href="./privacy-policy.html" style="color:#2563eb">गोपनीयता नीति (Privacy Policy)</a></footer>
@@ -789,7 +809,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 import {
  getFirestore, collection, addDoc, getDocs, query, where,
- doc, updateDoc, setDoc, serverTimestamp
+ doc, getDoc, updateDoc, setDoc, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -1015,6 +1035,51 @@ window.loadMyRequests=async function(){
  }catch(e){console.error(e);box.textContent="स्टेटस नहीं दिखा: "+e.message;}
 };
 
+window.smpPromoterSignIn=async function(){
+ const email=$("promoterEmail").value.trim().toLowerCase();
+ const password=$("promoterPassword").value;
+ try{
+  if(!email||!password) throw new Error("ईमेल और पासवर्ड भरें।");
+  if(auth.currentUser&&!auth.currentUser.isAnonymous) await signOut(auth);
+  const credential=await signInWithEmailAndPassword(auth,email,password);
+  const user=credential.user;
+  if(user.email===ADMIN_EMAIL) throw new Error("Admin अकाउंट से Admin Dashboard खोलें।");
+  const roleSnap=await getDoc(doc(db,"Promoters",user.uid));
+  if(!roleSnap.exists()||roleSnap.data().active!==true){
+   await signOut(auth);
+   throw new Error("यह अकाउंट अभी प्रमोटर के रूप में मंजूर नहीं है। Admin से संपर्क करें।");
+  }
+  $("promoterLoginBox").classList.add("hidden");
+  $("promoterPanel").classList.remove("hidden");
+  $("promoterWelcome").textContent="स्वागत है, "+(roleSnap.data().name||user.email);
+  msg("promoterMessage","लॉगिन सफल।");
+  await smpLoadPromoterRequests();
+ }catch(e){msg("promoterMessage","लॉगिन नहीं हुआ: "+e.message);}
+};
+window.smpLoadPromoterRequests=async function(){
+ const box=$("promoterRequestList");box.textContent="आपकी रिक्वेस्ट लोड हो रही हैं...";
+ try{
+  const user=auth.currentUser;
+  if(!user||user.isAnonymous) throw new Error("पहले प्रमोटर लॉगिन करें।");
+  const role=await getDoc(doc(db,"Promoters",user.uid));
+  if(!role.exists()||role.data().active!==true) throw new Error("प्रमोटर अनुमति सक्रिय नहीं है।");
+  const snap=await getDocs(query(collection(db,"Requests"),where("promoterUid","==",user.uid)));
+  box.innerHTML="";
+  if(snap.empty){box.textContent="अभी आपको कोई रिक्वेस्ट असाइन नहीं हुई है।";return;}
+  snap.forEach(d=>{
+   const r=d.data(),card=document.createElement("div");card.className="request";
+   [["ग्राहक",r.name],["मोबाइल",r.mobile],["शहर",r.city],["फोन",String(r.company||"")+" "+String(r.model||"")],["स्टेटस",r.status||"जाँच बाकी"]].forEach(([k,v])=>{const p=document.createElement("p");p.textContent=k+": "+(v||"-");card.appendChild(p);});
+   box.appendChild(card);
+  });
+ }catch(e){box.textContent="रिक्वेस्ट नहीं खुलीं: "+e.message;}
+};
+window.smpPromoterSignOut=async function(){
+ try{await signOut(auth);}catch(e){}
+ $("promoterPanel").classList.add("hidden");
+ $("promoterLoginBox").classList.remove("hidden");
+ $("promoterPassword").value="";
+ msg("promoterMessage","आप लॉगआउट हो गए हैं।");
+};
 window.adminLogin=async function(){
  const email=$("adminEmail").value.trim();
  const password=$("adminPassword").value;
@@ -1656,7 +1721,7 @@ document.addEventListener('DOMContentLoaded',()=>apply(localStorage.getItem('smp
  window.smpAboutDevice=function(){alert("ABOUT DEVICE\\nयहाँ मोबाइल मॉडल, RAM, Storage और उपलब्ध हार्डवेयर/सॉफ्टवेयर टेस्ट की जानकारी देखें। पूरी जाँच के लिए DIAGNOSIS MODE खोलें।");};
  window.smpShareApp=async function(){const data={title:"SELL MY PHONE",text:"SELL MY PHONE पर अपना पुराना मोबाइल बेचने की रिक्वेस्ट भेजें और फीचर्स जाँचें।",url:location.href};try{if(navigator.share)await navigator.share(data);else if(navigator.clipboard){await navigator.clipboard.writeText(data.url);alert("ऐप लिंक कॉपी हो गया।");}else alert(data.url);}catch(e){if(e.name!=="AbortError")alert("शेयर नहीं हो पाया। लिंक: "+data.url);}};
  window.smpMyAddress=function(){const p=profile()||{};const current=localStorage.getItem("smp_customer_address")||"";const value=prompt("अपना पूरा पिकअप पता लिखें:",current);if(value===null)return;if(!value.trim()){alert("पता खाली नहीं हो सकता।");return;}try{localStorage.setItem("smp_customer_address",value.trim());alert("पता इस डिवाइस में सेव हो गया।");}catch(e){alert("पता सेव नहीं हो पाया।");}};
- window.smpPromoterLogin=function(){alert("PROMOTER LOGIN अभी सक्रिय नहीं है। प्रमोटर के लिए अलग सुरक्षित लॉगिन और अनुमति सेटअप होने के बाद यह सुविधा शुरू होगी।");};
+ window.smpPromoterLogin=function(){if(typeof window.showPage==="function")window.showPage("promoter");};
  window.smpPickupMode=function(){const form=document.getElementById("sellForm");const mode=document.getElementById("pickupMode");if(mode){mode.value="pickup";mode.dispatchEvent(new Event("change",{bubbles:true}));}if(form){form.scrollIntoView({behavior:"smooth",block:"start"});setTimeout(()=>document.getElementById("pickupAddress")?.focus(),250);}};
  window.smpDiagnosisMode=function(){if(typeof window.showPage==="function")window.showPage("tests");};
  window.smpCustomerLogout=function(){if(!confirm("क्या आप अपने ग्राहक अकाउंट से लॉगआउट करना चाहते हैं?"))return;try{localStorage.removeItem(profileKey);}catch(e){}location.reload();};
