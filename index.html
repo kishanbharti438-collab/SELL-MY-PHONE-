@@ -279,7 +279,7 @@ body.test-modal-open{overflow:hidden}
 </nav>
 <div class="mobile-bottom-nav" role="navigation" aria-label="मुख्य ऐप नेविगेशन">
  <button type="button" data-mobile-page="customer" class="active" aria-current="page" onclick="showPage('customer')"><span class="mobile-nav-icon">⌂</span><span>होम</span></button>
- <button type="button" data-mobile-page="sell" onclick="document.getElementById('sellForm').scrollIntoView({behavior:'smooth',block:'start'});showPage('customer')"><span class="mobile-nav-icon">＋</span><span>बेचें</span></button>
+ <button type="button" data-mobile-page="sell" onclick="showPage('customer');setTimeout(()=>document.getElementById('sellForm').scrollIntoView({behavior:'smooth',block:'start'}),80)"><span class="mobile-nav-icon">＋</span><span>बेचें</span></button>
  <button type="button" data-mobile-page="tests" onclick="showPage('tests')"><span class="mobile-nav-icon">⌕</span><span>टेस्ट</span></button>
  <button type="button" data-mobile-page="myRequests" onclick="showPage('myRequests')"><span class="mobile-nav-icon">▤</span><span>रिक्वेस्ट</span></button>
  <button type="button" data-mobile-page="admin" onclick="showPage('admin')"><span class="mobile-nav-icon">⚙</span><span>एडमिन</span></button>
