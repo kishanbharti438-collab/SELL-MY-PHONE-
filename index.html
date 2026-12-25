@@ -2072,7 +2072,9 @@ window.searchHomePhone=function(event){
   const actions=document.createElement("div");actions.className="smp-seq-actions";
   const back=document.createElement("button");back.type="button";back.className="secondary";back.textContent="← पीछे";back.disabled=index===0;back.onclick=()=>move(-1);
   const next=document.createElement("button");next.type="button";next.className="green";next.textContent="आगे →";next.onclick=()=>move(1);
-  const skip=document.createElement("button");skip.type="button";skip.className="secondary";skip.textContent="स्किप";skip.onclick=()=>record("स्किप");
+  const skip=document.createElement("button");skip.type="button";skip.className="secondary";skip.textContent="स्किप";
+  // Mobile tap-safe click handler: stop bubbling and explicitly record skipped step.
+  skip.addEventListener("click",function(event){event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();skipCurrent();},{capture:true});
   actions.append(back,next,skip);footer.append(progress,actions);modal.appendChild(footer);
  }
  function openCurrent(){
@@ -2096,10 +2098,15 @@ window.searchHomePhone=function(event){
   openCurrent();
  }
  function record(status){
+  if(!sequenceOpen)return;
   results[index]=status;
   refreshTestCards();
   if(index<testSteps.length-1){closeSequence();index++;openCurrent();}
   else finish();
+ }
+ function skipCurrent(){
+  if(!sequenceOpen||!testSteps[index])return;
+  record("स्किप");
  }
  function finish(){
   closeSequence();
