@@ -766,6 +766,14 @@ header{background:linear-gradient(115deg,#101b45 0%,#283b8f 55%,#087f8c 100%)!im
 <button class="green" onclick="exportRequests()">रिकॉर्ड CSV डाउनलोड</button>
 <button class="secondary" onclick="loadPurchasedPhones()">खरीदे गए मोबाइल</button>
 <div id="duplicateSummary" class="result" aria-live="polite">डुप्लीकेट जाँच अभी नहीं हुई।</div>
+<div class="result">
+ <h3>🧑‍💼 प्रमोटर जोड़ें</h3>
+ <p class="small">पहले Firebase Authentication में प्रमोटर का Email/Password अकाउंट बनाएँ। फिर उसका UID और नाम यहाँ भरें।</p>
+ <label>Promoter Firebase UID</label><input id="newPromoterUid" autocomplete="off" placeholder="Firebase Authentication से UID">
+ <label>Promoter का नाम</label><input id="newPromoterName" placeholder="पूरा नाम">
+ <button type="button" class="green" onclick="adminCreatePromoter()">प्रमोटर सक्रिय करें</button>
+ <p class="small">रिक्वेस्ट कार्ड में UID डालकर प्रमोटर को काम असाइन किया जा सकता है।</p>
+</div>
 <div id="purchasedList" class="result"></div>
 <button class="secondary" onclick="window.print()">प्रिंट</button>
 <button class="red" onclick="adminLogout()">Logout</button>
@@ -1080,6 +1088,20 @@ window.smpPromoterSignOut=async function(){
  $("promoterPassword").value="";
  msg("promoterMessage","आप लॉगआउट हो गए हैं।");
 };
+window.adminCreatePromoter=async function(){
+ try{
+  if(!auth.currentUser||auth.currentUser.email!==ADMIN_EMAIL) throw new Error("पहले Admin Login करें।");
+  const uid=$("newPromoterUid").value.trim(),name=$("newPromoterName").value.trim();
+  if(uid.length<10||uid.length>128) throw new Error("Firebase UID सही भरें।");
+  if(name.length<2||name.length>80) throw new Error("प्रमोटर का नाम सही भरें।");
+  const ref=doc(db,"Promoters",uid);
+  const existing=await getDoc(ref);
+  if(existing.exists()) throw new Error("इस UID का प्रमोटर रिकॉर्ड पहले से मौजूद है।");
+  await setDoc(ref,{name,active:true,createdAt:serverTimestamp()});
+  $("newPromoterUid").value="";$("newPromoterName").value="";
+  msg("adminMessage","प्रमोटर सक्रिय हो गया। अब रिक्वेस्ट कार्ड से UID असाइन करें।");
+ }catch(e){msg("adminMessage","प्रमोटर नहीं जुड़ा: "+e.message);}
+};
 window.adminLogin=async function(){
  const email=$("adminEmail").value.trim();
  const password=$("adminPassword").value;
@@ -1197,6 +1219,11 @@ function renderRequests(){
    p("ग्राहक का ऑफर जवाब",r.customerDecision||"अभी जवाब नहीं आया");
    p("एडमिन टिप्पणी",r.adminNote||"कोई टिप्पणी नहीं");
    p("स्टेटस",r.status);
+   const promoterLabel=document.createElement("label");promoterLabel.textContent="असाइन किए गए प्रमोटर का UID";promoterLabel.style.display="block";promoterLabel.style.marginTop="10px";card.appendChild(promoterLabel);
+   const promoterInput=document.createElement("input");promoterInput.placeholder="Promoter UID (खाली = असाइन हटाएँ)";promoterInput.value=r.promoterUid||"";card.appendChild(promoterInput);
+   const assignBtn=document.createElement("button");assignBtn.type="button";assignBtn.className="secondary";assignBtn.textContent="प्रमोटर असाइन करें";assignBtn.style.marginTop="7px";
+   assignBtn.onclick=async()=>{if(!auth.currentUser||auth.currentUser.email!==ADMIN_EMAIL){msg("adminMessage","केवल Admin प्रमोटर असाइन कर सकता है।");return;}assignBtn.disabled=true;try{const uid=promoterInput.value.trim();if(uid){const role=await getDoc(doc(db,"Promoters",uid));if(!role.exists()||role.data().active!==true)throw new Error("पहले इस UID को प्रमोटर के रूप में सक्रिय करें।");}await updateDoc(doc(db,"Requests",r.id),{promoterUid:uid||null});r.promoterUid=uid||null;msg("adminMessage",uid?"प्रमोटर असाइन हो गया।":"प्रमोटर असाइनमेंट हटा दिया गया।");}catch(e){msg("adminMessage","असाइन नहीं हुआ: "+e.message);}finally{assignBtn.disabled=false;}};
+   card.appendChild(assignBtn);
    if(r.photoURL){const photo=document.createElement("img");photo.src=r.photoURL;photo.alt="मोबाइल फोटो";photo.loading="lazy";photo.style.cssText="width:100%;max-width:220px;border-radius:10px;display:block;margin:8px 0";card.appendChild(photo);}
    const offerLabel=document.createElement("label");
    offerLabel.textContent="हमारी ऑफर कीमत (₹)";offerLabel.style.display="block";offerLabel.style.marginTop="10px";
