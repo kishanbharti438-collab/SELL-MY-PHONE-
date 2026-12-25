@@ -2237,5 +2237,70 @@ window.searchHomePhone=function(event){
 .smp-test-finish [hidden]{display:none!important}
 @media(max-width:380px){.smp-test-finish .smp-finish-actions{grid-template-columns:1fr}}
 </style>
+<style>
+/* Full display touch coverage test */
+#smpTouchCoverage{width:100%;height:calc(100dvh - 190px);min-height:380px;max-height:760px;display:block;border:3px solid #2563eb;border-radius:15px;background:#0f172a;touch-action:none;user-select:none;-webkit-user-select:none}
+.smp-touch-instructions{font-weight:800;color:#17385e;font-size:16px}
+.smp-touch-progress{height:10px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin:8px 0}
+.smp-touch-progress span{height:100%;display:block;width:0;background:linear-gradient(90deg,#0d9488,#2563eb);transition:width .12s}
+.smp-touch-status{font-weight:850;color:#0f766e;font-size:14px}
+</style>
+<script>
+/* Require tracing every area of the display before passing the touch test */
+(function(){
+ let active=false,done=false,canvas=null,ctx=null,gridW=18,gridH=30,cells=null,count=0,last=null;
+ const total=gridW*gridH;
+ function reset(){
+  cells=new Uint8Array(total);count=0;last=null;done=false;
+  if(canvas){ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle="#0f172a";ctx.fillRect(0,0,canvas.width,canvas.height);drawGrid();update();}
+ }
+ function drawGrid(){
+  ctx.strokeStyle="#334155";ctx.lineWidth=1;
+  for(let x=1;x<gridW;x++){ctx.beginPath();ctx.moveTo(x*canvas.width/gridW,0);ctx.lineTo(x*canvas.width/gridW,canvas.height);ctx.stroke();}
+  for(let y=1;y<gridH;y++){ctx.beginPath();ctx.moveTo(0,y*canvas.height/gridH);ctx.lineTo(canvas.width,y*canvas.height/gridH);ctx.stroke();}
+ }
+ function mark(x,y){
+  const rect=canvas.getBoundingClientRect(),cx=Math.max(0,Math.min(gridW-1,Math.floor((x-rect.left)/rect.width*gridW))),cy=Math.max(0,Math.min(gridH-1,Math.floor((y-rect.top)/rect.height*gridH)));
+  const idx=cy*gridW+cx;if(!cells[idx]){cells[idx]=1;count++;}
+  ctx.fillStyle="#14b8a6";ctx.fillRect(cx*canvas.width/gridW+1,cy*canvas.height/gridH+1,canvas.width/gridW-2,canvas.height/gridH-2);
+ }
+ function line(a,b){
+  if(!a){mark(b.x,b.y);return;}
+  const rect=canvas.getBoundingClientRect(),dx=b.x-a.x,dy=b.y-a.y,steps=Math.max(1,Math.ceil(Math.hypot(dx/rect.width*gridW,dy/rect.height*gridH)*1.5));
+  for(let i=0;i<=steps;i++){const t=i/steps;mark(a.x+dx*t,a.y+dy*t);}
+ }
+ function update(){
+  const pct=Math.floor(count/total*100),p=document.getElementById("smpTouchPercent"),bar=document.getElementById("smpTouchBar"),status=document.getElementById("smpTouchStatus");
+  if(p)p.textContent=pct+"% स्क्रीन जाँची";
+  if(bar)bar.style.width=pct+"%";
+  if(status)status.textContent=done?"✓ पूरी स्क्रीन पर टच जाँच पूरी! अब ‘सही’ दबाएँ।":"उँगली पूरे डिस्प्ले पर घुमाएँ • "+count+" / "+total+" हिस्से जाँचे";
+  if(count>=total){done=true;if(status)status.textContent="✓ पूरी स्क्रीन पर टच जाँच पूरी! अब ‘सही’ दबाएँ।";}
+ }
+ function setup(){
+  const card=document.getElementById("touchTestCard"),modal=document.getElementById("testFullscreen");
+  if(!card||!modal||!modal.classList.contains("active")||!card.contains(document.getElementById("touchArea")))return;
+  if(card.querySelector("#smpTouchCoverage"))return;
+  const old=document.getElementById("touchArea");if(old)old.remove();
+  const info=document.createElement("div");info.className="smp-touch-instructions";info.textContent="पूरी डिस्प्ले पर उँगली घुमाएँ—हर जगह टच होना ज़रूरी है।";
+  const percent=document.createElement("div");percent.id="smpTouchPercent";percent.className="smp-touch-status";percent.textContent="0% स्क्रीन जाँची";
+  const progress=document.createElement("div");progress.className="smp-touch-progress";const bar=document.createElement("span");bar.id="smpTouchBar";progress.appendChild(bar);
+  canvas=document.createElement("canvas");canvas.id="smpTouchCoverage";canvas.setAttribute("aria-label","पूरी स्क्रीन पर उँगली घुमाकर टच जाँचें");
+  const status=document.createElement("div");status.id="smpTouchStatus";status.className="smp-touch-status";status.textContent="उँगली पूरे डिस्प्ले पर घुमाएँ";
+  const result=document.getElementById("touchResult");if(result)result.style.display="none";
+  card.insertBefore(info,card.firstChild);card.insertBefore(percent,info.nextSibling);card.insertBefore(progress,percent.nextSibling);card.insertBefore(canvas,progress.nextSibling);card.insertBefore(status,canvas.nextSibling);
+  const resize=()=>{const r=canvas.getBoundingClientRect();canvas.width=Math.max(1,Math.round(r.width*devicePixelRatio));canvas.height=Math.max(1,Math.round(r.height*devicePixelRatio));ctx=canvas.getContext("2d");ctx.setTransform(1,0,0,1,0,0);reset();};
+  canvas.addEventListener("pointerdown",e=>{e.preventDefault();active=true;last={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);line(null,last);update();});
+  canvas.addEventListener("pointermove",e=>{if(!active)return;e.preventDefault();const point={x:e.clientX,y:e.clientY};line(last,point);last=point;update();});
+  const stop=e=>{active=false;last=null;};canvas.addEventListener("pointerup",stop);canvas.addEventListener("pointercancel",stop);
+  resize();window.addEventListener("resize",resize,{passive:true});
+ }
+ document.addEventListener("click",function(e){
+  const pass=e.target.closest("#smpSequenceControls .green");
+  if(pass&&document.getElementById("touchTestCard")?.contains(document.getElementById("smpTouchCoverage"))&&!done){e.preventDefault();e.stopImmediatePropagation();alert("पहले पूरी डिस्प्ले पर उँगली घुमाकर 100% टच जाँच पूरी करें।");return;}
+  if(e.target.closest("#smpSequenceControls"))setTimeout(setup,60);
+ },true);
+ const observer=new MutationObserver(()=>{if(document.getElementById("testFullscreen")?.classList.contains("active"))setup();});
+ observer.observe(document.getElementById("testFullscreen")||document.body,{childList:true,subtree:true});
+})();
+</script>
 </body>
-</html>
