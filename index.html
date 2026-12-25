@@ -799,5 +799,6 @@ window.networkTest=async function(){
 
 let deferredInstallPrompt=null;const installButton=document.getElementById("installBtn");window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstallPrompt=e;installButton.classList.remove("hidden")});installButton.addEventListener("click",async()=>{if(!deferredInstallPrompt){alert("Chrome मेन्यू (⋮) खोलें और Add to Home screen चुनें।");return}deferredInstallPrompt.prompt();await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;installButton.classList.add("hidden")});if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(e=>console.error(e)))}
 </script>
+<script src="./advanced-inspection.js" defer></script>
 </body>
 </html>
