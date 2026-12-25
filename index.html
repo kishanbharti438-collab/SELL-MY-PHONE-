@@ -419,6 +419,16 @@ header{background:linear-gradient(115deg,#101b45 0%,#283b8f 55%,#087f8c 100%)!im
 .home-phone-search button{flex:none;padding:12px 17px;border-radius:11px;background:linear-gradient(110deg,#1455a3,#087e8b)}
 @media(max-width:420px){.home-phone-search{gap:5px;padding-left:10px}.home-phone-search button{padding:11px 13px;font-size:13px}}
 </style>
+<style>
+.smp-estimator,.smp-pickup-box{border:1px solid #dce8f4;border-radius:16px;padding:16px;background:linear-gradient(135deg,#f7fbff,#f0faf8);margin:8px 0}
+.smp-estimator h3,.smp-pickup-box h3{margin:5px 0 8px;color:#17385e;font-size:18px}
+.smp-estimator p{font-size:12px;line-height:1.6;color:#607086}
+.smp-feature-kicker{font-size:10px;letter-spacing:1.3px;font-weight:850;color:#087e8b}
+.smp-estimate-btn,.smp-use-estimate{margin-top:10px;background:#1455a3}
+.smp-estimate-result{margin-top:10px;padding:12px;border-radius:10px;background:#fff;border:1px solid #dce8f4;color:#17385e;font-weight:750;font-size:14px}
+.smp-use-estimate{background:#087f5b}
+.smp-pickup-box .small{margin-bottom:0}
+</style>
 </head>
 <body>
 <div id="welcomeScreen" role="dialog" aria-label="Sell My Phone welcome">
@@ -584,6 +594,38 @@ header{background:linear-gradient(115deg,#101b45 0%,#283b8f 55%,#087f8c 100%)!im
 <option>सामान्य</option>
 <option>टूटा हुआ / खराब</option>
 </select>
+</div>
+<div class="full">
+<section class="smp-estimator">
+ <div class="smp-feature-kicker">SMART PRICE GUIDE</div>
+ <h3>📊 अपने फोन की अनुमानित कीमत जानें</h3>
+ <p>नया खरीदते समय फोन की कीमत डालें। उम्र और स्थिति के आधार पर शुरुआती अनुमान मिलेगा। यह बाजार का पक्का भाव या खरीदने का वादा नहीं है।</p>
+ <label for="originalPhonePrice">फोन खरीदते समय की कीमत (₹)</label>
+ <input id="originalPhonePrice" type="number" min="1" max="1000000" inputmode="numeric" placeholder="जैसे 18000">
+ <button type="button" class="smp-estimate-btn" onclick="estimateSellPrice()">अनुमान निकालें</button>
+ <div id="priceEstimateResult" class="smp-estimate-result" aria-live="polite">अनुमान यहाँ दिखाई देगा।</div>
+ <button type="button" class="smp-use-estimate" id="useEstimateBtn" onclick="useEstimatedPrice()" hidden>अनुमानित औसत को मेरी मांगी कीमत में भरें</button>
+</section>
+</div>
+<div class="full">
+<section class="smp-pickup-box">
+ <div class="smp-feature-kicker">PICKUP BOOKING</div>
+ <h3>🚚 फोन हमें कैसे देना चाहेंगे?</h3>
+ <label for="pickupMode">हैंडओवर का तरीका</label>
+ <select id="pickupMode">
+  <option value="self">मैं खुद फोन जमा करूँगा</option>
+  <option value="pickup">मेरे पते से पिकअप चाहिए</option>
+ </select>
+ <div id="pickupFields" class="hidden">
+  <label for="pickupAddress">पूरा पिकअप पता *</label>
+  <textarea id="pickupAddress" maxlength="300" placeholder="मकान/गली, क्षेत्र, शहर, पिन कोड"></textarea>
+  <div class="grid">
+   <div><label for="pickupDate">पिकअप की पसंदीदा तारीख *</label><input id="pickupDate" type="date"></div>
+   <div><label for="pickupSlot">पसंदीदा समय *</label><select id="pickupSlot"><option value="">समय चुनें</option><option>सुबह 9 बजे – दोपहर 12 बजे</option><option>दोपहर 12 बजे – 3 बजे</option><option>दोपहर 3 बजे – शाम 6 बजे</option></select></div>
+  </div>
+  <p class="small">यह आपकी पिकअप रिक्वेस्ट है, पक्की बुकिंग नहीं। हमारी टीम उपलब्धता की पुष्टि करने के लिए आपसे संपर्क करेगी।</p>
+ </div>
+</section>
 </div>
 <div class="full">
 <label>आपकी मांगी हुई कीमत ₹ *</label>
@@ -851,7 +893,7 @@ $("sellForm").addEventListener("submit",async e=>{
    age:$("age").value,
    condition:$("condition").value,
    price:Number($("price").value),
-   details:$("details").value.trim(),
+   details:window.getSellDetails?window.getSellDetails():$("details").value.trim(),
    photoURL:"",
    customerUid:auth.currentUser.uid,
    status:"जाँच बाकी",
@@ -1618,6 +1660,62 @@ document.addEventListener('DOMContentLoaded',()=>apply(localStorage.getItem('smp
  window.smpPickupMode=function(){const form=document.getElementById("sellForm");if(form){form.scrollIntoView({behavior:"smooth",block:"start"});const details=document.getElementById("details");if(details&&!details.value.includes("Pickup requested"))details.value=(details.value?details.value+"\\n":"")+"Pickup requested";}};
  window.smpDiagnosisMode=function(){if(typeof window.showPage==="function")window.showPage("tests");};
  window.smpCustomerLogout=function(){if(!confirm("क्या आप अपने ग्राहक अकाउंट से लॉगआउट करना चाहते हैं?"))return;try{localStorage.removeItem(profileKey);}catch(e){}location.reload();};
+})();
+</script>
+<script>
+/* Sell My Phone: indicative price guide and pickup request fields */
+(function(){
+ const byId=id=>document.getElementById(id);
+ let estimateMid=null;
+ window.estimateSellPrice=function(){
+  const cost=Number(byId("originalPhonePrice")?.value||0);
+  const age=byId("age")?.value||"";
+  const condition=byId("condition")?.value||"";
+  if(!Number.isFinite(cost)||cost<1||cost>1000000){alert("कृपया फोन की खरीद कीमत सही भरें।");return;}
+  const bands={"6 महीने से कम":[.55,.70],"6 महीने से 1 साल":[.45,.60],"1 से 2 साल":[.35,.50],"2 से 3 साल":[.25,.40],"3 साल से ज्यादा":[.10,.30]};
+  const band=bands[age]||[.25,.45];
+  const factor={"बहुत अच्छी":1,"अच्छी":.90,"सामान्य":.76,"टूटा हुआ / खराब":.40}[condition]||.85;
+  const low=Math.max(100,Math.round(cost*band[0]*factor/100)*100);
+  const high=Math.max(low,Math.round(cost*band[1]*factor/100)*100);
+  estimateMid=Math.round(((low+high)/2)/100)*100;
+  const fmt=n=>"₹"+n.toLocaleString("en-IN");
+  byId("priceEstimateResult").textContent="शुरुआती अनुमान: "+fmt(low)+" – "+fmt(high)+" (लगभग)";
+  byId("useEstimateBtn").hidden=false;
+ };
+ window.useEstimatedPrice=function(){
+  if(!estimateMid)return;
+  byId("price").value=estimateMid;
+  byId("price").scrollIntoView({behavior:"smooth",block:"center"});
+ };
+ function pickupToggle(){
+  const mode=byId("pickupMode"),box=byId("pickupFields");
+  if(!mode||!box)return;
+  const active=mode.value==="pickup";
+  box.classList.toggle("hidden",!active);
+  ["pickupAddress","pickupDate","pickupSlot"].forEach(id=>{const el=byId(id);if(el)el.required=active;});
+ }
+ window.getSellDetails=function(){
+  const notes=(byId("details")?.value||"").trim();
+  const mode=byId("pickupMode")?.value||"self";
+  const parts=[];
+  if(notes)parts.push(notes);
+  parts.push("हैंडओवर तरीका: "+(mode==="pickup"?"पते से पिकअप चाहिए":"ग्राहक स्वयं जमा करेगा"));
+  if(mode==="pickup"){
+   parts.push("पिकअप पता: "+(byId("pickupAddress")?.value||"").trim());
+   parts.push("पसंदीदा तारीख: "+(byId("pickupDate")?.value||""));
+   parts.push("पसंदीदा समय: "+(byId("pickupSlot")?.value||""));
+  }
+  const est=byId("priceEstimateResult")?.textContent||"";
+  if(est.startsWith("शुरुआती अनुमान: "))parts.push(est);
+  return parts.join("\n").slice(0,1000);
+ };
+ document.addEventListener("DOMContentLoaded",()=>{
+  const mode=byId("pickupMode");
+  if(mode)mode.addEventListener("change",pickupToggle);
+  pickupToggle();
+  const date=byId("pickupDate");
+  if(date){const now=new Date(),local=new Date(now.getTime()-now.getTimezoneOffset()*60000);date.min=local.toISOString().slice(0,10);}
+ });
 })();
 </script>
 </body>
