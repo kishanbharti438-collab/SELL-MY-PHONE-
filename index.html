@@ -1756,15 +1756,69 @@ window.searchHomePhone=function(event){
 </script>
 
 <script>
-/* Hindi-English language selector */
+/* Hindi-English language selector: translate static and dynamically rendered UI text. */
 (function(){
-const map={'आसान मोबाइल बिक्री':'Easy phone selling','आपका मोबाइल • आपकी कीमत':'Your phone • Your price','पुराना फोन? अब बेचें आसान तरीके से':'Old phone? Sell it the easy way','अपने पुराने मोबाइल की':'Get the','सही कीमत':'right price','पाएँ।':'for your old phone.','फोन की जानकारी और फोटो भेजें। हमारी टीम जाँच करके आपको ऑफर बताएगी। ऑफर स्वीकार करना पूरी तरह आपकी मर्जी है।':'Share your phone details and photos. Our team will review them and make an offer. Accepting it is your choice.','＋ मोबाइल बेचें':'＋ Sell my phone','मोबाइल टेस्ट करें ↗':'Test phone ↗','✓ कोई दबाव नहीं':'✓ No pressure','✓ आसान रिक्वेस्ट':'✓ Easy request','✓ स्टेटस देखें':'✓ Track status','आपको क्या करना है?':'What would you like to do?','एक टैप में खोलें':'Open in one tap','मोबाइल बेचें':'Sell phone','नई रिक्वेस्ट भेजें':'Send a new request','आगे बढ़ें →':'Continue →','फोन टेस्ट':'Phone test','फीचर्स की जाँच करें':'Check phone features','टेस्ट शुरू करें →':'Start test →','रिक्वेस्ट स्टेटस':'Request status','अपनी रिक्वेस्ट देखें':'View your requests','स्टेटस देखें →':'Check status →','बेचने से पहले अपना फोन जाँचें':'Check your phone before selling','स्क्रीन, टच, कैमरा, माइक, स्पीकर और अन्य उपलब्ध फीचर्स की जाँच एक जगह करें।':'Check screen, touch, camera, microphone and speaker in one place.','पूरी जाँच शुरू करें →':'Start full check →','मोबाइल बेचने के 3 आसान कदम':'3 easy steps to sell your phone','जानकारी भरें':'Enter details','जाँच और ऑफर':'Review and offer','आपकी मंजूरी':'Your approval','मोबाइल कंपनी या मॉडल खोजें...':'Search phone brand or model...','खोजें':'Search','मोबाइल बेचने की रिक्वेस्ट भेजें':'Submit sell request','होम':'Home','बेचें':'Sell','टेस्ट':'Test','रिक्वेस्ट':'Requests','एडमिन':'Admin'};
-const originals=new WeakMap();
-function apply(lang){document.documentElement.lang=lang;document.querySelectorAll('[data-lang-choice]').forEach(b=>b.classList.toggle('active',b.dataset.langChoice===lang));const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){if(!originals.has(n))originals.set(n,n.nodeValue);const o=originals.get(n);n.nodeValue=lang==='en'?(map[o.trim()]?o.replace(o.trim(),map[o.trim()]):o):o;}document.querySelectorAll('input[placeholder],textarea[placeholder]').forEach(e=>{if(!e.dataset.hiPlaceholder)e.dataset.hiPlaceholder=e.placeholder;e.placeholder=lang==='en'?(map[e.dataset.hiPlaceholder]||e.dataset.hiPlaceholder):e.dataset.hiPlaceholder;});try{localStorage.setItem('smp_language',lang)}catch(e){}}
-window.setAppLanguage=lang=>apply(lang==='en'?'en':'hi');
-document.addEventListener('DOMContentLoaded',()=>apply(localStorage.getItem('smp_language')||'hi'));
+ const map={
+ 'आसान मोबाइल बिक्री':'Easy phone selling','आपका मोबाइल • आपकी कीमत':'Your phone • Your price','पुराना फोन? अब बेचें आसान तरीके से':'Old phone? Sell it the easy way','अपने पुराने मोबाइल की':'Get the','सही कीमत':'right price','पाएँ।':'for your old phone.',
+ 'फोन की जानकारी और फोटो भेजें। हमारी टीम जाँच करके आपको ऑफर बताएगी। ऑफर स्वीकार करना पूरी तरह आपकी मर्जी है।':'Share your phone details and photos. Our team will review them and make an offer. Accepting it is your choice.',
+ '＋ मोबाइल बेचें':'＋ Sell my phone','मोबाइल टेस्ट करें ↗':'Test phone ↗','✓ कोई दबाव नहीं':'✓ No pressure','✓ आसान रिक्वेस्ट':'✓ Easy request','✓ स्टेटस देखें':'✓ Track status',
+ 'आपको क्या करना है?':'What would you like to do?','एक टैप में खोलें':'Open in one tap','मोबाइल बेचें':'Sell phone','नई रिक्वेस्ट भेजें':'Send a new request','आगे बढ़ें →':'Continue →','फोन टेस्ट':'Phone test','फीचर्स की जाँच करें':'Check phone features','टेस्ट शुरू करें →':'Start test →','रिक्वेस्ट स्टेटस':'Request status','अपनी रिक्वेस्ट देखें':'View your requests','स्टेटस देखें →':'Check status →',
+ 'बेचने से पहले अपना फोन जाँचें':'Check your phone before selling','स्क्रीन, टच, कैमरा, माइक, स्पीकर और अन्य उपलब्ध फीचर्स की जाँच एक जगह करें।':'Check screen, touch, camera, microphone and speaker in one place.',
+ 'पूरी जाँच शुरू करें →':'Start full check →','मोबाइल बेचने के 3 आसान कदम':'3 easy steps to sell your phone','जानकारी भरें':'Enter details','जाँच और ऑफर':'Review and offer','आपकी मंजूरी':'Your approval',
+ 'मोबाइल कंपनी या मॉडल खोजें...':'Search phone brand or model...','खोजें':'Search','मोबाइल बेचने की रिक्वेस्ट भेजें':'Submit sell request','होम':'Home','बेचें':'Sell','टेस्ट':'Test','रिक्वेस्ट':'Requests','एडमिन':'Admin',
+ 'मोबाइल बेचने का फॉर्म':'Phone selling form','आपका नाम *':'Your name *','मोबाइल नंबर *':'Mobile number *','शहर *':'City *','मोबाइल कंपनी *':'Phone brand *','चुनें':'Select','मोबाइल मॉडल *':'Phone model *','मोबाइल की उम्र':'Phone age','मोबाइल की स्थिति':'Phone condition','बहुत अच्छी':'Very good','अच्छी':'Good','सामान्य':'Average','टूटा हुआ / खराब':'Broken / damaged',
+ 'फोन खरीदते समय की कीमत (₹)':'Original purchase price (₹)','अनुमान निकालें':'Estimate price','अनुमान यहाँ दिखाई देगा।':'Estimate will appear here.','फोन हमें कैसे देना चाहेंगे?':'How would you like to hand over the phone?','हैंडओवर का तरीका':'Handover method','मैं खुद फोन जमा करूँगा':'I will drop off the phone','मेरे पते से पिकअप चाहिए':'Pickup from my address','पूरा पिकअप पता *':'Full pickup address *','पिकअप की पसंदीदा तारीख *':'Preferred pickup date *','पसंदीदा समय *':'Preferred time *','समय चुनें':'Select time','आपकी मांगी हुई कीमत ₹ *':'Your asking price ₹ *','मोबाइल की फोटो (वैकल्पिक)':'Phone photo (optional)','अन्य जानकारी':'Additional details',
+ 'रिक्वेस्ट लोड हो रही हैं...':'Loading requests...','आपकी रिक्वेस्ट खोजी जा रही है...':'Finding your requests...','इस ब्राउज़र में आपकी कोई रिक्वेस्ट नहीं मिली। यदि आपने दूसरे फोन/ब्राउज़र से फॉर्म भरा था, तो उसी डिवाइस पर खोलें।':'No requests found in this browser. If you submitted from another device or browser, open it there.',
+ 'अभी ऑफर तय नहीं हुई':'No offer yet','अभी जाँच बाकी':'Inspection pending','जाँच बाकी':'Inspection pending','जाँच जारी':'Inspection in progress','ऑफर भेज दिया':'Offer sent','ग्राहक ने मंजूर किया':'Customer accepted','ऑफर अस्वीकार':'Offer declined','डील पक्की':'Deal confirmed','पेमेंट बाकी':'Payment pending','पेमेंट हो गया':'Payment completed','मोबाइल हैंडओवर बाकी':'Phone handover pending','खरीद लिया':'Purchased','रद्द':'Cancelled',
+ 'अतिथि प्रवेश':'Guest access','ऐप खोलें':'Open app','Admin':'Admin','Admin Login':'Admin Login','Promoter Login':'Promoter Login','लॉगिन':'Login','लॉगआउट':'Logout','स्टेटस अपडेट करें':'Update status','प्रमोटर असाइन करें':'Assign promoter','रिक्वेस्ट नंबर कॉपी करें':'Copy request number','कॉपी हो गया ✓':'Copied ✓',
+ 'फोन देने से पहले जरूरी तैयारी':'Prepare before handing over your phone','सुरक्षा और जरूरी जानकारी':'Safety and important information','अक्सर पूछे जाने वाले सवाल':'Frequently asked questions',
+ 'बैकअप':'Backup','फोटो/वीडियो/कॉन्टैक्ट का बैकअप लें।':'Back up your photos, videos and contacts.','SIM और मेमोरी कार्ड निकालें।':'Remove SIM and memory card.','OTP, UPI PIN या पासवर्ड किसी को न बताएं।':'Never share OTP, UPI PIN or password.',
+ 'कृपया सही नाम लिखें।':'Please enter a valid name.','कृपया सही 10 अंकों का मोबाइल नंबर लिखें।':'Please enter a valid 10-digit mobile number.','कृपया शहर या जिला लिखें।':'Please enter your city or district.',
+ 'रिक्वेस्ट भेजी जा रही है...':'Submitting request...','स्टेटस नहीं दिखा:':'Could not show status:','रिक्वेस्ट नहीं भेजी गई:':'Request not submitted:'
+ };
+ const originals=new WeakMap();
+ let activeLang='hi';
+ function translateTextNode(node){
+  if(!node||node.nodeType!==Node.TEXT_NODE)return;
+  if(!originals.has(node))originals.set(node,node.nodeValue);
+  const original=originals.get(node);
+  const key=original.trim();
+  if(!key)return;
+  const translated=map[key];
+  if(activeLang==='en'&&translated)node.nodeValue=original.replace(key,translated);
+  else node.nodeValue=original;
+ }
+ function translateTree(root){
+  if(!root)return;
+  if(root.nodeType===Node.TEXT_NODE){translateTextNode(root);return;}
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  let node;while((node=walker.nextNode()))translateTextNode(node);
+ }
+ function apply(lang){
+  activeLang=lang==='en'?'en':'hi';
+  document.documentElement.lang=activeLang;
+  document.querySelectorAll('[data-lang-choice]').forEach(b=>b.classList.toggle('active',b.dataset.langChoice===activeLang));
+  translateTree(document.body);
+  document.querySelectorAll('input[placeholder],textarea[placeholder]').forEach(el=>{
+   if(!el.dataset.hiPlaceholder)el.dataset.hiPlaceholder=el.placeholder;
+   el.placeholder=activeLang==='en'?(map[el.dataset.hiPlaceholder]||el.dataset.hiPlaceholder):el.dataset.hiPlaceholder;
+  });
+  try{localStorage.setItem('smp_language',activeLang)}catch(e){}
+ }
+ window.setAppLanguage=apply;
+ const observer=new MutationObserver(records=>{
+  for(const record of records){
+   if(record.type==='characterData')translateTextNode(record.target);
+   record.addedNodes?.forEach(node=>translateTree(node));
+  }
+  document.querySelectorAll('input[placeholder],textarea[placeholder]').forEach(el=>{
+   if(!el.dataset.hiPlaceholder)el.dataset.hiPlaceholder=el.placeholder;
+   el.placeholder=activeLang==='en'?(map[el.dataset.hiPlaceholder]||el.dataset.hiPlaceholder):el.dataset.hiPlaceholder;
+  });
+ });
+ function init(){apply(localStorage.getItem('smp_language')||'hi');observer.observe(document.body,{subtree:true,childList:true,characterData:true});}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
-</script>
 
 <style>
 .more-menu-card{margin-top:18px!important}.more-menu-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}.more-menu-heading small{font-size:10px;letter-spacing:1.4px;color:#168078;font-weight:850}.more-menu-heading h2{margin:4px 0!important}.more-menu-heading p{margin:0;color:#64748b;font-size:13px}.more-menu-avatar{width:48px;height:48px;display:grid;place-items:center;border-radius:16px;background:#eaf2ff;font-size:25px}.more-menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.more-menu-grid button{min-height:76px;display:flex;align-items:center;gap:10px;text-align:left;padding:12px;border:1px solid #e3eaf2;border-radius:13px;background:#f8fbff;color:#20344d;box-shadow:none}.more-menu-grid button span{font-size:23px}.more-menu-grid button b{font-size:11px;letter-spacing:.35px}.more-menu-grid button.more-logout{background:#fff5f5;border-color:#fee2e2;color:#b42318}.more-menu-note{margin:13px 0 0}@media(max-width:420px){.more-menu-grid{gap:8px}.more-menu-grid button{padding:10px;min-height:70px}.more-menu-grid button b{font-size:10px}}
