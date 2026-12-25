@@ -406,6 +406,13 @@ header{background:linear-gradient(115deg,#101b45 0%,#283b8f 55%,#087f8c 100%)!im
  .home-v2-check>button{grid-column:1/-1;width:100%;min-height:44px}
 }
 
+
+/* Home page phone search */
+.home-phone-search{display:flex;align-items:center;gap:9px;margin:0 0 17px;padding:8px 9px 8px 14px;background:#fff;border:1px solid #dbe5f0;border-radius:16px;box-shadow:0 7px 22px #102b4e0b}
+.home-search-icon{font-size:25px;line-height:1;color:#52708f}
+.home-phone-search input{flex:1;min-width:0;width:100%;min-height:43px;padding:9px 5px;border:0!important;outline:0!important;box-shadow:none!important;background:transparent;font-size:14px}
+.home-phone-search button{flex:none;padding:12px 17px;border-radius:11px;background:linear-gradient(110deg,#1455a3,#087e8b)}
+@media(max-width:420px){.home-phone-search{gap:5px;padding-left:10px}.home-phone-search button{padding:11px 13px;font-size:13px}}
 </style>
 </head>
 <body>
@@ -468,6 +475,14 @@ header{background:linear-gradient(115deg,#101b45 0%,#283b8f 55%,#087f8c 100%)!im
   <div class="home-v2-brand"><img src="./icon.png.png" alt="Sell My Phone लोगो"><div><strong>Sell My Phone</strong><small>आपका मोबाइल • आपकी कीमत</small></div></div>
   <span class="home-v2-live"><i></i> आसान मोबाइल बिक्री</span>
  </div>
+ <form class="home-phone-search" id="homePhoneSearch" role="search" onsubmit="return searchHomePhone(event)">
+  <span class="home-search-icon" aria-hidden="true">⌕</span>
+  <input id="homeSearchInput" type="search" list="homePhoneSuggestions" placeholder="मोबाइल कंपनी या मॉडल खोजें..." aria-label="मोबाइल कंपनी या मॉडल खोजें" autocomplete="off">
+  <datalist id="homePhoneSuggestions">
+   <option value="Samsung"></option><option value="Redmi Note 12"></option><option value="Realme"></option><option value="Vivo"></option><option value="Oppo"></option><option value="iPhone"></option><option value="OnePlus"></option><option value="Motorola"></option><option value="मोबाइल टेस्ट"></option><option value="रिक्वेस्ट स्टेटस"></option>
+  </datalist>
+  <button type="submit">खोजें</button>
+ </form>
  <section class="home-v2-hero">
   <div class="home-v2-copy">
    <span class="home-v2-kicker">पुराना फोन? अब बेचें आसान तरीके से</span>
@@ -1522,5 +1537,38 @@ window.nfcTest=function(){
  });
 })();
 </script>
+
+<script>
+/* Home search: find a phone model or jump to app sections. */
+window.searchHomePhone=function(event){
+ if(event)event.preventDefault();
+ const field=document.getElementById("homeSearchInput");
+ const query=(field?.value||"").trim();
+ if(!query){field?.focus();return false;}
+ const q=query.toLocaleLowerCase("hi");
+ if(/टेस्ट|जांच|जाँच|कैमरा|बैटरी|स्पीकर|माइक|टच|फीचर/.test(q)){
+  if(typeof window.showPage==="function")window.showPage("tests");
+  return false;
+ }
+ if(/स्टेटस|स्थिति|रिक्वेस्ट|request|status/.test(q)){
+  if(typeof window.showPage==="function")window.showPage("myRequests");
+  return false;
+ }
+ if(typeof window.showPage==="function")window.showPage("customer");
+ const company=document.getElementById("company");
+ const model=document.getElementById("model");
+ const brands=["Samsung","Redmi","Realme","Vivo","Oppo","Apple","OnePlus","Motorola","Infinix"];
+ const brand=brands.find(name=>q.includes(name.toLocaleLowerCase()));
+ if(brand&&company){
+  const option=[...company.options].find(o=>o.text.trim().toLocaleLowerCase()===brand.toLocaleLowerCase());
+  if(option)company.value=option.value||option.text;
+ }
+ if(model)model.value=query;
+ const form=document.getElementById("sellForm");
+ if(form){form.scrollIntoView({behavior:"smooth",block:"start"});if(!brand)model?.focus({preventScroll:true});}
+ return false;
+};
+</script>
+
 </body>
 </html>
