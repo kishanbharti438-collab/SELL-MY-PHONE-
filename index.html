@@ -220,6 +220,21 @@ body.test-modal-open{overflow:hidden}
 #guidedSkipConfirm .gt-continue{background:#22ad43}
 @media(max-width:380px){#guidedTest .gt-content{padding:18px 16px}#guidedTest .gt-title{margin-top:18px}#guidedTest .gt-actions{padding-left:12px;padding-right:12px}}
 @media(prefers-reduced-motion:reduce){#guidedTest *{transition:none!important;animation:none!important}}
+ 
+/* Home dashboard polish + diagnostics */
+.home-diagnostics{margin:16px 0;padding:18px;border:1px solid #dbeafe;border-radius:20px;background:linear-gradient(135deg,#f8fbff,#eef6ff);box-shadow:0 10px 28px #1e40af12}
+.home-diagnostics-head{display:flex;align-items:center;gap:11px}
+.home-diag-icon{width:44px;height:44px;display:grid;place-items:center;border-radius:14px;background:#dbeafe;font-size:23px}
+.home-diagnostics-head strong{display:block;font-size:17px;color:#102a43}
+.home-diagnostics-head small{display:block;color:#64748b;margin-top:3px}
+.home-diag-live{margin-left:auto;padding:5px 9px;border-radius:99px;background:#dcfce7;color:#166534;font-size:10px;font-weight:900;letter-spacing:.7px}
+.home-diagnostics>p{font-size:13px;line-height:1.7;color:#475569;margin:13px 0}
+.home-diag-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.home-diag-actions button{min-height:46px;border-radius:12px;font-size:13px}
+.home-diag-note{margin-top:12px;padding:10px 12px;border-radius:11px;background:#fff;color:#64748b;font-size:12px;line-height:1.6;border:1px solid #e2e8f0}
+.insta-shortcuts{gap:12px}
+.insta-shortcut{border:1px solid #e5eaf2!important;border-radius:15px!important;box-shadow:0 5px 16px #0f172a0a}
+@media(max-width:420px){.home-diag-actions{grid-template-columns:1fr}.home-diagnostics{padding:15px}}
 </style>
 </head>
 <body>
@@ -268,6 +283,12 @@ body.test-modal-open{overflow:hidden}
  <button class="insta-shortcut" type="button" onclick="showPage('myRequests')"><span>🧾</span><span>रिक्वेस्ट स्टेटस</span></button>
  <button class="insta-shortcut" type="button" onclick="showPage('tests')"><span>🛠️</span><span>मोबाइल टेस्ट</span></button>
 </div>
+<section class="home-diagnostics" aria-label="स्मार्ट मोबाइल जाँच">
+ <div class="home-diagnostics-head"><span class="home-diag-icon">🧠</span><div><strong>Smart Phone Check</strong><small>एक जगह सभी जाँच और रिपोर्ट</small></div><span class="home-diag-live">SMART</span></div>
+ <p>स्क्रीन, टच, कैमरा, आवाज, बैटरी, नेटवर्क और हार्डवेयर की जाँच करें। सिस्टम उपलब्ध परिणाम दर्ज करेगा और अधूरी जाँच भी साफ दिखाएगा।</p>
+ <div class="home-diag-actions"><button type="button" onclick="showPage('tests')">पूरी मोबाइल जाँच शुरू करें</button><button type="button" class="secondary" onclick="document.getElementById('sellForm').scrollIntoView({behavior:'smooth',block:'start'})">फोन बेचने की रिक्वेस्ट</button></div>
+ <div class="home-diag-note" id="homeDiagnosticStatus">अभी इस डिवाइस की कोई जाँच रिपोर्ट तैयार नहीं है।</div>
+</section>
 <div class="home-hero">
 <span class="hero-kicker">✓ आसान • सुरक्षित • भरोसेमंद प्रक्रिया</span>
 <h2>अपना पुराना मोबाइल बेचें, घर बैठे ऑफर पाएँ</h2>
@@ -573,6 +594,7 @@ $("sellForm").addEventListener("submit",async e=>{
    throw new Error("ग्राहक लॉगिन उपलब्ध नहीं है।");
 
   const data={
+   diagnosticReport:window.getDeviceDiagnosticReport?window.getDeviceDiagnosticReport():{version:1,generatedAt:new Date().toISOString(),overall:"not_started",automatic:[],manual:[]},
    name:$("name").value.trim(),
    mobile:$("mobile").value.trim(),
    city:$("city").value.trim(),
@@ -805,6 +827,20 @@ function renderRequests(){
    p("मांगी कीमत","₹"+r.price);p("जानकारी",r.details);
    p("हमारी पिछली ऑफर कीमत",r.offerPrice ? "₹"+r.offerPrice : "अभी ऑफर नहीं दी");
    p("जाँच का नतीजा",r.inspectionResult||"जाँच बाकी");
+   if(r.diagnosticReport){
+    const report=r.diagnosticReport;
+    const summary=document.createElement("div");summary.className="result";
+    const auto=Array.isArray(report.automatic)?report.automatic:[];
+    const manual=Array.isArray(report.manual)?report.manual:[];
+    const manualPass=manual.filter(x=>x.status==="सही").length;
+    const manualFail=manual.filter(x=>x.status==="खराब").length;
+    const recorded=auto.filter(x=>x.result&&x.result!=="अभी जाँच नहीं हुई।").length;
+    summary.textContent="ग्राहक डिवाइस रिपोर्ट: डिजिटल परिणाम दर्ज "+recorded+"/"+auto.length+" • मैन्युअल सही "+manualPass+" • खराब "+manualFail+" • रिपोर्ट समय "+(report.generatedAt||"उपलब्ध नहीं");
+    card.appendChild(summary);
+    const details=document.createElement("details");const heading=document.createElement("summary");heading.textContent="पूरी डिवाइस जाँच रिपोर्ट देखें";details.appendChild(heading);
+    [...auto,...manual].forEach(item=>{const line=document.createElement("p");line.textContent=(item.name||item.key)+": "+(item.status||"जानकारी")+(item.result?" — "+item.result:"");details.appendChild(line)});
+    card.appendChild(details);
+   }
    p("ग्राहक का ऑफर जवाब",r.customerDecision||"अभी जवाब नहीं आया");
    p("एडमिन टिप्पणी",r.adminNote||"कोई टिप्पणी नहीं");
    p("स्टेटस",r.status);
@@ -1211,5 +1247,27 @@ window.nfcTest=function(){
  out.textContent="Web NFC API उपलब्ध है। NFC पढ़ने के लिए अलग अनुमति और समर्थित Android/Chrome वातावरण जरूरी है।";
 };
 </script>
+
+<script>
+/* Unified diagnostics report. Browser limitations are never treated as hardware failure. */
+(function(){
+ const automatic=[
+  ["screenTestCard","स्क्रीन टेस्ट","स्क्रीन टेस्ट"],["touchTestCard","टच टेस्ट","touchResult"],["cameraTestCard","कैमरा टेस्ट","videoResult"],["micTestCard","माइक्रोफोन टेस्ट","audioResult"],["speakerTestCard","स्पीकर टेस्ट","speakerResult"],["batteryTestCard","बैटरी टेस्ट","batteryResult"],["internetTestCard","इंटरनेट टेस्ट","networkResult"],["vibrationTestCard","वाइब्रेशन टेस्ट","vibrationResult"],["multiTouchTestCard","मल्टी-टच टेस्ट","multiTouchResult"],["motionTestCard","मोशन / दिशा सेंसर","motionResult"],["deviceInfoTestCard","फोन की जानकारी","deviceInfoResult"],["flashlightTestCard","टॉर्च टेस्ट","flashlightResult"],["gpsTestCard","GPS टेस्ट","gpsResult"],["bluetoothTestCard","Bluetooth टेस्ट","bluetoothResult"],["storageTestCard","स्टोरेज जानकारी","storageResult"],["networkInfoTestCard","नेटवर्क जानकारी","networkInfoResult"],["rotationTestCard","स्क्रीन रोटेशन","rotationResult"],["nfcTestCard","NFC टेस्ट","nfcResult"]
+ ];
+ const manualKeys=["power","volume","fingerprint","proximity","charging","earpiece","rotation","frontcamera","backcamera","sim","usb","headphone"];
+ const names={power:"पावर बटन",volume:"वॉल्यूम बटन",fingerprint:"फिंगरप्रिंट",proximity:"प्रॉक्सिमिटी सेंसर",charging:"चार्जिंग पोर्ट",earpiece:"ईयरपीस",rotation:"ऑटो रोटेशन",frontcamera:"फ्रंट कैमरा",backcamera:"बैक कैमरा",sim:"SIM / नेटवर्क",usb:"USB / डेटा केबल",headphone:"हेडफोन जैक"};
+ function textOf(id){const el=document.getElementById(id);return el?(el.innerText||el.textContent||"").trim():"";}
+ window.getDeviceDiagnosticReport=function(){
+  const auto=automatic.map(([card,name,resultId])=>{const value=resultId==="स्क्रीन टेस्ट"?textOf(card):textOf(resultId);return {key:card,name,status:!document.getElementById(card)?"उपलब्ध नहीं":value&&value!=="अभी जाँच नहीं हुई।"?"परिणाम दर्ज":"जाँच बाकी",result:value};});
+  const manual=manualKeys.map(key=>{const raw=textOf("manual-"+key);let status="जाँच बाकी";if(raw.includes("✓ सही"))status="सही";else if(raw.includes("✕ खराब"))status="खराब";else if(raw.includes("स्किप"))status="स्किप";return {key,name:names[key],status,result:raw};});
+  const completed=auto.filter(x=>x.status==="परिणाम दर्ज").length;
+  return {version:1,generatedAt:new Date().toISOString(),overall:completed===0&&manual.every(x=>x.status==="जाँच बाकी")?"not_started":completed===auto.length&&manual.every(x=>x.status!=="जाँच बाकी")?"completed":"partial",automatic:auto,manual};
+ };
+ const observer=new MutationObserver(()=>{const r=window.getDeviceDiagnosticReport();const box=document.getElementById("homeDiagnosticStatus");if(box){const n=r.automatic.filter(x=>x.status==="परिणाम दर्ज").length;const m=r.manual.filter(x=>x.status!=="जाँच बाकी").length;box.textContent="इस डिवाइस की रिपोर्ट: डिजिटल परिणाम "+n+"/"+r.automatic.length+" • मैन्युअल जाँच "+m+"/"+r.manual.length+" • रिक्वेस्ट भेजते समय रिपोर्ट साथ जाएगी।";}});
+ function init(){automatic.forEach(([card,,id])=>{const el=document.getElementById(id)||document.getElementById(card);if(el)observer.observe(el,{childList:true,subtree:true,characterData:true,attributes:true});});manualKeys.forEach(key=>{const el=document.getElementById("manual-"+key);if(el)observer.observe(el,{childList:true,subtree:true,characterData:true,attributes:true});});observer.takeRecords();observer.disconnect();automatic.forEach(([card,,id])=>{const el=document.getElementById(id)||document.getElementById(card);if(el)observer.observe(el,{childList:true,subtree:true,characterData:true,attributes:true});});manualKeys.forEach(key=>{const el=document.getElementById("manual-"+key);if(el)observer.observe(el,{childList:true,subtree:true,characterData:true,attributes:true});});}
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
+})();
+</script>
+
 </body>
 </html>
