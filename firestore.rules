@@ -5,6 +5,16 @@ service cloud.firestore {
       return request.auth != null
         && request.auth.token.email == "kishanbharti438@gmail.com";
     }
+    function isActivePromoter() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/Promoters/$(request.auth.uid))
+        && get(/databases/$(database)/documents/Promoters/$(request.auth.uid)).data.active == true;
+    }
+
+    match /Promoters/{promoterUid} {
+      allow read: if isAdmin() || (request.auth != null && request.auth.uid == promoterUid);
+      allow create, update, delete: if isAdmin();
+    }
 
     match /PurchasedPhones/{phoneId} {
       allow read, write: if isAdmin();
@@ -55,11 +65,16 @@ service cloud.firestore {
         || (
           request.auth != null
           && resource.data.customerUid == request.auth.uid
+        )
+        || (
+          isActivePromoter()
+          && resource.data.promoterUid == request.auth.uid
         );
 
       allow update: if isAdmin()
         && request.resource.data.diff(resource.data).affectedKeys()
-          .hasOnly(["status", "offerPrice", "adminNote", "inspectionResult"])
+          .hasOnly(["status", "offerPrice", "adminNote", "inspectionResult", "promoterUid"])
+        && (!("promoterUid" in request.resource.data) || request.resource.data.promoterUid == null || (request.resource.data.promoterUid is string && request.resource.data.promoterUid.size() <= 128))
         && request.resource.data.status in [
           "जाँच बाकी", "ग्राहक से संपर्क बाकी", "ग्राहक का फोन नहीं उठा",
           "दोबारा कॉल करना है", "ग्राहक से बात हो गई", "फोटो/जानकारी माँगी",
