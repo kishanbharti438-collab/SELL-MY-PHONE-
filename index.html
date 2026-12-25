@@ -496,48 +496,24 @@ header{background:linear-gradient(115deg,#101b45 0%,#283b8f 55%,#087f8c 100%)!im
 <section id="customer" class="page">
 <div class="home-v2">
  <div class="home-v2-top">
-  <div class="home-v2-brand"><img src="./icon.png.png" alt="Sell My Phone लोगो"><div><strong>Sell My Phone</strong><small>आपका मोबाइल • आपकी कीमत</small></div></div>
-  <span class="home-v2-live"><i></i> आसान मोबाइल बिक्री</span>
+  <div class="home-v2-brand"><img src="./icon.png.png" alt="Sell My Phone लोगो"><div><strong>Sell My Phone</strong><small>ऐप के सभी फीचर एक जगह</small></div></div>
+  <span class="home-v2-live"><i></i> FEATURE CENTER</span>
   <div class="language-switch" role="group"><button type="button" data-lang-choice="hi" onclick="setAppLanguage('hi')">हिन्दी</button><button type="button" data-lang-choice="en" onclick="setAppLanguage('en')">English</button></div>
  </div>
- <form class="home-phone-search" id="homePhoneSearch" role="search" onsubmit="return searchHomePhone(event)">
-  <span class="home-search-icon" aria-hidden="true">⌕</span>
-  <input id="homeSearchInput" type="search" list="homePhoneSuggestions" placeholder="मोबाइल कंपनी या मॉडल खोजें..." aria-label="मोबाइल कंपनी या मॉडल खोजें" autocomplete="off">
-  <datalist id="homePhoneSuggestions">
-   <option value="Samsung"></option><option value="Redmi Note 12"></option><option value="Realme"></option><option value="Vivo"></option><option value="Oppo"></option><option value="iPhone"></option><option value="OnePlus"></option><option value="Motorola"></option><option value="मोबाइल टेस्ट"></option><option value="रिक्वेस्ट स्टेटस"></option>
-  </datalist>
-  <button type="submit">खोजें</button>
- </form>
- <section class="home-v2-hero">
-  <div class="home-v2-copy">
-   <span class="home-v2-kicker">पुराना फोन? अब बेचें आसान तरीके से</span>
-   <h2>अपने पुराने मोबाइल की <em>सही कीमत</em> पाएँ।</h2>
-   <p>फोन की जानकारी और फोटो भेजें। हमारी टीम जाँच करके आपको ऑफर बताएगी। ऑफर स्वीकार करना पूरी तरह आपकी मर्जी है।</p>
-   <div class="home-v2-actions">
-    <button type="button" onclick="showPage('sellPage')">＋ मोबाइल बेचें</button>
-    <button type="button" class="home-v2-outline" onclick="showPage('tests')">मोबाइल टेस्ट करें ↗</button>
-   </div>
-   <div class="home-v2-trust"><span>✓ कोई दबाव नहीं</span><span>✓ आसान रिक्वेस्ट</span><span>✓ स्टेटस देखें</span></div>
-  </div>
-  <div class="home-v2-device" aria-hidden="true"><div class="home-v2-phone"><div class="home-v2-camera"></div><div class="home-v2-screen"><span>SELL</span><b>MY PHONE</b><i>✓</i><small>SMART • SIMPLE • SAFE</small></div></div><span class="home-v2-spark home-v2-spark-one">✦</span><span class="home-v2-spark home-v2-spark-two">＋</span></div>
- </section>
- <div class="home-v2-section-head"><div><small>QUICK ACCESS</small><h3>आपको क्या करना है?</h3></div><span>एक टैप में खोलें</span></div>
+ <div class="home-v2-section-head"><div><small>APP FEATURES</small><h3>आप कौन-सा फीचर खोलना चाहते हैं?</h3></div><span>एक टैप में खोलें</span></div>
  <div class="home-v2-tiles">
-  <button type="button" class="home-v2-tile" onclick="showPage('sellPage')"><span class="home-v2-tile-icon sell">＋</span><strong>मोबाइल बेचें</strong><small>नई रिक्वेस्ट भेजें</small><b>आगे बढ़ें →</b></button>
-  <button type="button" class="home-v2-tile" onclick="showPage('tests')"><span class="home-v2-tile-icon test">⌕</span><strong>फोन टेस्ट</strong><small>फीचर्स की जाँच करें</small><b>टेस्ट शुरू करें →</b></button>
-  <button type="button" class="home-v2-tile" onclick="showPage('myRequests')"><span class="home-v2-tile-icon status">▤</span><strong>रिक्वेस्ट स्टेटस</strong><small>अपनी रिक्वेस्ट देखें</small><b>स्टेटस देखें →</b></button>
+  <button type="button" class="home-v2-tile" onclick="showPage('sellPage')"><span class="home-v2-tile-icon sell">＋</span><strong>मोबाइल बेचने का फॉर्म</strong><small>फोन की जानकारी भरकर रिक्वेस्ट भेजें</small><b>फॉर्म खोलें →</b></button>
+  <button type="button" class="home-v2-tile" onclick="showPage('tests')"><span class="home-v2-tile-icon test">⌕</span><strong>मोबाइल टेस्ट</strong><small>स्क्रीन, टच और अन्य फीचर जाँचें</small><b>टेस्ट शुरू करें →</b></button>
+  <button type="button" class="home-v2-tile" onclick="showPage('myRequests')"><span class="home-v2-tile-icon status">▤</span><strong>रिक्वेस्ट स्टेटस</strong><small>अपनी भेजी हुई रिक्वेस्ट देखें</small><b>स्टेटस देखें →</b></button>
+  <button type="button" class="home-v2-tile" onclick="showPage('admin')"><span class="home-v2-tile-icon status">⚙</span><strong>एडमिन पैनल</strong><small>रिक्वेस्ट और ऐप प्रबंधन</small><b>पैनल खोलें →</b></button>
  </div>
  <section class="home-v2-check">
-  <div class="home-v2-check-icon">🧠</div>
-  <div class="home-v2-check-copy"><span>SMART PHONE CHECK</span><h3>बेचने से पहले अपना फोन जाँचें</h3><p>स्क्रीन, टच, कैमरा, माइक, स्पीकर और अन्य उपलब्ध फीचर्स की जाँच एक जगह करें।</p><div class="home-v2-report" id="homeDiagnosticStatus">अभी इस डिवाइस की कोई जाँच रिपोर्ट तैयार नहीं है।</div></div>
-  <button type="button" onclick="showPage('tests')">पूरी जाँच शुरू करें →</button>
- </section>
- <section class="home-v2-steps">
-  <div class="home-v2-section-head"><div><small>HOW IT WORKS</small><h3>मोबाइल बेचने के 3 आसान कदम</h3></div></div>
-  <div class="home-v2-step-grid"><div><b>01</b><strong>जानकारी भरें</strong><small>फोन का मॉडल, स्थिति और कीमत बताएँ।</small></div><div><b>02</b><strong>जाँच और ऑफर</strong><small>टीम जानकारी देखकर आपसे संपर्क करेगी।</small></div><div><b>03</b><strong>आपकी मंजूरी</strong><small>ऑफर पसंद आए तभी डील आगे बढ़ाएँ।</small></div></div>
+  <div class="home-v2-check-icon">📱</div>
+  <div class="home-v2-check-copy"><span>SELL MY PHONE</span><h3>सभी सुविधाएँ एक ही ऐप में</h3><p>मोबाइल टेस्ट करें, बेचने का फॉर्म भरें और अपनी रिक्वेस्ट का स्टेटस देखें।</p><div class="home-v2-report" id="homeDiagnosticStatus">अपनी जरूरत के अनुसार ऊपर दिया गया फीचर चुनें।</div></div>
  </section>
 </div>
 </section>
+
 <section id="sellPage" class="page hidden">
 <div class="card">
 <h2>📱 मोबाइल बेचने का फॉर्म</h2>
