@@ -2087,11 +2087,26 @@ window.searchHomePhone=function(event){
   }
   // Rebind actions every time the confirmation is shown, so stale handlers
   // cannot block the current test from advancing.
+  // Expose fresh actions on window and use inline button handlers as a reliable
+  // fallback for mobile WebViews/PWA event delegation.
+  window.__smpSkipAllowAction=function(){
+   if(!sequenceOpen)return;
+   dialog.style.display="none";
+   skipCurrent();
+  };
+  window.__smpSkipDenyAction=function(){
+   if(!sequenceOpen)return;
+   dialog.style.display="none";
+   record("खराब");
+  };
   const allow=$("smpSkipAllow"),deny=$("smpSkipDeny");
-  if(allow)allow.onclick=function(event){event.preventDefault();event.stopPropagation();dialog.style.display="none";skipCurrent();};
-  if(deny)deny.onclick=function(event){event.preventDefault();event.stopPropagation();dialog.style.display="none";record("खराब");};
+  if(allow){allow.onclick=function(event){event.preventDefault();event.stopPropagation();window.__smpSkipAllowAction();};allow.setAttribute("onclick","window.__smpSkipAllowAction()");}
+  if(deny){deny.onclick=function(event){event.preventDefault();event.stopPropagation();window.__smpSkipDenyAction();};deny.setAttribute("onclick","window.__smpSkipDenyAction()");}
   dialog.style.display="flex";
   dialog.style.zIndex="100500";
+  dialog.style.pointerEvents="auto";
+  allow.style.pointerEvents="auto";
+  deny.style.pointerEvents="auto";
  }
  function openCurrent(){
   const [id,title]=testSteps[index];
