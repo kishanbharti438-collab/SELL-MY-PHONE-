@@ -15,8 +15,19 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly([
           "name", "mobile", "city", "company", "model", "ram", "storage",
           "age", "condition", "price", "details", "photoURL", "customerUid",
-          "status", "createdAt"
+          "status", "createdAt", "diagnosticReport"
         ])
+        && request.resource.data.diagnosticReport is map
+        && request.resource.data.diagnosticReport.keys().hasOnly(["version", "generatedAt", "overall", "automatic", "manual"])
+        && request.resource.data.diagnosticReport.version is number
+        && request.resource.data.diagnosticReport.generatedAt is string
+        && request.resource.data.diagnosticReport.generatedAt.size() <= 60
+        && request.resource.data.diagnosticReport.overall is string
+        && request.resource.data.diagnosticReport.overall.size() <= 40
+        && request.resource.data.diagnosticReport.automatic is list
+        && request.resource.data.diagnosticReport.automatic.size() <= 100
+        && request.resource.data.diagnosticReport.manual is list
+        && request.resource.data.diagnosticReport.manual.size() <= 100
         && request.resource.data.name is string
         && request.resource.data.name.size() > 0
         && request.resource.data.name.size() <= 80
