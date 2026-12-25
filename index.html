@@ -654,9 +654,9 @@ function setPhoneLoginMessage(message,isError=false){
  if(el){el.textContent=message;el.style.color=isError?"#b91c1c":"#52657c";}
 }
 function normalizedSellPhone(){
- const raw=$("loginPhone").value.replace(/[\\s()-]/g,"");
- if(/^\\d{10}$/.test(raw)) return "+91"+raw;
- if(/^\\+91\\d{10}$/.test(raw)) return raw;
+ const raw=$("loginPhone").value.replace(/[\s()-]/g,"");
+ if(/^\d{10}$/.test(raw)) return "+91"+raw;
+ if(/^\+91\d{10}$/.test(raw)) return raw;
  throw new Error("कृपया सही 10 अंकों का भारतीय मोबाइल नंबर डालें।");
 }
 function clearSellPhoneRecaptcha(){
