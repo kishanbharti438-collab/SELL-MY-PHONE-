@@ -1698,12 +1698,9 @@ window.networkInfoTest=function(){
  window.__smpAutoPassCurrent=function(testId,reason){
   if(!sequenceOpen||!testSteps[index]||testSteps[index][0]!==testId)return false;
   if(results[index]&&results[index]!=="जाँच नहीं हुई")return false;
-  const controls=$("smpSequenceControls");
-  const pass=controls?.querySelector("button.green");
-  if(!pass)return false;
-  pass.textContent="✓ स्वतः सही • "+reason;
-  pass.dataset.autoResult="true";
-  pass.click();
+  record("सही");
+  const note=$("smpSequenceControls")?.querySelector(".smp-seq-progress div");
+  if(note)note.textContent="🤖 स्वतः सही • "+reason;
   return true;
  };
  window.__smpAutoStatus=function(testId,reason){
@@ -2072,11 +2069,10 @@ window.searchHomePhone=function(event){
   const progress=document.createElement("div");progress.className="smp-seq-progress";
   progress.innerHTML="<div>"+(index+1)+" / "+testSteps.length+" टेस्ट • "+testSteps[index][1]+"</div><div class='smp-seq-bar'><span style='width:"+(((index+1)/testSteps.length)*100)+"%'></span></div>";
   const actions=document.createElement("div");actions.className="smp-seq-actions";
-  const back=document.createElement("button");back.type="button";back.className="secondary";back.textContent="← पिछला";back.disabled=index===0;back.onclick=()=>move(-1);
-  const pass=document.createElement("button");pass.type="button";pass.className="green";pass.textContent="✓ सही";pass.onclick=()=>record("सही");
-  const fail=document.createElement("button");fail.type="button";fail.className="red";fail.textContent="✕ खराब";fail.onclick=()=>record("खराब");
+  const back=document.createElement("button");back.type="button";back.className="secondary";back.textContent="← पीछे";back.disabled=index===0;back.onclick=()=>move(-1);
+  const next=document.createElement("button");next.type="button";next.className="green";next.textContent="आगे →";next.onclick=()=>move(1);
   const skip=document.createElement("button");skip.type="button";skip.className="secondary";skip.textContent="स्किप";skip.onclick=()=>record("स्किप");
-  actions.append(back,pass,fail,skip);footer.append(progress,actions);modal.appendChild(footer);
+  actions.append(back,next,skip);footer.append(progress,actions);modal.appendChild(footer);
  }
  function openCurrent(){
   const [id,title]=testSteps[index];
