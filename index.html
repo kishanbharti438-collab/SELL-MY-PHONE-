@@ -933,7 +933,7 @@ $("sellForm").addEventListener("submit",async e=>{
  btn.disabled=true;
  msg("formMessage","रिक्वेस्ट भेजी जा रही है...");
  try{
-  if(!auth.currentUser) throw new Error("कृपया पहले मोबाइल OTP से प्रवेश करें।");
+  if(!auth.currentUser) throw new Error("अतिथि सत्र शुरू नहीं हुआ। इंटरनेट जाँचकर पेज रीफ्रेश करें।");
   // Guest users can submit a request; their Firebase UID keeps their request list private to this browser session.
 
   const data={
@@ -978,8 +978,8 @@ $("sellForm").addEventListener("submit",async e=>{
   $("sellForm").reset();
   $("preview").style.display="none";
   msg("formMessage",issuedPin
-   ? "✅ रिक्वेस्ट भेज दी गई! आपका स्टेटस PIN: "+issuedPin+" — इसे सुरक्षित लिख लें; यह दोबारा नहीं दिखेगा।"
-   : "✅ रिक्वेस्ट भेज दी गई! स्टेटस PIN अभी जारी नहीं हुआ। सर्वर सेटअप पूरा होने पर Admin से PIN जारी करवाएँ।");
+   ? "✅ रिक्वेस्ट भेज दी गई! रिक्वेस्ट नंबर: "+requestRef.id+" | स्टेटस PIN: "+issuedPin+" — दोनों सुरक्षित लिख लें।"
+   : "✅ रिक्वेस्ट भेज दी गई! आपका रिक्वेस्ट नंबर: "+requestRef.id+" — इसे सुरक्षित रखें। स्टेटस PIN अभी जारी नहीं हुआ; My Requests में इसी ब्राउज़र से स्टेटस देखें।");
  }catch(err){
   console.error(err);
   msg("formMessage","रिक्वेस्ट नहीं भेजी गई: "+err.message);
@@ -1057,6 +1057,10 @@ window.loadMyRequests=async function(){
   rows.forEach(r=>{
    const card=document.createElement("div");card.className="request";
    const line=(label,value)=>{const p=document.createElement("p");p.textContent=label+": "+(value??"-");card.appendChild(p)};
+   line("रिक्वेस्ट नंबर",r.id);
+   const copyRef=document.createElement("button");copyRef.type="button";copyRef.className="secondary";copyRef.textContent="रिक्वेस्ट नंबर कॉपी करें";copyRef.style.margin="6px 0 10px";
+   copyRef.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(r.id);copyRef.textContent="कॉपी हो गया ✓";}catch(e){window.prompt("रिक्वेस्ट नंबर कॉपी करें:",r.id);}});card.appendChild(copyRef);
+   line("रिक्वेस्ट की तारीख",r.createdAt?.toDate? r.createdAt.toDate().toLocaleString("hi-IN"):"तारीख उपलब्ध नहीं");
    line("मोबाइल",r.company+" "+r.model);
    line("आपकी मांगी कीमत","₹"+r.price);
    line("हमारी ऑफर कीमत",r.offerPrice ? "₹"+r.offerPrice : "अभी ऑफर तय नहीं हुई");
