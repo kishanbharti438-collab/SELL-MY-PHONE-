@@ -1983,6 +1983,11 @@ window.searchHomePhone=function(event){
 
 <style>
 /* Guided sequence controls for every existing phone test */
+#testFullscreen.sequence-mode .test-full-body>.manual-check-row{min-height:calc(100% - 4px);display:flex;flex-direction:column;justify-content:center;gap:18px;padding:22px;background:#fff;border:1px solid #dce5ef;border-radius:16px;box-shadow:0 8px 28px #102b4e12}
+#testFullscreen.sequence-mode .test-full-body>.manual-check-row .manual-actions{display:flex;gap:8px;flex-wrap:wrap}
+#testFullscreen.sequence-mode .test-full-body>.manual-check-row .manual-actions button{flex:1;min-width:115px;min-height:48px}
+#testFullscreen.sequence-mode .test-full-body>.manual-check-row .manual-status{font-size:15px;padding:10px;border-radius:10px;background:#f1f5f9}
+
 #smpSequenceControls{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #dbe4ef;box-shadow:0 -5px 18px #102b4e12;z-index:2}
 #smpSequenceControls .smp-seq-actions{display:flex;gap:7px;flex:1;justify-content:flex-end;flex-wrap:wrap}
 #smpSequenceControls button{min-height:46px;padding:11px 13px;border-radius:11px;font-size:13px}
@@ -2010,7 +2015,6 @@ window.searchHomePhone=function(event){
   ["multiTouchTestCard","मल्टी-टच"],
   ["motionTestCard","मोशन / दिशा सेंसर"],
   ["deviceInfoTestCard","फोन की जानकारी"],
-  ["manualTestCard","फिजिकल बटन और मैनुअल हार्डवेयर"],
   ["flashlightTestCard","फ्लैशलाइट / टॉर्च"],
   ["gpsTestCard","GPS / लोकेशन"],
   ["bluetoothTestCard","Bluetooth"],
@@ -2100,6 +2104,13 @@ window.searchHomePhone=function(event){
    };
    window.__smpSequenceReportWrapped=true;
   }
+  const manualRows=[...document.querySelectorAll("#manualTestCard .manual-check-row")];
+  manualRows.forEach((row,i)=>{
+   const rowId="smpManualTestRow"+(i+1);
+   row.id=rowId;
+   const label=row.querySelector("strong")?.textContent?.trim()||("मैनुअल हार्डवेयर टेस्ट "+(i+1));
+   testSteps.push([rowId,label]);
+  });
   window.__smpSequenceInstalled=true;
   return true;
  };
