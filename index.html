@@ -975,13 +975,14 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.getElement
 window.screenTest=function(){
  const colors=["red","green","blue","white","black"];
  let i=0;
+ window.__screenTestResult="स्क्रीन जाँच जारी है";
  const area=document.createElement("div");
  area.style.cssText="position:fixed;inset:0;z-index:10020;display:flex;align-items:center;justify-content:center;font-size:24px;color:white";
  area.textContent="स्क्रीन पर टैप करें";
  area.style.background=colors[0];
  area.onclick=()=>{
   i++;
-  if(i>=colors.length){area.remove();return}
+  if(i>=colors.length){area.remove();window.__screenTestResult="रंगों की जाँच पूरी हुई — स्क्रीन के दाग/लाइन की पुष्टि ग्राहक ने स्वयं करनी है।";return}
   area.style.background=colors[i];
  };
  document.body.appendChild(area);
@@ -1258,7 +1259,7 @@ window.nfcTest=function(){
  const names={power:"पावर बटन",volume:"वॉल्यूम बटन",fingerprint:"फिंगरप्रिंट",proximity:"प्रॉक्सिमिटी सेंसर",charging:"चार्जिंग पोर्ट",earpiece:"ईयरपीस",rotation:"ऑटो रोटेशन",frontcamera:"फ्रंट कैमरा",backcamera:"बैक कैमरा",sim:"SIM / नेटवर्क",usb:"USB / डेटा केबल",headphone:"हेडफोन जैक"};
  function textOf(id){const el=document.getElementById(id);return el?(el.innerText||el.textContent||"").trim():"";}
  window.getDeviceDiagnosticReport=function(){
-  const auto=automatic.map(([card,name,resultId])=>{const value=resultId==="स्क्रीन टेस्ट"?textOf(card):textOf(resultId);return {key:card,name,status:!document.getElementById(card)?"उपलब्ध नहीं":value&&value!=="अभी जाँच नहीं हुई।"?"परिणाम दर्ज":"जाँच बाकी",result:value};});
+  const auto=automatic.map(([card,name,resultId])=>{const value=resultId==="स्क्रीन टेस्ट"?(window.__screenTestResult||"अभी जाँच नहीं हुई।"):textOf(resultId);return {key:card,name,status:!document.getElementById(card)?"उपलब्ध नहीं":value&&value!=="अभी जाँच नहीं हुई।"?"परिणाम दर्ज":"जाँच बाकी",result:value};});
   const manual=manualKeys.map(key=>{const raw=textOf("manual-"+key);let status="जाँच बाकी";if(raw.includes("✓ सही"))status="सही";else if(raw.includes("✕ खराब"))status="खराब";else if(raw.includes("स्किप"))status="स्किप";return {key,name:names[key],status,result:raw};});
   const completed=auto.filter(x=>x.status==="परिणाम दर्ज").length;
   return {version:1,generatedAt:new Date().toISOString(),overall:completed===0&&manual.every(x=>x.status==="जाँच बाकी")?"not_started":completed===auto.length&&manual.every(x=>x.status!=="जाँच बाकी")?"completed":"partial",automatic:auto,manual};
