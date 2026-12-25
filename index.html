@@ -2073,9 +2073,21 @@ window.searchHomePhone=function(event){
   const back=document.createElement("button");back.type="button";back.className="secondary";back.textContent="← पीछे";back.disabled=index===0;back.onclick=()=>move(-1);
   const next=document.createElement("button");next.type="button";next.className="green";next.textContent="आगे →";next.onclick=()=>move(1);
   const skip=document.createElement("button");skip.type="button";skip.className="secondary";skip.textContent="स्किप";
-  // Mobile tap-safe click handler: stop bubbling and explicitly record skipped step.
-  skip.addEventListener("click",function(event){event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();skipCurrent();},{capture:true});
+  // Skip tap first asks for confirmation with Allow / Don't allow.
+  skip.addEventListener("click",function(event){event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();showSkipPermission();},{capture:true});
   actions.append(back,next,skip);footer.append(progress,actions);modal.appendChild(footer);
+ }
+ function showSkipPermission(){
+  let dialog=$("smpSkipPermissionDialog");
+  if(!dialog){
+   dialog=document.createElement("div");dialog.id="smpSkipPermissionDialog";
+   dialog.style.cssText="position:fixed;inset:0;z-index:100300;display:none;align-items:center;justify-content:center;padding:20px;background:#0b172acc";
+   dialog.innerHTML='<div role="dialog" aria-modal="true" style="width:min(100%,390px);background:#fff;border-radius:18px;padding:22px;text-align:center;box-shadow:0 18px 55px #0005"><div style="font-size:34px">⚠️</div><h3 style="margin:10px 0;color:#17385e;font-size:20px">क्या आप यह टेस्ट स्किप करना चाहते हैं?</h3><p style="color:#52657c;line-height:1.55;font-size:14px">स्किप करने पर यह टेस्ट रिपोर्ट में “स्किप” दर्ज होगा और अगला टेस्ट खुलेगा।</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px"><button type="button" id="smpSkipAllow" style="min-height:48px;background:#15803d;border-radius:11px">Allow</button><button type="button" id="smpSkipDeny" style="min-height:48px;background:#475569;border-radius:11px">Don’t allow</button></div></div>';
+   document.body.appendChild(dialog);
+   $("smpSkipAllow").onclick=()=>{dialog.style.display="none";skipCurrent();};
+   $("smpSkipDeny").onclick=()=>{dialog.style.display="none";};
+  }
+  dialog.style.display="flex";
  }
  function openCurrent(){
   const [id,title]=testSteps[index];
