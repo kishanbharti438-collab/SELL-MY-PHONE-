@@ -259,6 +259,25 @@ body.test-modal-open{overflow:hidden}
 .phone-visual-screen span{font-size:9px;font-weight:900;letter-spacing:2px;color:#16827e}.phone-visual-screen b{font-size:12px;letter-spacing:.4px}.phone-visual-screen i{font-style:normal;margin-top:6px;width:27px;height:27px;display:grid;place-items:center;border-radius:50%;background:#0d927c;color:white;font-size:17px;font-weight:900}
 .phone-visual-button{position:absolute;bottom:4px;left:44px;width:10px;height:3px;border-radius:8px;background:#b8d5e9}.phone-visual-spark{position:absolute;right:-31px;top:12px;color:#e6a93d;font-size:29px;text-shadow:0 3px 8px #e6a93d55}
 @media(max-width:520px){.insta-post-art{min-height:250px}.phone-visual{width:96px;height:143px}.insta-post-art h2{max-width:95%;text-align:center}}
+ 
+/* Phone OTP entry page */
+.phone-login-wrap{max-width:470px;margin:28px auto;background:#fff;border:1px solid #e3eaf3;border-radius:22px;padding:24px 20px;box-shadow:0 12px 34px #102b4e12;text-align:left}
+.phone-login-icon{width:68px;height:68px;border-radius:20px;background:#eaf3ff;display:grid;place-items:center;font-size:34px;margin:0 auto 13px}
+.phone-login-kicker{text-align:center;color:#1763a5;font-size:10px;font-weight:850;letter-spacing:1.6px}
+.phone-login-wrap h2{text-align:center;color:#17385e;font-size:24px;margin:9px 0}
+.phone-login-intro{text-align:center;color:#64748b;font-size:13px;line-height:1.65;margin:0 auto 22px}
+.phone-login-wrap label{color:#243b56;font-size:14px}
+.phone-input-row{display:flex;align-items:center;border:1px solid #cbd8e7;border-radius:12px;overflow:hidden;background:#fff}
+.phone-input-row span{padding:0 13px;color:#294766;font-weight:800;border-right:1px solid #dce5ef}
+.phone-input-row input{border:0!important;outline:0!important;box-shadow:none!important;border-radius:0!important;min-width:0}
+.phone-primary-btn{width:100%;margin-top:17px;background:linear-gradient(110deg,#1455a3,#087e8b);border-radius:12px;padding:14px;font-size:15px}
+.phone-back-btn{width:100%;margin-top:9px;background:#edf2f7;color:#334155;border-radius:12px;padding:12px}
+.phone-login-message{margin-top:14px;padding:11px;border-radius:10px;background:#f1f6fb;color:#52657c;font-size:12px;line-height:1.55;text-align:center;overflow-wrap:anywhere}
+.phone-login-foot{font-size:11px;color:#8290a2;line-height:1.6;text-align:center;margin:16px 2px 0}
+.phone-session-note{font-size:13px;color:#475569;text-align:center;margin:16px 0 0}
+#recaptcha-container{display:flex;justify-content:center;overflow:hidden;margin-top:12px}
+@media(max-width:520px){.phone-login-wrap{margin:14px auto;padding:21px 16px;border-radius:18px}}
+
 </style>
 </head>
 <body>
@@ -298,6 +317,34 @@ body.test-modal-open{overflow:hidden}
 </div>
 
 <main>
+
+<section id="phoneLogin" class="page hidden">
+ <div class="phone-login-wrap">
+  <div class="phone-login-icon">📲</div>
+  <div class="phone-login-kicker">SECURE MOBILE VERIFICATION</div>
+  <h2>मोबाइल नंबर से प्रवेश करें</h2>
+  <p class="phone-login-intro">अपना मोबाइल नंबर डालें। आपके नंबर पर OTP आएगा। सही OTP डालने के बाद ही ऐप खुलेगा।</p>
+  <div id="phoneEntryPanel">
+   <label for="loginPhone">मोबाइल नंबर</label>
+   <div class="phone-input-row"><span>+91</span><input id="loginPhone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर"></div>
+   <div id="recaptcha-container"></div>
+   <button id="sendOtpBtn" class="phone-primary-btn" type="button" onclick="sendSellPhoneOtp()">OTP प्राप्त करें</button>
+  </div>
+  <div id="otpEntryPanel" class="hidden">
+   <label for="loginOtp">SMS से प्राप्त OTP डालें</label>
+   <input id="loginOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 अंकों का OTP">
+   <button id="verifyOtpBtn" class="phone-primary-btn" type="button" onclick="verifySellPhoneOtp()">OTP सत्यापित करें और प्रवेश करें</button>
+   <button class="phone-back-btn" type="button" onclick="resetSellPhoneOtp()">नंबर बदलें</button>
+  </div>
+  <div id="phoneLoginMessage" class="phone-login-message" role="status" aria-live="polite">आपका नंबर केवल प्रवेश और ग्राहक पहचान के लिए उपयोग होगा।</div>
+  <div id="existingPhoneSession" class="hidden">
+   <p class="phone-session-note">इस डिवाइस पर पहले से सत्यापित नंबर मौजूद है: <strong id="existingPhoneNumber"></strong></p>
+   <button class="phone-primary-btn" type="button" onclick="continueWithVerifiedPhone()">ऐप में प्रवेश करें</button>
+  </div>
+  <p class="phone-login-foot">OTP Firebase द्वारा भेजा जाएगा। SMS शुल्क/सीमा मोबाइल ऑपरेटर और Firebase सेटिंग पर निर्भर हो सकती है।</p>
+ </div>
+</section>
+
 
 <section id="customer" class="page">
 <div class="insta-home-top" id="instaHomeTop">
@@ -543,8 +590,8 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/fireba
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config.js";
 import {
- getAuth, signInAnonymously, signInWithEmailAndPassword,
- signOut, onAuthStateChanged
+ getAuth, signInWithEmailAndPassword, signInWithPhoneNumber,
+ RecaptchaVerifier, signOut, onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 import {
  getFirestore, collection, addDoc, getDocs, query, where,
@@ -585,6 +632,7 @@ const $ = id => document.getElementById(id);
 const msg = (id,text) => $(id).textContent = text;
 
 window.showPage = function(id){
+ if(["customer","myRequests","tests"].includes(id) && !auth.currentUser?.phoneNumber && auth.currentUser?.email!==ADMIN_EMAIL) id="phoneLogin";
  document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
  const page=$(id);
  if(!page)return;
@@ -597,14 +645,87 @@ window.showPage = function(id){
  window.scrollTo({top:0,behavior:"smooth"});
 };
 
-onAuthStateChanged(auth, async user=>{
- currentUser = user;
- if(!user){
-  try{await signInAnonymously(auth)}
-  catch(e){console.error(e);msg("formMessage","लॉगिन शुरू नहीं हुआ: "+e.message)}
-  return;
+let sellPhoneConfirmation = null;
+let sellPhoneRecaptcha = null;
+let sellPhoneRecaptchaWidget = null;
+
+function setPhoneLoginMessage(message,isError=false){
+ const el=$("phoneLoginMessage");
+ if(el){el.textContent=message;el.style.color=isError?"#b91c1c":"#52657c";}
+}
+function normalizedSellPhone(){
+ const raw=$("loginPhone").value.replace(/[\\s()-]/g,"");
+ if(/^\\d{10}$/.test(raw)) return "+91"+raw;
+ if(/^\\+91\\d{10}$/.test(raw)) return raw;
+ throw new Error("कृपया सही 10 अंकों का भारतीय मोबाइल नंबर डालें।");
+}
+function clearSellPhoneRecaptcha(){
+ if(sellPhoneRecaptcha){try{sellPhoneRecaptcha.clear()}catch(e){}}
+ sellPhoneRecaptcha=null;sellPhoneRecaptchaWidget=null;
+ $("recaptcha-container").innerHTML="";
+}
+window.sendSellPhoneOtp=async function(){
+ const button=$("sendOtpBtn");
+ button.disabled=true;button.textContent="OTP भेजा जा रहा है...";
+ try{
+  const phone=normalizedSellPhone();
+  clearSellPhoneRecaptcha();
+  sellPhoneRecaptcha=new RecaptchaVerifier(auth,"recaptcha-container",{
+   size:"normal",
+   callback:()=>setPhoneLoginMessage("सुरक्षा जाँच पूरी हुई। अब OTP भेजा जा सकता है।"),
+   "expired-callback":()=>setPhoneLoginMessage("सुरक्षा जाँच समाप्त हो गई। दोबारा पुष्टि करें।",true)
+  });
+  await sellPhoneRecaptcha.render();
+  sellPhoneConfirmation=await signInWithPhoneNumber(auth,phone,sellPhoneRecaptcha);
+  $("phoneEntryPanel").classList.add("hidden");
+  $("otpEntryPanel").classList.remove("hidden");
+  $("loginOtp").focus();
+  setPhoneLoginMessage(phone+" पर OTP भेज दिया गया है। SMS में आया 6 अंकों का कोड डालें।");
+ }catch(e){
+  console.error(e);
+  setPhoneLoginMessage(e.message||"OTP नहीं भेजा जा सका। Firebase Phone Authentication सेटिंग जाँचें।",true);
+  clearSellPhoneRecaptcha();
+ }finally{button.disabled=false;button.textContent="OTP प्राप्त करें";}
+};
+window.verifySellPhoneOtp=async function(){
+ const code=$("loginOtp").value.trim();
+ if(!/^\\d{6}$/.test(code)){setPhoneLoginMessage("कृपया 6 अंकों का सही OTP डालें।",true);return;}
+ const button=$("verifyOtpBtn");button.disabled=true;button.textContent="सत्यापन हो रहा है...";
+ try{
+  if(!sellPhoneConfirmation) throw new Error("पहले OTP प्राप्त करें।");
+  const credential=await sellPhoneConfirmation.confirm(code);
+  const user=credential.user;
+  currentUser=user;
+  $("mobile").value=user.phoneNumber||$("loginPhone").value;
+  setPhoneLoginMessage("मोबाइल नंबर सफलतापूर्वक सत्यापित हो गया। ऐप खुल रहा है।");
+  $("existingPhoneSession").classList.add("hidden");
+  clearSellPhoneRecaptcha();
+  window.showPage("customer");
+ }catch(e){
+  console.error(e);
+  setPhoneLoginMessage(e.message||"OTP गलत है या समाप्त हो गया है। दोबारा प्रयास करें।",true);
+ }finally{button.disabled=false;button.textContent="OTP सत्यापित करें और प्रवेश करें";}
+};
+window.resetSellPhoneOtp=function(){
+ sellPhoneConfirmation=null;
+ $("otpEntryPanel").classList.add("hidden");
+ $("phoneEntryPanel").classList.remove("hidden");
+ $("loginOtp").value="";
+ clearSellPhoneRecaptcha();
+ setPhoneLoginMessage("मोबाइल नंबर जाँचकर फिर से OTP प्राप्त करें।");
+};
+window.continueWithVerifiedPhone=function(){
+ if(auth.currentUser?.phoneNumber){$("mobile").value=auth.currentUser.phoneNumber;window.showPage("customer");}
+ else setPhoneLoginMessage("कृपया मोबाइल नंबर OTP से सत्यापित करें।",true);
+};
+onAuthStateChanged(auth,user=>{
+ currentUser=user;
+ const hasPhone=!!user?.phoneNumber;
+ if(hasPhone){
+  $("existingPhoneNumber").textContent=user.phoneNumber;
+  $("existingPhoneSession").classList.remove("hidden");
  }
- if(user.isAnonymous){
+ if(user?.isAnonymous){
   adminMode=false;
   $("adminLogin").classList.remove("hidden");
   $("adminPanel").classList.add("hidden");
@@ -626,9 +747,9 @@ $("sellForm").addEventListener("submit",async e=>{
  btn.disabled=true;
  msg("formMessage","रिक्वेस्ट भेजी जा रही है...");
  try{
-  if(!auth.currentUser) throw new Error("कृपया कुछ सेकंड बाद दोबारा प्रयास करें।");
-  if(!auth.currentUser.isAnonymous && auth.currentUser.email!==ADMIN_EMAIL)
-   throw new Error("ग्राहक लॉगिन उपलब्ध नहीं है।");
+  if(!auth.currentUser) throw new Error("कृपया पहले मोबाइल OTP से प्रवेश करें।");
+  if(auth.currentUser.isAnonymous || (!auth.currentUser.phoneNumber && auth.currentUser.email!==ADMIN_EMAIL))
+   throw new Error("कृपया पहले मोबाइल OTP से प्रवेश करें।");
 
   const data={
    diagnosticReport:window.getDeviceDiagnosticReport?window.getDeviceDiagnosticReport():{version:1,generatedAt:new Date().toISOString(),overall:"not_started",automatic:[],manual:[]},
@@ -741,7 +862,7 @@ window.loadMyRequests=async function(){
  box.textContent="आपकी रिक्वेस्ट खोजी जा रही है...";
  try{
   const user=auth.currentUser;
-  if(!user || (!user.isAnonymous && user.email!==ADMIN_EMAIL)) throw new Error("ग्राहक की पहचान नहीं मिली। उसी ब्राउज़र में रिक्वेस्ट भेजें।");
+  if(!user || (!user.phoneNumber && user.email!==ADMIN_EMAIL)) throw new Error("ग्राहक की पहचान नहीं मिली। पहले मोबाइल OTP से प्रवेश करें।");
   const ownQuery=query(collection(db,"Requests"),where("customerUid","==",user.uid));
   const snap=await getDocs(ownQuery);
   box.innerHTML="";
@@ -1316,10 +1437,10 @@ window.enterSellMyPhone = function(){
     welcome.classList.add("welcome-hide");
     window.setTimeout(()=>welcome.remove(),380);
   }
-  if(typeof window.showPage==="function") window.showPage("customer");
+  if(typeof window.showPage==="function") window.showPage("phoneLogin");
 };
 document.addEventListener("DOMContentLoaded",function(){
-  if(typeof window.showPage==="function") window.showPage("customer");
+  if(typeof window.showPage==="function") window.showPage("phoneLogin");
 });
 </script>
 </body>
