@@ -407,6 +407,11 @@ header{background:linear-gradient(115deg,#101b45 0%,#283b8f 55%,#087f8c 100%)!im
 }
 
 
+.language-switch{display:flex;gap:5px;align-items:center;margin-left:auto;flex:none}
+.language-switch button{padding:8px 10px;border-radius:9px;background:#e9eefb;color:#243b78;font-size:11px;border:1px solid #cbd5f5}
+.language-switch button.active{background:#263b91;color:#fff;border-color:#263b91}
+.home-phone-search{display:flex!important;visibility:visible!important;opacity:1!important;position:relative;z-index:3;width:100%}
+@media(max-width:620px){.home-v2-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.language-switch{margin-left:auto}.home-v2-live{order:3}}
 /* Home page phone search */
 .home-phone-search{display:flex;align-items:center;gap:9px;margin:0 0 17px;padding:8px 9px 8px 14px;background:#fff;border:1px solid #dbe5f0;border-radius:16px;box-shadow:0 7px 22px #102b4e0b}
 .home-search-icon{font-size:25px;line-height:1;color:#52708f}
@@ -474,6 +479,7 @@ header{background:linear-gradient(115deg,#101b45 0%,#283b8f 55%,#087f8c 100%)!im
  <div class="home-v2-top">
   <div class="home-v2-brand"><img src="./icon.png.png" alt="Sell My Phone लोगो"><div><strong>Sell My Phone</strong><small>आपका मोबाइल • आपकी कीमत</small></div></div>
   <span class="home-v2-live"><i></i> आसान मोबाइल बिक्री</span>
+  <div class="language-switch" role="group"><button type="button" data-lang-choice="hi" onclick="setAppLanguage('hi')">हिन्दी</button><button type="button" data-lang-choice="en" onclick="setAppLanguage('en')">English</button></div>
  </div>
  <form class="home-phone-search" id="homePhoneSearch" role="search" onsubmit="return searchHomePhone(event)">
   <span class="home-search-icon" aria-hidden="true">⌕</span>
@@ -1570,5 +1576,15 @@ window.searchHomePhone=function(event){
 };
 </script>
 
+<script>
+/* Hindi-English language selector */
+(function(){
+const map={'आसान मोबाइल बिक्री':'Easy phone selling','आपका मोबाइल • आपकी कीमत':'Your phone • Your price','पुराना फोन? अब बेचें आसान तरीके से':'Old phone? Sell it the easy way','अपने पुराने मोबाइल की':'Get the','सही कीमत':'right price','पाएँ।':'for your old phone.','फोन की जानकारी और फोटो भेजें। हमारी टीम जाँच करके आपको ऑफर बताएगी। ऑफर स्वीकार करना पूरी तरह आपकी मर्जी है।':'Share your phone details and photos. Our team will review them and make an offer. Accepting it is your choice.','＋ मोबाइल बेचें':'＋ Sell my phone','मोबाइल टेस्ट करें ↗':'Test phone ↗','✓ कोई दबाव नहीं':'✓ No pressure','✓ आसान रिक्वेस्ट':'✓ Easy request','✓ स्टेटस देखें':'✓ Track status','आपको क्या करना है?':'What would you like to do?','एक टैप में खोलें':'Open in one tap','मोबाइल बेचें':'Sell phone','नई रिक्वेस्ट भेजें':'Send a new request','आगे बढ़ें →':'Continue →','फोन टेस्ट':'Phone test','फीचर्स की जाँच करें':'Check phone features','टेस्ट शुरू करें →':'Start test →','रिक्वेस्ट स्टेटस':'Request status','अपनी रिक्वेस्ट देखें':'View your requests','स्टेटस देखें →':'Check status →','बेचने से पहले अपना फोन जाँचें':'Check your phone before selling','स्क्रीन, टच, कैमरा, माइक, स्पीकर और अन्य उपलब्ध फीचर्स की जाँच एक जगह करें।':'Check screen, touch, camera, microphone and speaker in one place.','पूरी जाँच शुरू करें →':'Start full check →','मोबाइल बेचने के 3 आसान कदम':'3 easy steps to sell your phone','जानकारी भरें':'Enter details','जाँच और ऑफर':'Review and offer','आपकी मंजूरी':'Your approval','मोबाइल कंपनी या मॉडल खोजें...':'Search phone brand or model...','खोजें':'Search','मोबाइल बेचने की रिक्वेस्ट भेजें':'Submit sell request','होम':'Home','बेचें':'Sell','टेस्ट':'Test','रिक्वेस्ट':'Requests','एडमिन':'Admin'};
+const originals=new WeakMap();
+function apply(lang){document.documentElement.lang=lang;document.querySelectorAll('[data-lang-choice]').forEach(b=>b.classList.toggle('active',b.dataset.langChoice===lang));const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){if(!originals.has(n))originals.set(n,n.nodeValue);const o=originals.get(n);n.nodeValue=lang==='en'?(map[o.trim()]?o.replace(o.trim(),map[o.trim()]):o):o;}document.querySelectorAll('input[placeholder],textarea[placeholder]').forEach(e=>{if(!e.dataset.hiPlaceholder)e.dataset.hiPlaceholder=e.placeholder;e.placeholder=lang==='en'?(map[e.dataset.hiPlaceholder]||e.dataset.hiPlaceholder):e.dataset.hiPlaceholder;});try{localStorage.setItem('smp_language',lang)}catch(e){}}
+window.setAppLanguage=lang=>apply(lang==='en'?'en':'hi');
+document.addEventListener('DOMContentLoaded',()=>apply(localStorage.getItem('smp_language')||'hi'));
+})();
+</script>
 </body>
 </html>
