@@ -717,7 +717,7 @@ header{background:linear-gradient(115deg,#101b45 0%,#283b8f 55%,#087f8c 100%)!im
   <div class="test-page-brand"><span class="test-page-logo">📱</span><div><strong>Mobile Feature Test</strong><small>अपने फोन के फीचर्स जाँचें</small></div></div>
   <span class="test-live-pill">● TEST CENTER</span>
  </div>
- <button type="button" id="guidedTestLaunch" onclick="startGuidedTest()">▶ पूरी 10-स्टेप मोबाइल जाँच शुरू करें</button>
+ <button type="button" id="guidedTestLaunch" onclick="startGuidedTest()">▶ पूरी मोबाइल जाँच शुरू करें</button>
  <div class="test-welcome-post">
   <div class="test-welcome-copy"><span class="test-kicker">SELL MY PHONE • DEVICE CHECK</span><h2>आपके मोबाइल की पूरी जाँच</h2><p>एक-एक फीचर खोलें, टेस्ट करें और परिणाम देखें। कुछ जाँच फोन की अनुमति या आपकी पुष्टि माँगेंगी।</p></div>
   <div class="test-welcome-emoji">🔍</div>
@@ -2087,6 +2087,19 @@ window.searchHomePhone=function(event){
   window.__smpOriginalClose=window.closeTestFullscreen.bind(window);
   window.openTestFullscreen=function(id,title){sequenceOpen=false;removeControls();window.__smpOriginalOpen(id,title);};
   window.closeTestFullscreen=function(){if(!navigating){sequenceOpen=false;removeControls();}window.__smpOriginalClose();};
+  if(typeof window.getDeviceDiagnosticReport==="function"&&!window.__smpSequenceReportWrapped){
+   const baseReport=window.getDeviceDiagnosticReport.bind(window);
+   window.getDeviceDiagnosticReport=function(){
+    const report=baseReport();
+    report.automatic=[...(report.automatic||[]),...testSteps.map((step,i)=>({
+     key:"guided_"+(i+1),name:step[1],
+     status:results[i]&&results[i]!=="जाँच नहीं हुई"?"परिणाम दर्ज":"जाँच बाकी",
+     result:results[i]||"जाँच नहीं हुई"
+    }))];
+    return report;
+   };
+   window.__smpSequenceReportWrapped=true;
+  }
   window.__smpSequenceInstalled=true;
   return true;
  };
