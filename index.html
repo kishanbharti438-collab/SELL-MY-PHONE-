@@ -481,7 +481,7 @@ header{background:linear-gradient(115deg,#101b45 0%,#283b8f 55%,#087f8c 100%)!im
 </nav>
 <div class="mobile-bottom-nav" role="navigation" aria-label="मुख्य ऐप नेविगेशन">
  <button type="button" data-mobile-page="customer" class="active" aria-current="page" onclick="showPage('customer')"><span class="mobile-nav-icon">⌂</span><span>होम</span></button>
- <button type="button" data-mobile-page="sell" onclick="showPage('customer');setTimeout(()=>document.getElementById('sellForm').scrollIntoView({behavior:'smooth',block:'start'}),80)"><span class="mobile-nav-icon">＋</span><span>बेचें</span></button>
+ <button type="button" data-mobile-page="sell" onclick="showPage('sellPage')"><span class="mobile-nav-icon">＋</span><span>बेचें</span></button>
  <button type="button" data-mobile-page="tests" onclick="showPage('tests')"><span class="mobile-nav-icon">⌕</span><span>टेस्ट</span></button>
  <button type="button" data-mobile-page="myRequests" onclick="showPage('myRequests')"><span class="mobile-nav-icon">▤</span><span>रिक्वेस्ट</span></button>
  <button type="button" data-mobile-page="admin" onclick="showPage('admin')"><span class="mobile-nav-icon">⚙</span><span>एडमिन</span></button>
@@ -514,7 +514,7 @@ header{background:linear-gradient(115deg,#101b45 0%,#283b8f 55%,#087f8c 100%)!im
    <h2>अपने पुराने मोबाइल की <em>सही कीमत</em> पाएँ।</h2>
    <p>फोन की जानकारी और फोटो भेजें। हमारी टीम जाँच करके आपको ऑफर बताएगी। ऑफर स्वीकार करना पूरी तरह आपकी मर्जी है।</p>
    <div class="home-v2-actions">
-    <button type="button" onclick="document.getElementById('sellForm').scrollIntoView({behavior:'smooth',block:'start'})">＋ मोबाइल बेचें</button>
+    <button type="button" onclick="showPage('sellPage')">＋ मोबाइल बेचें</button>
     <button type="button" class="home-v2-outline" onclick="showPage('tests')">मोबाइल टेस्ट करें ↗</button>
    </div>
    <div class="home-v2-trust"><span>✓ कोई दबाव नहीं</span><span>✓ आसान रिक्वेस्ट</span><span>✓ स्टेटस देखें</span></div>
@@ -523,7 +523,7 @@ header{background:linear-gradient(115deg,#101b45 0%,#283b8f 55%,#087f8c 100%)!im
  </section>
  <div class="home-v2-section-head"><div><small>QUICK ACCESS</small><h3>आपको क्या करना है?</h3></div><span>एक टैप में खोलें</span></div>
  <div class="home-v2-tiles">
-  <button type="button" class="home-v2-tile" onclick="document.getElementById('sellForm').scrollIntoView({behavior:'smooth',block:'start'})"><span class="home-v2-tile-icon sell">＋</span><strong>मोबाइल बेचें</strong><small>नई रिक्वेस्ट भेजें</small><b>आगे बढ़ें →</b></button>
+  <button type="button" class="home-v2-tile" onclick="showPage('sellPage')"><span class="home-v2-tile-icon sell">＋</span><strong>मोबाइल बेचें</strong><small>नई रिक्वेस्ट भेजें</small><b>आगे बढ़ें →</b></button>
   <button type="button" class="home-v2-tile" onclick="showPage('tests')"><span class="home-v2-tile-icon test">⌕</span><strong>फोन टेस्ट</strong><small>फीचर्स की जाँच करें</small><b>टेस्ट शुरू करें →</b></button>
   <button type="button" class="home-v2-tile" onclick="showPage('myRequests')"><span class="home-v2-tile-icon status">▤</span><strong>रिक्वेस्ट स्टेटस</strong><small>अपनी रिक्वेस्ट देखें</small><b>स्टेटस देखें →</b></button>
  </div>
@@ -537,6 +537,8 @@ header{background:linear-gradient(115deg,#101b45 0%,#283b8f 55%,#087f8c 100%)!im
   <div class="home-v2-step-grid"><div><b>01</b><strong>जानकारी भरें</strong><small>फोन का मॉडल, स्थिति और कीमत बताएँ।</small></div><div><b>02</b><strong>जाँच और ऑफर</strong><small>टीम जानकारी देखकर आपसे संपर्क करेगी।</small></div><div><b>03</b><strong>आपकी मंजूरी</strong><small>ऑफर पसंद आए तभी डील आगे बढ़ाएँ।</small></div></div>
  </section>
 </div>
+</section>
+<section id="sellPage" class="page hidden">
 <div class="card">
 <h2>📱 मोबाइल बेचने का फॉर्म</h2>
 <form id="sellForm">
