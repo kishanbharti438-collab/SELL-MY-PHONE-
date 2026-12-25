@@ -25,7 +25,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly([
           "name", "mobile", "city", "company", "model", "ram", "storage",
           "age", "condition", "price", "details", "photoURL", "customerUid",
-          "status", "createdAt", "diagnosticReport"
+          "status", "createdAt", "diagnosticReport", "ownershipConfirmed", "ownershipConfirmedAt"
         ])
         && request.resource.data.diagnosticReport is map
         && request.resource.data.diagnosticReport.keys().hasOnly(["version", "generatedAt", "overall", "automatic", "manual"])
@@ -58,6 +58,9 @@ service cloud.firestore {
         && request.resource.data.photoURL is string
         && request.resource.data.photoURL.size() <= 2000
         && request.resource.data.customerUid == request.auth.uid
+        && request.resource.data.ownershipConfirmed == true
+        && request.resource.data.ownershipConfirmedAt is string
+        && request.resource.data.ownershipConfirmedAt.size() <= 60
         && request.resource.data.status == "जाँच बाकी"
         && request.resource.data.createdAt == request.time;
 
