@@ -253,8 +253,8 @@ footer{background:#0b1730;color:#cbd5e1;margin-top:30px;padding:24px 14px;line-h
 <div class="result">
 <b>2. टच टेस्ट</b>
 <p>नीचे बॉक्स में उंगली घुमाकर देखें।</p>
-<div id="touchArea" style="height:100px;background:#dbeafe;border:2px dashed #2563eb;border-radius:8px;touch-action:pan-y"></div>
-<p id="touchResult">टच टेस्ट बाकी है।</p>
+<div id="touchArea" role="button" tabindex="0" aria-label="टच टेस्ट क्षेत्र; उंगली दबाकर घुमाएँ" style="height:150px;background:linear-gradient(135deg,#e0f2fe,#dbeafe);border:2px dashed #2563eb;border-radius:12px;touch-action:none;user-select:none;-webkit-user-select:none;display:flex;align-items:center;justify-content:center;color:#1e40af;font-weight:bold;text-align:center;padding:12px">यहाँ उंगली रखें और पूरे बॉक्स में घुमाएँ</div>
+<p id="touchResult" aria-live="polite">टच टेस्ट शुरू करने के लिए बॉक्स में उंगली रखें।</p>
 </div>
 <div class="result">
 <b>3. कैमरा टेस्ट</b>
@@ -755,7 +755,40 @@ window.screenTest=function(){
  document.body.appendChild(area);
 };
 
-$("touchArea").addEventListener("pointermove",()=>msg("touchResult","टच काम कर रहा है।"));
+const touchArea=$("touchArea");
+let touchStarted=false,touchMoved=false,touchPoints=0;
+function startTouchTest(e){
+ if(e.pointerType==="mouse" && e.button!==0)return;
+ e.preventDefault();
+ touchStarted=true;touchMoved=false;touchPoints=0;
+ touchArea.setPointerCapture?.(e.pointerId);
+ touchArea.style.background="#bfdbfe";
+ touchArea.textContent="अच्छा! अब उंगली को बॉक्स में घुमाएँ";
+ msg("touchResult","टच मिला — अब उंगली घुमाकर जाँच पूरी करें।");
+}
+function moveTouchTest(e){
+ if(!touchStarted)return;
+ e.preventDefault();
+ touchPoints++;
+ if(touchPoints>=2)touchMoved=true;
+ touchArea.style.background="#bbf7d0";
+ touchArea.textContent="टच काम कर रहा है ✓";
+ msg("touchResult","✅ टच काम कर रहा है। उंगली की मूवमेंट पहचान ली गई।");
+}
+function endTouchTest(e){
+ if(!touchStarted)return;
+ e.preventDefault();
+ touchStarted=false;
+ touchArea.style.background=touchMoved?"#dcfce7":"#dbeafe";
+ touchArea.textContent=touchMoved?"टच टेस्ट सफल ✓":"फिर से प्रयास करें: उंगली दबाकर बॉक्स में घुमाएँ";
+ if(!touchMoved)msg("touchResult","टच मिला, लेकिन मूवमेंट नहीं मिली। उंगली दबाकर बॉक्स में घुमाएँ।");
+}
+touchArea.addEventListener("pointerdown",startTouchTest);
+touchArea.addEventListener("pointermove",moveTouchTest);
+touchArea.addEventListener("pointerup",endTouchTest);
+touchArea.addEventListener("pointercancel",endTouchTest);
+touchArea.addEventListener("lostpointercapture",()=>{if(touchStarted){touchStarted=false;if(!touchMoved)msg("touchResult","टच टेस्ट बीच में रुक गया। दोबारा प्रयास करें।");}});
+touchArea.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();touchArea.style.background="#dcfce7";touchArea.textContent="कीबोर्ड/एक्सेसिबिलिटी इनपुट मिला ✓";msg("touchResult","इनपुट काम कर रहा है। वास्तविक टच जाँच के लिए स्क्रीन पर उंगली से करें।");}});
 
 window.hardwareTest=async function(kind){
  const result=$(kind==="video"?"videoResult":"audioResult");
