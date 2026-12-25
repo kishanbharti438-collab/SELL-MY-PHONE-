@@ -1043,6 +1043,45 @@ window.lookupRequestsByPin=async function(){
    }else if(r.customerDecision){
     line("आपका जवाब",r.customerDecision);
    }
+   if(r.customerCancellationRequested){
+    line("कैंसिल अनुरोध","आपका कैंसिल अनुरोध टीम को भेज दिया गया है। पुष्टि का इंतजार करें।");
+   }else if(["जाँच बाकी","ग्राहक से संपर्क बाकी","ग्राहक का फोन नहीं उठा","दोबारा कॉल करना है","ग्राहक से बात हो गई","फोटो/जानकारी माँगी","जाँच जारी"].includes(r.status||"जाँच बाकी") && r.customerDecision!=="स्वीकार किया"){
+    const cancelBtn=document.createElement("button");cancelBtn.type="button";cancelBtn.className="red";cancelBtn.textContent="रिक्वेस्ट कैंसिल करने का अनुरोध";
+    cancelBtn.style.margin="10px 0 6px";
+    cancelBtn.addEventListener("click",async()=>{
+     if(!confirm("क्या आप इस रिक्वेस्ट को कैंसिल करने का अनुरोध भेजना चाहते हैं? टीम की पुष्टि के बाद ही रिक्वेस्ट कैंसिल होगी।"))return;
+     cancelBtn.disabled=true;
+     try{
+      await callCustomerAccess("customer-update",{mobile,pin,requestId:r.requestId,updateType:"cancel"});
+      r.customerCancellationRequested=true;
+      line("कैंसिल अनुरोध","टीम को भेज दिया गया है। पुष्टि का इंतजार करें।");
+      cancelBtn.remove();
+     }catch(err){alert("अनुरोध नहीं भेजा गया: "+err.message);cancelBtn.disabled=false;}
+    });
+    card.appendChild(cancelBtn);
+   }
+   if(Array.isArray(r.customerCorrections)&&r.customerCorrections.length){
+    r.customerCorrections.forEach((item,index)=>line("सुधार अनुरोध "+(index+1),item.note+" ("+(item.createdAt||"")+")"));
+   }
+   if(!["डील पक्की","पेमेंट बाकी","पेमेंट हो गया","मोबाइल हैंडओवर बाकी","खरीद लिया","ग्राहक ने मना किया","रद्द"].includes(r.status||"")){
+    const correctionWrap=document.createElement("div");correctionWrap.style.cssText="margin-top:12px;padding:10px;background:#f8fafc;border-radius:10px";
+    const correctionLabel=document.createElement("label");correctionLabel.textContent="जानकारी में सुधार / अतिरिक्त जानकारी";correctionLabel.style.display="block";
+    const correctionInput=document.createElement("textarea");correctionInput.maxLength=500;correctionInput.placeholder="क्या जानकारी सही करनी है? (अधिकतम 500 अक्षर)";correctionInput.style.cssText="width:100%;min-height:75px;margin:6px 0;padding:10px;border:1px solid #cbd5e1;border-radius:8px";
+    const correctionBtn=document.createElement("button");correctionBtn.type="button";correctionBtn.textContent="सुधार अनुरोध भेजें";
+    correctionBtn.addEventListener("click",async()=>{
+     const note=correctionInput.value.trim();
+     if(note.length<5){alert("कम से कम 5 अक्षरों में सुधार लिखें।");return;}
+     correctionBtn.disabled=true;
+     try{
+      await callCustomerAccess("customer-update",{mobile,pin,requestId:r.requestId,updateType:"correction",note});
+      if(!Array.isArray(r.customerCorrections))r.customerCorrections=[];
+      r.customerCorrections.push({note,createdAt:new Date().toISOString()});
+      const notice=document.createElement("p");notice.className="result";notice.textContent="सुधार अनुरोध टीम को भेज दिया गया है।";correctionWrap.appendChild(notice);
+      correctionInput.value="";
+     }catch(err){alert("सुधार अनुरोध नहीं भेजा गया: "+err.message);correctionBtn.disabled=false;}
+    });
+    correctionWrap.append(correctionLabel,correctionInput,correctionBtn);card.appendChild(correctionWrap);
+   }
    box.appendChild(card);
   });
  }catch(e){box.textContent="स्टेटस नहीं दिखा: "+e.message;}
@@ -1178,7 +1217,7 @@ window.loadRequests=async function(){
   try{
    const decisionData=await callCustomerAccess("admin-decisions");
    const decisions=new Map((decisionData.decisions||[]).map(x=>[x.requestId,x]));
-   cachedRequests=cachedRequests.map(r=>({...r,...(decisions.has(r.id)?{customerDecision:decisions.get(r.id).customerDecision,customerDecisionAt:decisions.get(r.id).customerDecisionAt}:{})}));
+   cachedRequests=cachedRequests.map(r=>({...r,...(decisions.has(r.id)?decisions.get(r.id):{})}));
   }catch(decisionError){console.error("Customer decisions could not be loaded:",decisionError);}
   renderRequests();
  }catch(e){
@@ -1254,6 +1293,8 @@ function renderRequests(){
     card.appendChild(details);
    }
    p("ग्राहक का ऑफर जवाब",r.customerDecision||"अभी जवाब नहीं आया");
+   p("ग्राहक का कैंसिल अनुरोध",r.customerCancellationRequested?"हाँ — "+(r.customerCancellationRequestedAt||"समय उपलब्ध नहीं"):"नहीं");
+   if(Array.isArray(r.customerCorrections)&&r.customerCorrections.length)r.customerCorrections.forEach((item,index)=>p("ग्राहक सुधार अनुरोध "+(index+1),item.note+" — "+(item.createdAt||"")));
    p("एडमिन टिप्पणी",r.adminNote||"कोई टिप्पणी नहीं");
    p("स्टेटस",r.status);
    const promoterLabel=document.createElement("label");promoterLabel.textContent="असाइन किए गए प्रमोटर का UID";promoterLabel.style.display="block";promoterLabel.style.marginTop="10px";card.appendChild(promoterLabel);
@@ -1765,6 +1806,19 @@ window.searchHomePhone=function(event){
 /* Hindi-English language selector: translate static and dynamically rendered UI text. */
 (function(){
  const map={
+ 'रिक्वेस्ट कैंसिल करने का अनुरोध':'Request cancellation',
+ 'आपका कैंसिल अनुरोध टीम को भेज दिया गया है। पुष्टि का इंतजार करें।':'Your cancellation request has been sent to the team. Await confirmation.',
+ 'जानकारी में सुधार / अतिरिक्त जानकारी':'Correct information / Add more details',
+ 'क्या जानकारी सही करनी है? (अधिकतम 500 अक्षर)':'What information needs correction? (Max 500 characters)',
+ 'सुधार अनुरोध भेजें':'Send correction request',
+ 'सुधार अनुरोध टीम को भेज दिया गया है।':'Your correction request has been sent to the team.',
+ 'ग्राहक का कैंसिल अनुरोध':'Customer cancellation request',
+ 'ग्राहक सुधार अनुरोध ':'Customer correction request ',
+ 'हाँ — ':'Yes — ',
+ 'नहीं':'No',
+ 'कम से कम 5 अक्षरों में सुधार लिखें।':'Enter a correction of at least 5 characters.',
+ 'क्या आप इस रिक्वेस्ट को कैंसिल करने का अनुरोध भेजना चाहते हैं? टीम की पुष्टि के बाद ही रिक्वेस्ट कैंसिल होगी।':'Do you want to request cancellation? The request will be cancelled only after team confirmation.',
+
  'मैं पुष्टि करता/करती हूँ कि यह मोबाइल मेरा है या मुझे इसे बेचने की अनुमति है। दी गई जानकारी सही है और Sell My Phone की टीम इस रिक्वेस्ट के संबंध में मुझसे संपर्क कर सकती है। *':'I confirm that this phone belongs to me or I am authorized to sell it. The information is accurate, and the Sell My Phone team may contact me about this request. *',
  'किसी दूसरे व्यक्ति का फोन बिना अनुमति न बेचें। IMEI, OTP, UPI PIN या पासवर्ड यहाँ न लिखें।':'Do not sell another person’s phone without permission. Do not enter your IMEI, OTP, UPI PIN or password here.',
  'आसान मोबाइल बिक्री':'Easy phone selling','आपका मोबाइल • आपकी कीमत':'Your phone • Your price','पुराना फोन? अब बेचें आसान तरीके से':'Old phone? Sell it the easy way','अपने पुराने मोबाइल की':'Get the','सही कीमत':'right price','पाएँ।':'for your old phone.',
