@@ -98,9 +98,28 @@ footer{background:#0b1730;color:#cbd5e1;margin-top:30px;padding:24px 14px;line-h
 .welcome-enter{width:min(100%,290px);border-radius:14px;padding:16px 20px;font-size:17px;background:linear-gradient(110deg,#2d73e8,#0b9a91);box-shadow:0 10px 28px #0004;border:1px solid #ffffff35}
 .welcome-foot{font-size:11px;color:#91a9c5;margin-top:19px;letter-spacing:.5px}
 .welcome-hide{opacity:0;visibility:hidden;transition:opacity .35s ease,visibility .35s ease}
+
+/* Full-screen individual hardware test experience */
+#testFullscreen{position:fixed;inset:0;z-index:99990;background:#f3f6fb;display:none;flex-direction:column;overflow:hidden}
+#testFullscreen.active{display:flex}
+#testFullscreen .test-full-head{flex:none;display:flex;align-items:center;gap:12px;padding:14px 16px;background:linear-gradient(120deg,#10233f,#155b83);color:#fff;box-shadow:0 4px 16px #071a3033}
+#testFullscreen .test-full-head strong{font-size:18px;flex:1}
+#testFullscreen .test-close{background:#ffffff20;color:#fff;border:1px solid #ffffff50;border-radius:12px;padding:10px 14px;font-size:15px}
+#testFullscreen .test-full-body{flex:1;overflow:auto;padding:16px;overscroll-behavior:contain}
+#testFullscreen .test-full-body>.result{min-height:calc(100% - 4px);margin:0;background:#fff;border:1px solid #dce5ef;border-radius:18px;padding:20px;box-shadow:0 8px 28px #102b4e12;display:flex;flex-direction:column;justify-content:center;gap:14px}
+#testFullscreen .test-full-body button{min-height:48px;border-radius:12px}
+.test-open-btn{width:100%;margin:10px 0 2px;background:#123e68!important;color:#fff!important;border-radius:12px!important;padding:12px 14px!important;font-size:14px!important}
+#testFullscreen .test-full-body #touchArea{height:min(52vh,430px)!important;font-size:18px}
+#testFullscreen .test-full-body #multiTouchArea{height:min(45vh,360px)!important;font-size:18px}
+#testFullscreen .test-full-body video{max-width:100%!important;max-height:45vh}
+body.test-modal-open{overflow:hidden}
 </style>
 </head>
 <body>
+<div id="testFullscreen" aria-hidden="true">
+ <div class="test-full-head"><strong id="testFullscreenTitle">मोबाइल टेस्ट</strong><button class="test-close" type="button" onclick="closeTestFullscreen()">✕ बंद करें</button></div>
+ <div class="test-full-body" id="testFullscreenBody"></div>
+</div>
 <div id="welcomeScreen" role="dialog" aria-label="Sell My Phone स्वागत स्क्रीन">
  <div class="welcome-inner">
   <img class="welcome-logo" src="./icon.png.png" alt="Sell My Phone logo">
@@ -245,46 +264,58 @@ footer{background:#0b1730;color:#cbd5e1;margin-top:30px;padding:24px 14px;line-h
 <div class="card">
 <h2>🔍 मोबाइल फीचर टेस्ट</h2>
 <p class="small">कुछ टेस्ट ब्राउज़र से अपने आप होंगे। कुछ टेस्ट आपको खुद देखकर करने होंगे।</p>
-<div class="result">
+<div class="result" id="screenTestCard">
+<button type="button" class="test-open-btn" onclick="openTestFullscreen('screenTestCard','स्क्रीन टेस्ट')">⛶ फुल स्क्रीन में टेस्ट खोलें</button>
 <b>1. स्क्रीन टेस्ट</b>
 <p>स्क्रीन पर रंग देखने के लिए दबाएँ।</p>
 <button onclick="screenTest()">स्क्रीन टेस्ट</button>
 </div>
-<div class="result">
+<div class="result" id="touchTestCard">
+<button type="button" class="test-open-btn" onclick="openTestFullscreen('touchTestCard','टच टेस्ट')">⛶ फुल स्क्रीन में टेस्ट खोलें</button>
 <b>2. टच टेस्ट</b>
 <p>नीचे बॉक्स में उंगली घुमाकर देखें।</p>
 <div id="touchArea" role="button" tabindex="0" aria-label="टच टेस्ट क्षेत्र; उंगली दबाकर घुमाएँ" style="height:150px;background:linear-gradient(135deg,#e0f2fe,#dbeafe);border:2px dashed #2563eb;border-radius:12px;touch-action:none;user-select:none;-webkit-user-select:none;display:flex;align-items:center;justify-content:center;color:#1e40af;font-weight:bold;text-align:center;padding:12px">यहाँ उंगली रखें और पूरे बॉक्स में घुमाएँ</div>
 <p id="touchResult" aria-live="polite">टच टेस्ट शुरू करने के लिए बॉक्स में उंगली रखें।</p>
 </div>
-<div class="result">
+<div class="result" id="cameraTestCard">
+<button type="button" class="test-open-btn" onclick="openTestFullscreen('cameraTestCard','कैमरा टेस्ट')">⛶ फुल स्क्रीन में टेस्ट खोलें</button>
 <b>3. कैमरा टेस्ट</b>
 <button onclick="hardwareTest('video')">कैमरा चालू करके जाँचें</button>
 <p id="videoResult">अभी जाँच नहीं हुई।</p>
 <video id="cameraView" autoplay playsinline style="width:100%;max-width:300px;display:none"></video>
 </div>
-<div class="result">
+<div class="result" id="micTestCard">
+<button type="button" class="test-open-btn" onclick="openTestFullscreen('micTestCard','माइक्रोफोन टेस्ट')">⛶ फुल स्क्रीन में टेस्ट खोलें</button>
 <b>4. माइक्रोफोन टेस्ट</b>
 <button onclick="hardwareTest('audio')">माइक्रोफोन जाँचें</button>
 <p id="audioResult">अभी जाँच नहीं हुई।</p>
 </div>
-<div class="result">
+<div class="result" id="batteryTestCard">
+<button type="button" class="test-open-btn" onclick="openTestFullscreen('batteryTestCard','बैटरी टेस्ट')">⛶ फुल स्क्रीन में टेस्ट खोलें</button>
 <b>5. बैटरी टेस्ट</b>
 <button onclick="batteryTest()">बैटरी जानकारी देखें</button>
 <p id="batteryResult">अभी जाँच नहीं हुई।</p>
 </div>
-<div class="result">
+<div class="result" id="internetTestCard">
+<button type="button" class="test-open-btn" onclick="openTestFullscreen('internetTestCard','इंटरनेट टेस्ट')">⛶ फुल स्क्रीन में टेस्ट खोलें</button>
 <b>6. इंटरनेट टेस्ट</b>
 <button onclick="networkTest()">इंटरनेट जाँचें</button>
 <p id="networkResult">अभी जाँच नहीं हुई।</p>
 </div>
-<div class="result">
+<div class="result" id="speakerTestCard">
+<button type="button" class="test-open-btn" onclick="openTestFullscreen('speakerTestCard','स्पीकर टेस्ट')">⛶ फुल स्क्रीन में टेस्ट खोलें</button>
 <b>7. स्पीकर टेस्ट 🔊</b><p>बटन दबाएँ और फोन से आने वाली आवाज सुनें।</p>
 <button type="button" onclick="speakerTest()">स्पीकर की आवाज चलाएँ</button><button type="button" class="secondary" onclick="stopSpeakerTest()">आवाज बंद करें</button><p id="speakerResult" aria-live="polite">अभी जाँच नहीं हुई।</p></div>
-<div class="result"><b>8. वाइब्रेशन टेस्ट 📳</b><p>फोन वाइब्रेट होता है या नहीं, जाँचें।</p><button type="button" onclick="vibrationTest()">वाइब्रेशन जाँचें</button><p id="vibrationResult" aria-live="polite">अभी जाँच नहीं हुई।</p></div>
-<div class="result"><b>9. मल्टी-टच टेस्ट 👆</b><p>दो या अधिक उंगलियाँ एक साथ बॉक्स पर रखें।</p><div id="multiTouchArea" style="height:120px;background:#f1f5f9;border:2px dashed #64748b;border-radius:12px;display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;touch-action:none;user-select:none">यहाँ दो उंगलियाँ एक साथ रखें</div><p id="multiTouchResult" aria-live="polite">अभी जाँच नहीं हुई।</p></div>
-<div class="result"><b>10. मोशन / दिशा सेंसर 🧭</b><p>फोन को हल्का घुमाएँ। अनुमति माँगी जाए तो अनुमति दें।</p><button type="button" onclick="motionTest()">सेंसर टेस्ट शुरू करें</button><p id="motionResult" aria-live="polite">अभी जाँच नहीं हुई।</p></div>
-<div class="result"><b>11. फोन की जानकारी 📱</b><button type="button" onclick="deviceInfoTest()">डिवाइस जानकारी देखें</button><p id="deviceInfoResult" aria-live="polite">अभी जाँच नहीं हुई।</p></div>
-<div class="result"><b>12. सेंसर और बटन की मैनुअल जाँच</b><p>पावर, वॉल्यूम, फिंगरप्रिंट, प्रॉक्सिमिटी, चार्जिंग पोर्ट और ईयरपीस को खुद जाँचें। ब्राउज़र इन सभी की सीधी हार्डवेयर जाँच नहीं कर सकता।</p></div>
+<div class="result" id="vibrationTestCard"><b>8. वाइब्रेशन टेस्ट 📳</b><p>फोन वाइब्रेट होता है या नहीं, जाँचें।</p><button type="button" onclick="vibrationTest()">वाइब्रेशन जाँचें</button><p id="vibrationResult" aria-live="polite">अभी जाँच नहीं हुई।</p></div>
+<button type="button" class="test-open-btn" onclick="openTestFullscreen('vibrationTestCard','वाइब्रेशन टेस्ट')">⛶ फुल स्क्रीन में टेस्ट खोलें</button>
+<div class="result" id="multiTouchTestCard"><b>9. मल्टी-टच टेस्ट 👆</b><p>दो या अधिक उंगलियाँ एक साथ बॉक्स पर रखें।</p><div id="multiTouchArea" style="height:120px;background:#f1f5f9;border:2px dashed #64748b;border-radius:12px;display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;touch-action:none;user-select:none">यहाँ दो उंगलियाँ एक साथ रखें</div><p id="multiTouchResult" aria-live="polite">अभी जाँच नहीं हुई।</p></div>
+<button type="button" class="test-open-btn" onclick="openTestFullscreen('multiTouchTestCard','मल्टी-टच टेस्ट')">⛶ फुल स्क्रीन में टेस्ट खोलें</button>
+<div class="result" id="motionTestCard"><b>10. मोशन / दिशा सेंसर 🧭</b><p>फोन को हल्का घुमाएँ। अनुमति माँगी जाए तो अनुमति दें।</p><button type="button" onclick="motionTest()">सेंसर टेस्ट शुरू करें</button><p id="motionResult" aria-live="polite">अभी जाँच नहीं हुई।</p></div>
+<button type="button" class="test-open-btn" onclick="openTestFullscreen('motionTestCard','मोशन सेंसर टेस्ट')">⛶ फुल स्क्रीन में टेस्ट खोलें</button>
+<div class="result" id="deviceInfoTestCard"><b>11. फोन की जानकारी 📱</b><button type="button" onclick="deviceInfoTest()">डिवाइस जानकारी देखें</button><p id="deviceInfoResult" aria-live="polite">अभी जाँच नहीं हुई।</p></div>
+<button type="button" class="test-open-btn" onclick="openTestFullscreen('deviceInfoTestCard','फोन की जानकारी')">⛶ फुल स्क्रीन में टेस्ट खोलें</button>
+<div class="result" id="manualTestCard"><b>12. सेंसर और बटन की मैनुअल जाँच</b><p>पावर, वॉल्यूम, फिंगरप्रिंट, प्रॉक्सिमिटी, चार्जिंग पोर्ट और ईयरपीस को खुद जाँचें। ब्राउज़र इन सभी की सीधी हार्डवेयर जाँच नहीं कर सकता।</p></div>
+<button type="button" class="test-open-btn" onclick="openTestFullscreen('manualTestCard','मैनुअल हार्डवेयर जाँच')">⛶ फुल स्क्रीन में टेस्ट खोलें</button>
 </div>
 </section>
 
@@ -743,6 +774,29 @@ window.exportRequests=function(){
 };
 $("requestSearch")?.addEventListener("input",renderRequests);
 $("statusFilter")?.addEventListener("change",renderRequests);
+
+
+let activeTestCard=null,activeTestParent=null,activeTestNext=null;
+window.openTestFullscreen=function(id,title){
+ const modal=document.getElementById("testFullscreen"),body=document.getElementById("testFullscreenBody"),card=document.getElementById(id);
+ if(!modal||!body||!card)return;
+ if(activeTestCard)closeTestFullscreen();
+ activeTestCard=card;activeTestParent=card.parentNode;activeTestNext=card.nextSibling;
+ body.appendChild(card);
+ document.getElementById("testFullscreenTitle").textContent=title||"मोबाइल टेस्ट";
+ modal.classList.add("active");modal.setAttribute("aria-hidden","false");document.body.classList.add("test-modal-open");
+};
+window.closeTestFullscreen=function(){
+ const modal=document.getElementById("testFullscreen");
+ if(activeTestCard&&activeTestParent){if(activeTestNext&&activeTestNext.parentNode===activeTestParent)activeTestParent.insertBefore(activeTestCard,activeTestNext);else activeTestParent.appendChild(activeTestCard);}
+ if(modal){modal.classList.remove("active");modal.setAttribute("aria-hidden","true");}
+ document.body.classList.remove("test-modal-open");
+ activeTestCard=null;activeTestParent=null;activeTestNext=null;
+ const cam=document.getElementById("cameraView");
+ if(cam&&cam.srcObject){cam.srcObject.getTracks().forEach(t=>t.stop());cam.srcObject=null;cam.style.display="none";}
+ if(typeof stopSpeakerTest==="function")stopSpeakerTest();
+};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.getElementById("testFullscreen")?.classList.contains("active"))closeTestFullscreen();});
 
 window.screenTest=function(){
  const colors=["red","green","blue","white","black"];
