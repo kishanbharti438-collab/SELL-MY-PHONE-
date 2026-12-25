@@ -2100,22 +2100,13 @@ window.searchHomePhone=function(event){
    record("खराब");
   };
   const allow=$("smpSkipAllow"),deny=$("smpSkipDeny");
-  if(allow){allow.onclick=null;allow.removeAttribute("onclick");allow.style.pointerEvents="auto";}
-  if(deny){deny.onclick=null;deny.removeAttribute("onclick");deny.style.pointerEvents="auto";}
+  if(allow){allow.onclick=function(event){event.preventDefault();event.stopPropagation();window.__smpSkipAllowAction();};allow.setAttribute("onclick","window.__smpSkipAllowAction()");}
+  if(deny){deny.onclick=function(event){event.preventDefault();event.stopPropagation();window.__smpSkipDenyAction();};deny.setAttribute("onclick","window.__smpSkipDenyAction()");}
   dialog.style.display="flex";
   dialog.style.zIndex="100500";
   dialog.style.pointerEvents="auto";
-  // Delegated capture handler handles dynamic dialog buttons reliably in mobile browsers.
-  if(!dialog.__smpSkipDelegated){
-   dialog.__smpSkipDelegated=true;
-   dialog.addEventListener("click",function(event){
-    const button=event.target.closest("#smpSkipAllow,#smpSkipDeny");
-    if(!button)return;
-    event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
-    if(button.id==="smpSkipAllow")window.__smpSkipAllowAction();
-    else window.__smpSkipDenyAction();
-   },true);
-  }
+  allow.style.pointerEvents="auto";
+  deny.style.pointerEvents="auto";
  }
  function openCurrent(){
   const [id,title]=testSteps[index];
