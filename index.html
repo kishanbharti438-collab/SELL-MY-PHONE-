@@ -1983,6 +1983,11 @@ window.searchHomePhone=function(event){
 
 <style>
 /* Guided sequence controls for every existing phone test */
+/* Tap any phone test directly to open its full-screen step; remove separate fullscreen buttons */
+#guidedTestLaunch,#tests .test-open-btn{display:none!important}
+#tests .test-feature-card,#tests .manual-check-row{cursor:pointer;-webkit-tap-highlight-color:transparent}
+#tests .test-feature-card:active,#tests .manual-check-row:active{transform:scale(.995)}
+
 #testFullscreen.sequence-mode .test-full-body>.manual-check-row{min-height:calc(100% - 4px);display:flex;flex-direction:column;justify-content:center;gap:18px;padding:22px;background:#fff;border:1px solid #dce5ef;border-radius:16px;box-shadow:0 8px 28px #102b4e12}
 #testFullscreen.sequence-mode .test-full-body>.manual-check-row .manual-actions{display:flex;gap:8px;flex-wrap:wrap}
 #testFullscreen.sequence-mode .test-full-body>.manual-check-row .manual-actions button{flex:1;min-width:115px;min-height:48px}
@@ -2111,6 +2116,28 @@ window.searchHomePhone=function(event){
    const label=row.querySelector("strong")?.textContent?.trim()||("मैनुअल हार्डवेयर टेस्ट "+(i+1));
    testSteps.push([rowId,label]);
   });
+  window.openTestSequenceAtCard=function(cardId){
+   const found=testSteps.findIndex(step=>step[0]===cardId);
+   if(found<0)return;
+   index=found;
+   results=new Array(testSteps.length).fill("जाँच नहीं हुई");
+   openCurrent();
+  };
+  const testPage=document.getElementById("tests");
+  if(testPage&&!testPage.__smpTapToFullscreen){
+   testPage.__smpTapToFullscreen=true;
+   testPage.addEventListener("click",function(event){
+    const card=event.target.closest(".test-feature-card,.manual-check-row");
+    if(!card||!testPage.contains(card))return;
+    if(event.target.closest(".test-open-btn")){event.preventDefault();return;}
+    const cardId=card.id;
+    if(!cardId)return;
+    event.preventDefault();
+    window.openTestSequenceAtCard(cardId);
+   },true);
+  }
+  document.getElementById("guidedTestLaunch")?.remove();
+  document.querySelectorAll("#tests .test-open-btn").forEach(button=>button.remove());
   window.__smpSequenceInstalled=true;
   return true;
  };
