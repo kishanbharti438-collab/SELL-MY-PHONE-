@@ -1208,7 +1208,7 @@ window.rotationTest=function(){
  const type=screen.orientation?.type;
  const orientation=()=>{const a=screen.orientation?.angle??(window.orientation||0);out.textContent="स्क्रीन दिशा: "+(Math.abs(a)%180===0?"पोर्ट्रेट":"लैंडस्केप")+" • कोण: "+a+"°। फोन घुमाकर बदलाव देखें।";};
  if(!screen.orientation&&!window.orientation){out.textContent="इस ब्राउज़र में स्क्रीन ओरिएंटेशन जानकारी उपलब्ध नहीं है। फोन को घुमाकर मैनुअल जाँच करें।";return;}
- out.textContent="शुरुआती दिशा: "+(type||"कोण "+(angle??window.orientation||0)+"°")+". फोन को सीधा/आड़ा घुमाएँ।";
+ out.textContent="शुरुआती दिशा: "+(type||"कोण "+(angle??(window.orientation||0))+"°")+". फोन को सीधा/आड़ा घुमाएँ।";
  window.addEventListener("orientationchange",orientation,{once:false});
  if(screen.orientation?.addEventListener)screen.orientation.addEventListener("change",orientation);
  orientation();
