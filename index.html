@@ -2112,7 +2112,7 @@ window.searchHomePhone=function(event){
   testSteps.forEach((step,i)=>{const p=document.createElement("p");p.style.cssText="padding:9px;border-bottom:1px solid #e5eaf0;margin:0;font-size:13px;display:flex;justify-content:space-between;gap:10px";const name=document.createElement("span");name.textContent=(i+1)+". "+step[1];const status=document.createElement("b");status.textContent=results[i]||"जाँच नहीं हुई";status.style.color=results[i]==="सही"?"#087f5b":results[i]==="खराब"?"#b91c1c":"#64748b";p.append(name,status);list.appendChild(p);});
   $("smpDownloadTestRecord").onclick=()=>{
    const lines=[["क्रम","टेस्ट","परिणाम"],...testSteps.map((step,i)=>[i+1,step[1],results[i]||"जाँच नहीं हुई"])];
-   const csv="\\uFEFF"+lines.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\\n");
+   const csv="\uFEFF"+lines.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\n");
    const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
    const a=document.createElement("a");a.href=url;a.download="sell-my-phone-test-report.csv";a.click();URL.revokeObjectURL(url);
   };
