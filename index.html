@@ -661,6 +661,33 @@ header{background:linear-gradient(115deg,#101b45 0%,#283b8f 55%,#087f8c 100%)!im
  </div>
  <p class="small more-menu-note">आपके अकाउंट के विकल्प। कुछ सेवाएँ उपलब्ध होने पर ही सक्रिय होंगी।</p>
 </div>
+
+<div class="card smp-ready-card">
+ <div class="smp-feature-kicker">SAFE PHONE HANDOVER</div>
+ <h2>🛡️ फोन देने से पहले जरूरी तैयारी</h2>
+ <p class="small">अपनी सुविधा के लिए ये काम चेक करें। ये चेकलिस्ट इसी डिवाइस पर रहती है; रिक्वेस्ट भेजने के लिए सभी बॉक्स टिक करना जरूरी नहीं है।</p>
+ <div class="smp-ready-progress"><span id="smpReadyProgressText">0 / 6 पूरे</span><div class="smp-ready-track"><span id="smpReadyProgressBar"></span></div></div>
+ <div class="smp-ready-list">
+  <label><input type="checkbox" class="smp-ready-check"> जरूरी फोटो, वीडियो और कॉन्टैक्ट का बैकअप ले लिया है।</label>
+  <label><input type="checkbox" class="smp-ready-check"> फोन से Google / Apple अकाउंट हटाने की तैयारी है—डील और भुगतान पक्का होने के बाद ही हटाऊँगा।</label>
+  <label><input type="checkbox" class="smp-ready-check"> SIM और मेमोरी कार्ड निकालने हैं।</label>
+  <label><input type="checkbox" class="smp-ready-check"> फोन का चार्जर और उपलब्ध एक्सेसरी की जानकारी दे दी है।</label>
+  <label><input type="checkbox" class="smp-ready-check"> स्क्रीन, कैमरा, बटन और बॉडी की स्थिति की सही जानकारी दी है।</label>
+  <label><input type="checkbox" class="smp-ready-check"> भुगतान अपने बैंक/UPI ऐप में खुद जाँचूँगा; OTP, PIN या पासवर्ड किसी को नहीं बताऊँगा।</label>
+ </div>
+ <p class="smp-ready-note">⚠️ सुरक्षा: फोन का पासवर्ड, OTP, UPI PIN या IMEI सार्वजनिक फॉर्म/चैट में न भेजें। फोन का डेटा मिटाने से पहले भुगतान और सौदा पक्का होने की पुष्टि करें।</p>
+</div>
+
+<div class="card smp-faq-card">
+ <div class="smp-feature-kicker">HELP CENTER</div>
+ <h2>❓ अक्सर पूछे जाने वाले सवाल</h2>
+ <details><summary>क्या अनुमानित कीमत पक्की खरीद कीमत है?</summary><p>नहीं। यह केवल शुरुआती अनुमान है। असली ऑफर फोन की जाँच, मॉडल, बाजार और स्थिति देखने के बाद दिया जाएगा।</p></details>
+ <details><summary>रिक्वेस्ट भेजने के बाद क्या होगा?</summary><p>टीम आपकी जानकारी देखकर आपसे संपर्क करेगी। ऑफर स्वीकार करना आपकी मर्जी है; आपकी मंजूरी के बिना डील आगे न बढ़ाएँ।</p></details>
+ <details><summary>क्या पिकअप तुरंत कन्फर्म हो जाता है?</summary><p>नहीं। फॉर्म में चुनी तारीख और समय आपकी पसंद है। टीम उपलब्धता की पुष्टि करेगी।</p></details>
+ <details><summary>फोन देने से पहले क्या करना चाहिए?</summary><p>जरूरी डेटा का बैकअप लें, SIM और मेमोरी कार्ड निकालें और भुगतान की पुष्टि के बाद ही अकाउंट हटाकर फोन रीसेट करें।</p></details>
+ <details><summary>क्या मुझे OTP या UPI PIN बताना होगा?</summary><p>कभी नहीं। Sell My Phone या कोई भी व्यक्ति आपसे OTP, UPI PIN, बैंक पासवर्ड या स्क्रीन लॉक पासवर्ड न माँगे।</p></details>
+ <details><summary>अगर मैंने गलत जानकारी भेज दी तो?</summary><p>अपनी रिक्वेस्ट के स्टेटस में उपलब्ध विवरण देखें और टीम से संपर्क करके सही जानकारी बताएं।</p></details>
+</div>
 </section>
 
 
@@ -1737,6 +1764,7 @@ document.addEventListener('DOMContentLoaded',()=>apply(localStorage.getItem('smp
 
 <style>
 .more-menu-card{margin-top:18px!important}.more-menu-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}.more-menu-heading small{font-size:10px;letter-spacing:1.4px;color:#168078;font-weight:850}.more-menu-heading h2{margin:4px 0!important}.more-menu-heading p{margin:0;color:#64748b;font-size:13px}.more-menu-avatar{width:48px;height:48px;display:grid;place-items:center;border-radius:16px;background:#eaf2ff;font-size:25px}.more-menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.more-menu-grid button{min-height:76px;display:flex;align-items:center;gap:10px;text-align:left;padding:12px;border:1px solid #e3eaf2;border-radius:13px;background:#f8fbff;color:#20344d;box-shadow:none}.more-menu-grid button span{font-size:23px}.more-menu-grid button b{font-size:11px;letter-spacing:.35px}.more-menu-grid button.more-logout{background:#fff5f5;border-color:#fee2e2;color:#b42318}.more-menu-note{margin:13px 0 0}@media(max-width:420px){.more-menu-grid{gap:8px}.more-menu-grid button{padding:10px;min-height:70px}.more-menu-grid button b{font-size:10px}}
+.smp-ready-card h2,.smp-faq-card h2{margin:6px 0 10px;color:#17385e}.smp-ready-progress{display:flex;align-items:center;gap:12px;margin:14px 0;font-size:12px;font-weight:700;color:#23516c}.smp-ready-track{height:9px;background:#e7edf4;border-radius:99px;overflow:hidden;flex:1}.smp-ready-track span{display:block;height:100%;width:0;background:linear-gradient(90deg,#0d9488,#2563eb);border-radius:99px;transition:width .2s}.smp-ready-list{display:grid;gap:10px}.smp-ready-list label{display:flex;align-items:flex-start;gap:10px;padding:11px;border:1px solid #e2e8f0;border-radius:12px;background:#fbfdff;font-size:13px;line-height:1.5}.smp-ready-list input{width:18px;height:18px;flex:0 0 18px;margin:1px 0 0;accent-color:#0d9488}.smp-ready-note{padding:12px;border-radius:10px;background:#fff7e6;color:#805400;font-size:12px;line-height:1.6;margin:14px 0 0}.smp-faq-card details{border-bottom:1px solid #e5eaf0;padding:13px 2px}.smp-faq-card details:last-child{border-bottom:0}.smp-faq-card summary{font-weight:700;color:#25435f;cursor:pointer;line-height:1.5}.smp-faq-card details p{font-size:13px;line-height:1.65;color:#58677a;margin:9px 0 2px}
 </style>
 <script>
 (function(){
@@ -1808,6 +1836,26 @@ document.addEventListener('DOMContentLoaded',()=>apply(localStorage.getItem('smp
   const date=byId("pickupDate");
   if(date){const now=new Date(),local=new Date(now.getTime()-now.getTimezoneOffset()*60000);date.min=local.toISOString().slice(0,10);}
  });
+})();
+</script>
+<script>
+/* Local handover checklist: progress only, no personal data uploaded */
+(function(){
+ function initSmpChecklist(){
+  const checks=[...document.querySelectorAll(".smp-ready-check")];
+  const label=document.getElementById("smpReadyProgressText");
+  const bar=document.getElementById("smpReadyProgressBar");
+  if(!checks.length||!label||!bar)return;
+  function update(){
+   const done=checks.filter(x=>x.checked).length;
+   label.textContent=done+" / "+checks.length+" पूरे";
+   bar.style.width=(done/checks.length*100)+"%";
+  }
+  checks.forEach(x=>x.addEventListener("change",update));
+  update();
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initSmpChecklist);
+ else initSmpChecklist();
 })();
 </script>
 </body>
