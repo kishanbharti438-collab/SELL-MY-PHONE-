@@ -1275,6 +1275,8 @@ function renderRequests(){
    p("कंपनी",r.company);p("मॉडल",r.model);
    p("RAM",r.ram);p("Storage",r.storage);
    p("उम्र",r.age);p("स्थिति",r.condition);
+   p("मालिकाना पुष्टि",r.ownershipConfirmed===true ? "ग्राहक ने पुष्टि की है कि फोन उनका है या बेचने की अनुमति है।" : "पुरानी रिक्वेस्ट / पुष्टि उपलब्ध नहीं है।");
+   if(r.ownershipConfirmedAt) p("पुष्टि का समय",r.ownershipConfirmedAt);
    p("मांगी कीमत","₹"+r.price);p("जानकारी",r.details);
    p("हमारी पिछली ऑफर कीमत",r.offerPrice ? "₹"+r.offerPrice : "अभी ऑफर नहीं दी");
    p("जाँच का नतीजा",r.inspectionResult||"जाँच बाकी");
