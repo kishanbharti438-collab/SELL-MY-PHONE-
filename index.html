@@ -235,6 +235,19 @@ body.test-modal-open{overflow:hidden}
 .insta-shortcuts{gap:12px}
 .insta-shortcut{border:1px solid #e5eaf2!important;border-radius:15px!important;box-shadow:0 5px 16px #0f172a0a}
 @media(max-width:420px){.home-diag-actions{grid-template-columns:1fr}.home-diagnostics{padding:15px}}
+
+/* DEC 25: direct-home launch + refreshed home dashboard */
+#welcomeScreen{display:none!important}
+#customer{display:block}
+#customer>.insta-home-top{padding:12px 4px 16px}
+#customer .insta-welcome-post{border-radius:22px;box-shadow:0 10px 30px #102b4e12}
+#customer .insta-post-art{background:linear-gradient(135deg,#dcecff 0%,#e4faf4 100%);padding:28px 18px}
+#customer .insta-post-art h2{font-size:clamp(23px,5vw,29px);font-weight:850}
+#customer .insta-shortcuts{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#customer .insta-shortcut{min-height:104px;background:linear-gradient(180deg,#fff,#f8fbff);border-color:#dce7f3!important}
+#customer .home-diagnostics{border-radius:20px;border-color:#c9def7;background:linear-gradient(135deg,#edf5ff,#effcf8)}
+#customer .home-hero{border-radius:22px}
+@media(max-width:520px){#customer .insta-post-art{padding:22px 13px}#customer .insta-shortcut{min-height:92px}}
 </style>
 </head>
 <body>
@@ -1270,5 +1283,14 @@ window.nfcTest=function(){
 })();
 </script>
 
+
+<script>
+/* Always open the customer home page directly; Admin authentication remains separate. */
+document.addEventListener("DOMContentLoaded",function(){
+  if(typeof window.showPage==="function") window.showPage("customer");
+  const welcome=document.getElementById("welcomeScreen");
+  if(welcome) welcome.remove();
+});
+</script>
 </body>
 </html>
