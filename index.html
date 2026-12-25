@@ -1681,6 +1681,24 @@ window.networkInfoTest=function(){
  if(passed[index]!==null){setPanel(passed[index]?"✓ इस टेस्ट में सही परिणाम दर्ज हुआ।":"✕ इस टेस्ट में समस्या दर्ज हुई।");actions.prepend(btn("अगला टेस्ट", "",()=>next()));}
  }
  function next(){stopStream();if(index<steps.length-1){index++;render()}else{const ok=passed.filter(x=>x===true).length,failed=passed.filter(x=>x===false).length,skip=passed.filter(x=>x===null).length;setPanel("<strong>जाँच पूरी हुई!</strong><br>सही: "+ok+" / 10<br>समस्या: "+failed+"<br>स्किप/बाकी: "+skip+"<br><br>यह रिपोर्ट इसी स्क्रीन पर दिखाई गई है; कोई परिणाम अपने-आप सर्वर पर सेव नहीं हुआ।");$("gtTitle").textContent="Test completed";$("gtCopy").textContent="आपकी 10-स्टेप मोबाइल जाँच पूरी हो गई।";$("gtArt").textContent="✅";$("gtFill").style.width="100%";$("gtCount").textContent="10/10";$("gtActions").innerHTML="";$("gtActions").append(btn("बंद करें", "",close));$("gtActions").append(btn("फिर से टेस्ट करें","gt-secondary",()=>{index=0;passed.fill(null);render()}));}}
+ // Safe auto-result entry point: only record when the current test has a measurable pass signal.
+ window.__smpAutoPassCurrent=function(testId,reason){
+  if(!sequenceOpen||!testSteps[index]||testSteps[index][0]!==testId)return false;
+  if(results[index]&&results[index]!=="जाँच नहीं हुई")return false;
+  const controls=$("smpSequenceControls");
+  const pass=controls?.querySelector("button.green");
+  if(!pass)return false;
+  pass.textContent="✓ स्वतः सही • "+reason;
+  pass.dataset.autoResult="true";
+  pass.click();
+  return true;
+ };
+ window.__smpAutoStatus=function(testId,reason){
+  const card=$(testId);if(!card)return;
+  let note=card.querySelector(".smp-auto-note");
+  if(!note){note=document.createElement("small");note.className="smp-auto-note";note.style.cssText="display:block;margin-top:7px;color:#087f5b;font-weight:750;font-size:12px";card.appendChild(note);}
+  note.textContent="🤖 स्वतः जाँच: "+reason;
+ };
  window.startGuidedTest=function(){ensureUI();index=0;passed.fill(null);$("guidedTest").classList.add("open");$("guidedTest").setAttribute("aria-hidden","false");document.body.classList.add("test-modal-open");render()};
  window.guidedBack=function(){if(index>0){index--;render()}else close()};
  window.cancelGuidedSkip=function(){$("guidedSkipConfirm").classList.remove("open")};
@@ -2274,7 +2292,7 @@ window.searchHomePhone=function(event){
   if(p)p.textContent=pct+"% स्क्रीन जाँची";
   if(bar)bar.style.width=pct+"%";
   if(status)status.textContent=done?"✓ पूरी स्क्रीन पर टच जाँच पूरी! अब ‘सही’ दबाएँ।":"उँगली पूरे डिस्प्ले पर घुमाएँ • "+count+" / "+total+" हिस्से जाँचे";
-  if(count>=total){done=true;if(status)status.textContent="✓ पूरी स्क्रीन पर टच जाँच पूरी! अब ‘सही’ दबाएँ।";}
+  if(count>=total){done=true;if(status)status.textContent="✓ पूरी स्क्रीन पर टच जाँच पूरी! स्वतः सही दर्ज हो रहा है।";window.__smpAutoStatus?.("touchTestCard","पूरे डिस्प्ले पर 100% टच कवरेज मिला");window.__smpAutoPassCurrent?.("touchTestCard","100% टच कवरेज");}
  }
  function setup(){
   const card=document.getElementById("touchTestCard"),modal=document.getElementById("testFullscreen");
@@ -2301,6 +2319,44 @@ window.searchHomePhone=function(event){
  },true);
  const observer=new MutationObserver(()=>{if(document.getElementById("testFullscreen")?.classList.contains("active"))setup();});
  observer.observe(document.getElementById("testFullscreen")||document.body,{childList:true,subtree:true});
+})();
+</script>
+
+<script>
+/* Auto-result for measurable browser/device checks; subjective hardware quality remains manual. */
+(function(){
+ const rules={
+  videoResult:{id:"cameraTestCard",pass:/कैमरा.*चालू है|फ्रंट कैमरा चालू है|बैक कैमरा चालू है/i,why:"कैमरा स्ट्रीम चालू हुई"},
+  audioResult:{id:"micTestCard",pass:/माइक्रोफोन की अनुमति मिली/i,why:"माइक स्ट्रीम खुली"},
+  batteryResult:{id:"batteryTestCard",pass:/बैटरी:\s*\d+%/i,why:"बैटरी API से डेटा मिला"},
+  networkResult:{id:"internetTestCard",pass:/इंटरनेट और Sell My Phone वेबसाइट का कनेक्शन काम कर रहा है/i,why:"इंटरनेट कनेक्शन सफल"},
+  multiTouchResult:{id:"multiTouchTestCard",pass:/मल्टी-टच काम कर रहा है/i,why:"एक साथ 2+ टच पहचाने गए"},
+  motionResult:{id:"motionTestCard",pass:/सेंसर डेटा मिल रहा है/i,why:"मोशन सेंसर डेटा मिला"},
+  deviceInfoResult:{id:"deviceInfoTestCard",pass:/डिवाइस:|स्क्रीन:|प्लेटफॉर्म:/i,why:"डिवाइस की जानकारी पढ़ी गई"},
+  flashlightResult:{id:"flashlightTestCard",pass:/टॉर्च चालू है/i,why:"टॉर्च कंट्रोल कमांड सफल"},
+  gpsResult:{id:"gpsTestCard",pass:/लोकेशन मिली/i,why:"लोकेशन परिणाम मिला"},
+  bluetoothResult:{id:"bluetoothTestCard",pass:/Web Bluetooth API उपलब्ध है|डिवाइस चुना गया/i,why:"Bluetooth API/डिवाइस चयन सफल (हार्डवेयर कनेक्शन अलग से जाँचें)"},
+  storageResult:{id:"storageTestCard",pass:/ब्राउज़र स्टोरेज उपयोग:/i,why:"स्टोरेज API से जानकारी मिली"},
+  networkInfoResult:{id:"networkInfoTestCard",pass:/ऑनलाइन:/i,why:"नेटवर्क स्थिति पढ़ी गई"},
+  nfcResult:{id:"nfcTestCard",pass:/NFC API उपलब्ध|Web NFC उपलब्ध/i,why:"ब्राउज़र NFC सपोर्ट दिखा (NFC हार्डवेयर की पुष्टि नहीं)"}
+ };
+ function observe(){
+  Object.entries(rules).forEach(([nodeId,rule])=>{
+   const node=document.getElementById(nodeId);if(!node||node.__smpAutoObserved)return;
+   node.__smpAutoObserved=true;
+   const check=()=>{
+    const text=node.textContent||"";
+    if(rule.pass.test(text)){
+     window.__smpAutoStatus?.(rule.id,rule.why);
+     window.__smpAutoPassCurrent?.(rule.id,rule.why);
+    }
+   };
+   new MutationObserver(check).observe(node,{childList:true,subtree:true,characterData:true});
+   check();
+  });
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",observe,{once:true});else observe();
+ new MutationObserver(observe).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
 </body>
