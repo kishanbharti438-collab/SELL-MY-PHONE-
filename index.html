@@ -185,6 +185,40 @@ body.test-modal-open{overflow:hidden}
 @media(max-width:380px){.test-grid{gap:8px}.test-feature-card{padding:10px!important}.test-feature-card b{font-size:12px}.test-welcome-emoji{font-size:39px}.test-welcome-post h2{font-size:19px!important}}
 @media(min-width:681px){.test-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.test-feature-card{padding:16px!important}.test-welcome-post{padding:23px}.test-section-heading{margin-top:13px}}
 
+
+/* Guided 10-step full-screen phone inspection */
+#guidedTestLaunch{width:100%;margin:0 0 16px;padding:16px;border-radius:16px;background:linear-gradient(110deg,#16a34a,#0f766e);box-shadow:0 9px 22px #0f766e30;font-size:16px}
+#guidedTest{position:fixed;inset:0;z-index:10050;display:none;flex-direction:column;background:#fff;color:#3f3f46;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+#guidedTest.open{display:flex}
+#guidedTest .gt-top{display:flex;align-items:center;gap:16px;padding:15px 20px;padding-top:calc(15px + env(safe-area-inset-top));}
+#guidedTest .gt-back{background:transparent;color:#64748b;font-size:28px;padding:4px 10px;box-shadow:none}
+#guidedTest .gt-progress{display:flex;align-items:center;gap:12px;padding:22px 22px 0}
+#guidedTest .gt-track{height:7px;flex:1;background:#edf0f2;border-radius:20px;overflow:hidden}
+#guidedTest .gt-fill{height:100%;width:10%;background:#22a447;border-radius:20px;transition:width .25s ease}
+#guidedTest .gt-count{font-size:14px;color:#26994a;min-width:40px;text-align:right;font-weight:700}
+#guidedTest .gt-content{flex:1;overflow:auto;padding:30px 25px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+#guidedTest .gt-title{font-size:clamp(23px,5vw,30px);font-weight:600;margin:32px 0 14px;color:#454545}
+#guidedTest .gt-copy{font-size:16px;line-height:1.55;color:#929292;max-width:560px;margin:0 auto 24px}
+#guidedTest .gt-art{width:min(62vw,250px);height:min(62vw,250px);min-height:190px;border:2px solid #b7e2c2;border-radius:50%;display:grid;place-items:center;margin:15px auto 24px;background:#fbfffc;font-size:78px;color:#20a447}
+#guidedTest .gt-panel{width:100%;max-width:520px;margin:auto auto 8px;padding:18px;border-radius:16px;background:#f7faf8;border:1px solid #e5eee8;color:#52615a;line-height:1.6;text-align:left}
+#guidedTest .gt-panel strong{color:#27633b}
+#guidedTest .gt-actions{padding:12px 18px calc(16px + env(safe-area-inset-bottom));display:grid;gap:10px;background:#fff}
+#guidedTest .gt-actions button{width:100%;min-height:56px;border-radius:12px;font-size:17px;background:#22ad43;box-shadow:0 3px 9px #0002}
+#guidedTest .gt-actions .gt-secondary{background:#fff;color:#24994a;border:1px solid #e1e6e3;box-shadow:0 2px 6px #0001}
+#guidedTest .gt-actions .gt-danger{background:#c90000;color:#fff}
+#guidedTest .gt-video{width:100%;max-height:38vh;object-fit:cover;border-radius:14px;background:#111;display:none}
+#guidedTest .gt-color{width:100%;height:120px;border-radius:14px;border:1px solid #d8e4dc;margin:10px 0;display:grid;place-items:center;color:#fff;font-weight:700}
+#guidedSkipConfirm{position:fixed;inset:0;z-index:10060;display:none;align-items:center;justify-content:center;padding:24px;background:#0006}
+#guidedSkipConfirm.open{display:flex}
+#guidedSkipConfirm .gt-dialog{width:min(100%,500px);padding:24px 18px 18px;background:#fff;border-radius:15px;text-align:center;box-shadow:0 15px 50px #0003}
+#guidedSkipConfirm h3{font-size:23px;margin:0 0 22px;color:#4b4b4b}
+#guidedSkipConfirm p{font-size:17px;line-height:1.5;color:#555;margin:0 0 24px}
+#guidedSkipConfirm .gt-dialog-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#guidedSkipConfirm button{min-height:54px;border-radius:11px;font-size:15px}
+#guidedSkipConfirm .gt-danger{background:#c90000}
+#guidedSkipConfirm .gt-continue{background:#22ad43}
+@media(max-width:380px){#guidedTest .gt-content{padding:18px 16px}#guidedTest .gt-title{margin-top:18px}#guidedTest .gt-actions{padding-left:12px;padding-right:12px}}
+@media(prefers-reduced-motion:reduce){#guidedTest *{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -365,6 +399,7 @@ body.test-modal-open{overflow:hidden}
   <div class="test-page-brand"><span class="test-page-logo">📱</span><div><strong>Mobile Feature Test</strong><small>अपने फोन के फीचर्स जाँचें</small></div></div>
   <span class="test-live-pill">● TEST CENTER</span>
  </div>
+ <button type="button" id="guidedTestLaunch" onclick="startGuidedTest()">▶ पूरी 10-स्टेप मोबाइल जाँच शुरू करें</button>
  <div class="test-welcome-post">
   <div class="test-welcome-copy"><span class="test-kicker">SELL MY PHONE • DEVICE CHECK</span><h2>आपके मोबाइल की पूरी जाँच</h2><p>एक-एक फीचर खोलें, टेस्ट करें और परिणाम देखें। कुछ जाँच फोन की अनुमति या आपकी पुष्टि माँगेंगी।</p></div>
   <div class="test-welcome-emoji">🔍</div>
@@ -1037,6 +1072,48 @@ window.networkTest=async function(){
   result.textContent="कनेक्शन जाँच पूरी नहीं हुई: "+e.message;
  }
 };
+
+
+/* Guided 10-step inspection flow. Existing individual tests remain available. */
+(function(){
+ const steps=[
+  {title:"Checking display",icon:"🖥️",copy:"स्क्रीन पर रंग बदलेंगे। हर रंग में दाग, लाइन या खराब पिक्सेल देखें।",kind:"display"},
+  {title:"Checking touch screen",icon:"👆",copy:"नीचे दिए गए क्षेत्र में उंगली रखकर चारों तरफ घुमाएँ।",kind:"touch"},
+  {title:"Checking microphone",icon:"🎙️",copy:"START दबाएँ, माइक की अनुमति दें और कुछ बोलकर जाँचें। आपकी आवाज रिकॉर्ड या सेव नहीं होगी।",kind:"mic"},
+  {title:"Checking proximity sensor",icon:"✋",copy:"कॉल के दौरान फोन के ऊपर वाले हिस्से को हाथ से ढकें। स्क्रीन बंद होकर फिर खुलनी चाहिए।",kind:"manual",instruction:"किसी भरोसेमंद व्यक्ति को कॉल करें या टेस्ट कॉल में ईयरपीस के पास वाला सेंसर ढकें।"},
+  {title:"Hardware Buttons",icon:"🔘",copy:"फोन के फिजिकल बटन दबाकर जाँचें। फोन बंद न करें।",kind:"manual",instruction:"वॉल्यूम ऊपर/नीचे दबाएँ और पावर बटन से स्क्रीन लॉक/अनलॉक करें।"},
+  {title:"Checking earpiece",icon:"🎧",copy:"कॉल करके ऊपर वाले ईयरपीस से आवाज सुनें।",kind:"manual",instruction:"किसी को कॉल करें और फोन कान पर लगाकर ऊपर वाले छोटे स्पीकर की आवाज जाँचें।"},
+  {title:"Checking charger",icon:"🔋",copy:"चार्जर लगाकर चार्जिंग का संकेत और कनेक्शन जाँचें।",kind:"manual",instruction:"चार्जर लगाएँ। चार्जिंग आइकन/आवाज और केबल हिलाने पर कनेक्शन स्थिर है या नहीं देखें।"},
+  {title:"Checking front camera",icon:"🤳",copy:"फ्रंट कैमरा खोलकर अपना चेहरा, फोटो और फोकस जाँचें।",kind:"camera-front"},
+  {title:"Checking back camera",icon:"📷",copy:"बैक कैमरा खोलकर आसपास की तस्वीर और फोकस जाँचें।",kind:"camera-back"},
+  {title:"Checking speaker",icon:"🔊",copy:"टेस्ट टोन सुनें और आवाज साफ है या नहीं जाँचें।",kind:"speaker"}
+ ];
+ let index=0,stream=null,passed=new Array(steps.length).fill(null),displayIndex=0,touchMoved=false;
+ const $=id=>document.getElementById(id);
+ function stopStream(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}const v=$("gtVideo");if(v){v.pause();v.srcObject=null;v.style.display="none";}}
+ function ensureUI(){if($("guidedTest"))return;const root=document.createElement("div");root.id="guidedTest";root.setAttribute("aria-hidden","true");root.innerHTML='<div class="gt-top"><button class="gt-back" type="button" aria-label="वापस" onclick="guidedBack()">←</button><strong>SELL MY PHONE · TEST</strong></div><div class="gt-progress"><div class="gt-track"><div class="gt-fill" id="gtFill"></div></div><span class="gt-count" id="gtCount">1/10</span></div><div class="gt-content"><h2 class="gt-title" id="gtTitle"></h2><p class="gt-copy" id="gtCopy"></p><div class="gt-art" id="gtArt"></div><div class="gt-panel" id="gtPanel" aria-live="polite"></div><video id="gtVideo" class="gt-video" autoplay playsinline></video></div><div class="gt-actions" id="gtActions"></div>';
+ document.body.appendChild(root);const confirm=document.createElement("div");confirm.id="guidedSkipConfirm";confirm.innerHTML='<div class="gt-dialog"><h3>Are you sure?</h3><p>अगर आप यह टेस्ट स्किप करते हैं, तो इसका परिणाम “जाँच नहीं हुई” रहेगा। पूरी जाँच के लिए इसे पूरा करना बेहतर है।</p><div class="gt-dialog-actions"><button type="button" class="gt-danger" onclick="confirmGuidedSkip()">Skip Test</button><button type="button" class="gt-continue" onclick="cancelGuidedSkip()">Don’t Skip</button></div></div>';document.body.appendChild(confirm);}
+ function btn(label,cls,fn){const b=document.createElement("button");b.type="button";b.textContent=label;if(cls)b.className=cls;b.addEventListener("click",fn);return b;}
+ function setPanel(html){$("gtPanel").innerHTML=html;}
+ function finishStep(ok){passed[index]=ok;render();}
+ function render(){stopStream();const st=steps[index];$("gtTitle").textContent=st.title;$("gtCopy").textContent=st.copy;$("gtArt").textContent=st.icon;$("gtArt").style.display="grid";$("gtVideo").style.display="none";$("gtFill").style.width=((index+1)/steps.length*100)+"%";$("gtCount").textContent=(index+1)+"/"+steps.length;const actions=$("gtActions");actions.innerHTML="";
+ if(st.kind==="display"){displayIndex=0;setPanel('<div class="gt-color" id="gtColor" style="background:#ef4444">लाल रंग जाँचें</div><p>रंग बदलने के लिए रंग वाले हिस्से पर टैप करें। सभी 5 रंग देखें।</p>');$("gtArt").style.display="none";const colors=["#ef4444","#22c55e","#3b82f6","#ffffff","#111827"];$("gtColor").onclick=()=>{displayIndex++;if(displayIndex>=colors.length){setPanel("सभी रंग देख लिए। क्या स्क्रीन साफ है और कोई लाइन/दाग नहीं दिखा?");actions.append(btn("हाँ, स्क्रीन सही है", "",()=>finishStep(true)));actions.append(btn("नहीं, समस्या है","gt-secondary",()=>finishStep(false)));}else{$("gtColor").style.background=colors[displayIndex];$("gtColor").style.color=displayIndex===3?"#333":"#fff";$("gtColor").textContent=["लाल","हरा","नीला","सफेद","काला"][displayIndex]+" रंग जाँचें";}};actions.append(btn("स्क्रीन टेस्ट शुरू करें", "",()=>{$("gtColor").click()}));}
+ else if(st.kind==="touch"){touchMoved=false;setPanel('<div id="gtTouch" style="height:150px;border:2px dashed #22a447;border-radius:14px;background:#eaf8ee;display:grid;place-items:center;text-align:center;touch-action:none">यहाँ उंगली दबाकर घुमाएँ</div><p id="gtTouchMsg">उंगली से बॉक्स में घुमाने पर जाँच पूरी होगी।</p>');const area=$("gtTouch");area.addEventListener("pointerdown",e=>{e.preventDefault();touchMoved=false;area.setPointerCapture?.(e.pointerId);area.textContent="उंगली मिली — अब घुमाएँ";});area.addEventListener("pointermove",e=>{if(e.buttons||e.pressure>0){touchMoved=true;area.textContent="टच काम कर रहा है ✓";$("gtTouchMsg").textContent="टच और मूवमेंट पहचान ली गई।";}});actions.append(btn("टच सही है", "",()=>finishStep(touchMoved)));}
+ else if(st.kind==="mic"){setPanel("माइक टेस्ट शुरू करें, अनुमति दें और 3–5 सेकंड बोलें।");actions.append(btn("START", "",async()=>{try{stream=await navigator.mediaDevices.getUserMedia({audio:true});setPanel("माइक चालू है। अब बोलकर सुनें/जाँचें। आपकी आवाज सेव नहीं होती।");actions.innerHTML="";actions.append(btn("माइक सही है", "",()=>finishStep(true)));actions.append(btn("माइक खराब है","gt-secondary",()=>finishStep(false)));}catch(e){setPanel("माइक चालू नहीं हुआ: "+e.message);actions.innerHTML="";actions.append(btn("फिर कोशिश करें","",()=>render()));actions.append(btn("काम नहीं कर रहा","gt-secondary",()=>finishStep(false)));}}));}
+ else if(st.kind==="manual"){setPanel("<strong>क्या करें:</strong><br>"+st.instruction+"<br><br>जाँच खुद पूरी करने के बाद ही परिणाम चुनें।");actions.append(btn("जाँच पूरी — सही है", "",()=>finishStep(true)));actions.append(btn("जाँच की — खराब है","gt-secondary",()=>finishStep(false)));}
+ else if(st.kind==="camera-front"||st.kind==="camera-back"){setPanel("कैमरा अनुमति दें। तस्वीर साफ, फोकस और लेंस जाँचें।");actions.append(btn("कैमरा START", "",async()=>{try{const facing=st.kind==="camera-back"?"environment":"user";stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing}}});const v=$("gtVideo");v.srcObject=stream;v.style.display="block";$("gtArt").style.display="none";setPanel((facing==="user"?"फ्रंट":"बैक")+" कैमरा चालू है। लाइव तस्वीर और फोकस जाँचें।");actions.innerHTML="";actions.append(btn("कैमरा सही है", "",()=>finishStep(true)));actions.append(btn("कैमरा खराब है","gt-secondary",()=>finishStep(false)));}catch(e){setPanel("कैमरा चालू नहीं हुआ: "+e.message);actions.innerHTML="";actions.append(btn("फिर कोशिश करें","",()=>render()));actions.append(btn("काम नहीं कर रहा","gt-secondary",()=>finishStep(false)));}}));}
+ else if(st.kind==="speaker"){setPanel("START दबाएँ। छोटी टेस्ट आवाज सुनें।");actions.append(btn("START", "",async()=>{try{const C=window.AudioContext||window.webkitAudioContext;if(!C)throw new Error("Audio API उपलब्ध नहीं है");const ctx=new C();await ctx.resume();const osc=ctx.createOscillator(),gain=ctx.createGain();osc.frequency.value=700;gain.gain.value=.12;osc.connect(gain);gain.connect(ctx.destination);osc.start();setPanel("टेस्ट टोन चल रही है। आवाज सुनें।");actions.innerHTML="";actions.append(btn("आवाज साफ है", "",()=>{try{osc.stop();ctx.close()}catch{}finishStep(true)}));actions.append(btn("आवाज नहीं / खराब","gt-secondary",()=>{try{osc.stop();ctx.close()}catch{}finishStep(false)}));setTimeout(()=>{try{osc.stop();ctx.close()}catch{}},3500);}catch(e){setPanel("स्पीकर टेस्ट नहीं चला: "+e.message);}}));}
+ if(index>0)actions.append(btn("पिछला टेस्ट","gt-secondary",()=>{index--;render()}));actions.append(btn("SKIP","gt-secondary",()=>$("guidedSkipConfirm").classList.add("open")));
+ if(passed[index]!==null){setPanel(passed[index]?"✓ इस टेस्ट में सही परिणाम दर्ज हुआ।":"✕ इस टेस्ट में समस्या दर्ज हुई।");actions.prepend(btn("अगला टेस्ट", "",()=>next()));}
+ }
+ function next(){stopStream();if(index<steps.length-1){index++;render()}else{const ok=passed.filter(x=>x===true).length,failed=passed.filter(x=>x===false).length,skip=passed.filter(x=>x===null).length;setPanel("<strong>जाँच पूरी हुई!</strong><br>सही: "+ok+" / 10<br>समस्या: "+failed+"<br>स्किप/बाकी: "+skip+"<br><br>यह रिपोर्ट इसी स्क्रीन पर दिखाई गई है; कोई परिणाम अपने-आप सर्वर पर सेव नहीं हुआ।");$("gtTitle").textContent="Test completed";$("gtCopy").textContent="आपकी 10-स्टेप मोबाइल जाँच पूरी हो गई।";$("gtArt").textContent="✅";$("gtFill").style.width="100%";$("gtCount").textContent="10/10";$("gtActions").innerHTML="";$("gtActions").append(btn("बंद करें", "",close));$("gtActions").append(btn("फिर से टेस्ट करें","gt-secondary",()=>{index=0;passed.fill(null);render()}));}}
+ window.startGuidedTest=function(){ensureUI();index=0;passed.fill(null);$("guidedTest").classList.add("open");$("guidedTest").setAttribute("aria-hidden","false");document.body.classList.add("test-modal-open");render()};
+ window.guidedBack=function(){if(index>0){index--;render()}else close()};
+ window.cancelGuidedSkip=function(){$("guidedSkipConfirm").classList.remove("open")};
+ window.confirmGuidedSkip=function(){$("guidedSkipConfirm").classList.remove("open");passed[index]=null;next()};
+ function close(){stopStream();$("guidedTest").classList.remove("open");$("guidedTest").setAttribute("aria-hidden","true");$("guidedSkipConfirm").classList.remove("open");document.body.classList.remove("test-modal-open")}
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("guidedTest")?.classList.contains("open")){if($("guidedSkipConfirm")?.classList.contains("open"))window.cancelGuidedSkip();else close()}});
+})();
 
 let deferredInstallPrompt=null;const installButton=document.getElementById("installBtn");window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstallPrompt=e;installButton.classList.remove("hidden")});installButton.addEventListener("click",async()=>{if(!deferredInstallPrompt){alert("Chrome मेन्यू (⋮) खोलें और Add to Home screen चुनें।");return}deferredInstallPrompt.prompt();await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;installButton.classList.add("hidden")});if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(e=>console.error(e)))}
 </script>
