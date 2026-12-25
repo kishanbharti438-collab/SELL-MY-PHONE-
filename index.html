@@ -495,22 +495,16 @@ header{background:linear-gradient(115deg,#101b45 0%,#283b8f 55%,#087f8c 100%)!im
 
 <section id="customer" class="page">
 <div class="home-v2">
- <div class="home-v2-top">
-  <div class="home-v2-brand"><img src="./icon.png.png" alt="Sell My Phone लोगो"><div><strong>Sell My Phone</strong><small>ऐप के सभी फीचर एक जगह</small></div></div>
-  <span class="home-v2-live"><i></i> FEATURE CENTER</span>
-  <div class="language-switch" role="group"><button type="button" data-lang-choice="hi" onclick="setAppLanguage('hi')">हिन्दी</button><button type="button" data-lang-choice="en" onclick="setAppLanguage('en')">English</button></div>
- </div>
- <div class="home-v2-section-head"><div><small>APP FEATURES</small><h3>आप कौन-सा फीचर खोलना चाहते हैं?</h3></div><span>एक टैप में खोलें</span></div>
+ <div class="home-v2-top"><div class="home-v2-brand"><img src="./icon.png.png" alt="Sell My Phone लोगो"><div><strong>Sell My Phone</strong><small>स्मार्ट मोबाइल सर्विस • एक ही जगह</small></div></div><span class="home-v2-live"><i></i> आपका ऐप</span><div class="language-switch" role="group"><button type="button" data-lang-choice="hi" onclick="setAppLanguage('hi')">हिन्दी</button><button type="button" data-lang-choice="en" onclick="setAppLanguage('en')">English</button></div></div>
+ <section class="home-v2-welcome"><small>SMART • SIMPLE • SAFE</small><h2>आपका मोबाइल,<br>आपकी सुविधा।</h2><p>मोबाइल की जाँच करें, बेचने की रिक्वेस्ट भेजें और उसका स्टेटस आसानी से देखें।</p></section>
+ <div class="home-v2-section-head"><div><small>APP FEATURES</small><h3>क्या करना चाहते हैं?</h3></div><span>फीचर चुनें ↘</span></div>
  <div class="home-v2-tiles">
-  <button type="button" class="home-v2-tile" onclick="showPage('sellPage')"><span class="home-v2-tile-icon sell">＋</span><strong>मोबाइल बेचने का फॉर्म</strong><small>फोन की जानकारी भरकर रिक्वेस्ट भेजें</small><b>फॉर्म खोलें →</b></button>
+  <button type="button" class="home-v2-tile" onclick="showPage('sellPage')"><span class="home-v2-tile-icon sell">＋</span><strong>मोबाइल बेचें</strong><small>फोन की जानकारी भरकर रिक्वेस्ट भेजें</small><b>फॉर्म खोलें →</b></button>
   <button type="button" class="home-v2-tile" onclick="showPage('tests')"><span class="home-v2-tile-icon test">⌕</span><strong>मोबाइल टेस्ट</strong><small>स्क्रीन, टच और अन्य फीचर जाँचें</small><b>टेस्ट शुरू करें →</b></button>
-  <button type="button" class="home-v2-tile" onclick="showPage('myRequests')"><span class="home-v2-tile-icon status">▤</span><strong>रिक्वेस्ट स्टेटस</strong><small>अपनी भेजी हुई रिक्वेस्ट देखें</small><b>स्टेटस देखें →</b></button>
+  <button type="button" class="home-v2-tile" onclick="showPage('myRequests')"><span class="home-v2-tile-icon status">▤</span><strong>रिक्वेस्ट स्टेटस</strong><small>अपनी रिक्वेस्ट और अपडेट देखें</small><b>स्टेटस देखें →</b></button>
   <button type="button" class="home-v2-tile" onclick="showPage('admin')"><span class="home-v2-tile-icon status">⚙</span><strong>एडमिन पैनल</strong><small>रिक्वेस्ट और ऐप प्रबंधन</small><b>पैनल खोलें →</b></button>
  </div>
- <section class="home-v2-check">
-  <div class="home-v2-check-icon">📱</div>
-  <div class="home-v2-check-copy"><span>SELL MY PHONE</span><h3>सभी सुविधाएँ एक ही ऐप में</h3><p>मोबाइल टेस्ट करें, बेचने का फॉर्म भरें और अपनी रिक्वेस्ट का स्टेटस देखें।</p><div class="home-v2-report" id="homeDiagnosticStatus">अपनी जरूरत के अनुसार ऊपर दिया गया फीचर चुनें।</div></div>
- </section>
+ <section class="home-v2-check"><div class="home-v2-check-icon">✨</div><div class="home-v2-check-copy"><span>SELL MY PHONE</span><h3>आसान और स्मार्ट मोबाइल अनुभव</h3><p>अपनी जरूरत का फीचर चुनें और अगले पेज पर काम शुरू करें।</p><div class="home-v2-report" id="homeDiagnosticStatus">आपकी सुविधा के लिए सभी विकल्प तैयार हैं।</div></div></section>
 </div>
 </section>
 
@@ -2416,6 +2410,13 @@ window.searchHomePhone=function(event){
 #welcomeScreen{z-index:100400}
 .welcome-enter{font-weight:850;letter-spacing:.2px}
 @media(prefers-reduced-motion:reduce){.splash-logo,.splash-loader span{animation:none}}
+
+/* PREMIUM HOME DASHBOARD */
+.home-v2{max-width:1050px;margin:0 auto;padding:10px 0 28px}
+.home-v2-top{padding:8px 5px 20px;align-items:center}.home-v2-brand img{width:55px;height:55px;border-radius:17px;border:2px solid #fff;box-shadow:0 8px 24px #19345b20}.home-v2-brand strong{font-size:21px;color:#13284a}.home-v2-brand small{font-size:12px;color:#6b7d95}.home-v2-live{font-size:10px;padding:9px 12px;background:#eafaf4;color:#08775e;border-color:#c5eee0}
+.home-v2-welcome{position:relative;overflow:hidden;border-radius:25px;padding:25px 24px;margin:0 0 22px;background:radial-gradient(circle at 85% 12%,#566be0 0,transparent 30%),linear-gradient(125deg,#101d45,#263d91 58%,#087f8c);color:white;box-shadow:0 17px 36px #1b2b6b25}.home-v2-welcome:after{content:'📱';position:absolute;right:18px;bottom:-15px;font-size:95px;opacity:.14;transform:rotate(-18deg)}.home-v2-welcome small{font-size:10px;letter-spacing:2px;font-weight:900;color:#b9f1e9}.home-v2-welcome h2{position:relative;z-index:1;margin:9px 0 8px;font-size:clamp(24px,5vw,36px);line-height:1.2;color:white}.home-v2-welcome p{position:relative;z-index:1;max-width:520px;margin:0;color:#e1e9ff;font-size:13px;line-height:1.7}
+.home-v2-section-head{margin:0 2px 13px;align-items:center}.home-v2-section-head small{font-size:10px;letter-spacing:1.7px;color:#6173c6}.home-v2-section-head h3{font-size:20px;color:#14284b}.home-v2-section-head>span{font-size:11px;color:#77869d}.home-v2-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.home-v2-tile{min-height:165px;padding:17px;border:1px solid #e4eaf5;border-radius:20px;background:linear-gradient(155deg,#fff,#f8faff);box-shadow:0 8px 24px #1d31500a;transition:transform .15s}.home-v2-tile:active{transform:scale(.98)}.home-v2-tile-icon{width:43px;height:43px;border-radius:15px;margin-bottom:14px}.home-v2-tile strong{font-size:14px;color:#172c4b;line-height:1.4}.home-v2-tile small{font-size:11px;line-height:1.5;color:#74839a}.home-v2-tile b{padding-top:14px;font-size:11px;color:#4563cb}.home-v2-tile:nth-child(1){border-color:#f3dfbd;background:linear-gradient(155deg,#fffdf8,#fff7e9)}.home-v2-tile:nth-child(2){border-color:#d8e6fb;background:linear-gradient(155deg,#fff,#f1f6ff)}.home-v2-tile:nth-child(3){border-color:#d4eee6;background:linear-gradient(155deg,#fff,#f0fbf7)}.home-v2-tile:nth-child(4){border-color:#e4defa;background:linear-gradient(155deg,#fff,#f7f3ff)}.home-v2-check{margin-top:18px;border-radius:18px;background:linear-gradient(110deg,#eef8ff,#f4f1ff);border-color:#e0e5f5}.home-v2-check-copy h3{font-size:15px}
+@media(max-width:520px){.home-v2{padding:5px 0 22px}.home-v2-top{padding:7px 2px 16px}.home-v2-brand img{width:47px;height:47px}.home-v2-brand strong{font-size:17px}.home-v2-brand small{font-size:10px}.home-v2-live{font-size:8px;padding:7px 8px}.home-v2-welcome{padding:22px 18px;border-radius:21px;margin-bottom:19px}.home-v2-welcome h2{font-size:25px;max-width:270px}.home-v2-welcome p{font-size:12px;max-width:280px}.home-v2-welcome:after{right:3px;font-size:75px}.home-v2-section-head h3{font-size:17px}.home-v2-section-head>span{font-size:9px}.home-v2-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.home-v2-tile{min-height:157px;padding:13px 12px;border-radius:17px}.home-v2-tile-icon{width:38px;height:38px;margin-bottom:11px}.home-v2-tile strong{font-size:12px}.home-v2-tile small{font-size:10px}.home-v2-tile b{font-size:10px;padding-top:12px}.home-v2-check{grid-template-columns:auto 1fr;gap:10px;padding:13px}.home-v2-check-icon{width:39px;height:39px}.home-v2-check-copy h3{font-size:13px}.home-v2-check-copy p{font-size:10px}.home-v2-check>button{grid-column:1/-1;width:100%}}
 </style>
 <script>
 /* Splash automatically advances to the existing welcome page; welcome button opens Home. */
