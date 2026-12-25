@@ -2085,7 +2085,7 @@ window.searchHomePhone=function(event){
    dialog.innerHTML='<div role="dialog" aria-modal="true" style="width:min(100%,390px);background:#fff;border-radius:18px;padding:22px;text-align:center;box-shadow:0 18px 55px #0005"><div style="font-size:34px">⚠️</div><h3 style="margin:10px 0;color:#17385e;font-size:20px">क्या आप यह टेस्ट स्किप करना चाहते हैं?</h3><p style="color:#52657c;line-height:1.55;font-size:14px">स्किप करने पर यह टेस्ट रिपोर्ट में “स्किप” दर्ज होगा और अगला टेस्ट खुलेगा।</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px"><button type="button" id="smpSkipAllow" style="min-height:48px;background:#15803d;border-radius:11px">Allow</button><button type="button" id="smpSkipDeny" style="min-height:48px;background:#475569;border-radius:11px">Don’t allow</button></div></div>';
    document.body.appendChild(dialog);
    $("smpSkipAllow").onclick=()=>{dialog.style.display="none";skipCurrent();};
-   $("smpSkipDeny").onclick=()=>{dialog.style.display="none";};
+   $("smpSkipDeny").onclick=()=>{dialog.style.display="none";record("खराब");};
   }
   dialog.style.display="flex";
  }
