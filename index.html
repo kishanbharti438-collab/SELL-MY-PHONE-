@@ -605,6 +605,20 @@ header{background:linear-gradient(115deg,#101b45 0%,#283b8f 55%,#087f8c 100%)!im
 </form>
 <p id="formMessage" class="result" aria-live="polite"></p>
 </div>
+<div class="card more-menu-card">
+ <div class="more-menu-heading"><div><small>PERSONAL MENU</small><h2>MORE OPTIONS</h2><p id="customerWelcomeName">आपका अकाउंट</p></div><span class="more-menu-avatar">👤</span></div>
+ <div class="more-menu-grid">
+  <button type="button" onclick="smpAboutUs()"><span>ℹ️</span><b>ABOUT US</b></button>
+  <button type="button" onclick="smpAboutDevice()"><span>📱</span><b>ABOUT DEVICE</b></button>
+  <button type="button" onclick="smpShareApp()"><span>🔗</span><b>SHARE</b></button>
+  <button type="button" onclick="smpMyAddress()"><span>📍</span><b>MY ADDRESS</b></button>
+  <button type="button" onclick="smpPromoterLogin()"><span>🧑‍💼</span><b>PROMOTER LOGIN</b></button>
+  <button type="button" onclick="smpPickupMode()"><span>🚚</span><b>PICKUP MODE</b></button>
+  <button type="button" onclick="smpDiagnosisMode()"><span>🩺</span><b>DIAGNOSIS MODE</b></button>
+  <button type="button" class="more-logout" onclick="smpCustomerLogout()"><span>↪️</span><b>LOGOUT</b></button>
+ </div>
+ <p class="small more-menu-note">आपके अकाउंट के विकल्प। कुछ सेवाएँ उपलब्ध होने पर ही सक्रिय होंगी।</p>
+</div>
 </section>
 
 
@@ -1584,6 +1598,26 @@ const originals=new WeakMap();
 function apply(lang){document.documentElement.lang=lang;document.querySelectorAll('[data-lang-choice]').forEach(b=>b.classList.toggle('active',b.dataset.langChoice===lang));const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){if(!originals.has(n))originals.set(n,n.nodeValue);const o=originals.get(n);n.nodeValue=lang==='en'?(map[o.trim()]?o.replace(o.trim(),map[o.trim()]):o):o;}document.querySelectorAll('input[placeholder],textarea[placeholder]').forEach(e=>{if(!e.dataset.hiPlaceholder)e.dataset.hiPlaceholder=e.placeholder;e.placeholder=lang==='en'?(map[e.dataset.hiPlaceholder]||e.dataset.hiPlaceholder):e.dataset.hiPlaceholder;});try{localStorage.setItem('smp_language',lang)}catch(e){}}
 window.setAppLanguage=lang=>apply(lang==='en'?'en':'hi');
 document.addEventListener('DOMContentLoaded',()=>apply(localStorage.getItem('smp_language')||'hi'));
+})();
+</script>
+
+<style>
+.more-menu-card{margin-top:18px!important}.more-menu-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}.more-menu-heading small{font-size:10px;letter-spacing:1.4px;color:#168078;font-weight:850}.more-menu-heading h2{margin:4px 0!important}.more-menu-heading p{margin:0;color:#64748b;font-size:13px}.more-menu-avatar{width:48px;height:48px;display:grid;place-items:center;border-radius:16px;background:#eaf2ff;font-size:25px}.more-menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.more-menu-grid button{min-height:76px;display:flex;align-items:center;gap:10px;text-align:left;padding:12px;border:1px solid #e3eaf2;border-radius:13px;background:#f8fbff;color:#20344d;box-shadow:none}.more-menu-grid button span{font-size:23px}.more-menu-grid button b{font-size:11px;letter-spacing:.35px}.more-menu-grid button.more-logout{background:#fff5f5;border-color:#fee2e2;color:#b42318}.more-menu-note{margin:13px 0 0}@media(max-width:420px){.more-menu-grid{gap:8px}.more-menu-grid button{padding:10px;min-height:70px}.more-menu-grid button b{font-size:10px}}
+</style>
+<script>
+(function(){
+ const profileKey="smp_customer_profile_v1";
+ function profile(){try{return JSON.parse(localStorage.getItem(profileKey)||"null")}catch(e){return null}}
+ function showName(){const p=profile();const el=document.getElementById("customerWelcomeName");if(el)el.textContent=p&&p.name?"WELCOME, "+p.name.toUpperCase():"CUSTOMER ACCOUNT";}
+ document.addEventListener("DOMContentLoaded",showName);window.addEventListener("storage",showName);
+ window.smpAboutUs=function(){alert("SELL MY PHONE\\nपुराने मोबाइल बेचने और मोबाइल फीचर्स की जाँच करने का प्लेटफॉर्म।\\nCreated & Managed by K.K. HINDUSTHANI");};
+ window.smpAboutDevice=function(){alert("ABOUT DEVICE\\nयहाँ मोबाइल मॉडल, RAM, Storage और उपलब्ध हार्डवेयर/सॉफ्टवेयर टेस्ट की जानकारी देखें। पूरी जाँच के लिए DIAGNOSIS MODE खोलें।");};
+ window.smpShareApp=async function(){const data={title:"SELL MY PHONE",text:"SELL MY PHONE पर अपना पुराना मोबाइल बेचने की रिक्वेस्ट भेजें और फीचर्स जाँचें।",url:location.href};try{if(navigator.share)await navigator.share(data);else if(navigator.clipboard){await navigator.clipboard.writeText(data.url);alert("ऐप लिंक कॉपी हो गया।");}else alert(data.url);}catch(e){if(e.name!=="AbortError")alert("शेयर नहीं हो पाया। लिंक: "+data.url);}};
+ window.smpMyAddress=function(){const p=profile()||{};const current=localStorage.getItem("smp_customer_address")||"";const value=prompt("अपना पूरा पिकअप पता लिखें:",current);if(value===null)return;if(!value.trim()){alert("पता खाली नहीं हो सकता।");return;}try{localStorage.setItem("smp_customer_address",value.trim());alert("पता इस डिवाइस में सेव हो गया।");}catch(e){alert("पता सेव नहीं हो पाया।");}};
+ window.smpPromoterLogin=function(){alert("PROMOTER LOGIN अभी सक्रिय नहीं है। प्रमोटर के लिए अलग सुरक्षित लॉगिन और अनुमति सेटअप होने के बाद यह सुविधा शुरू होगी।");};
+ window.smpPickupMode=function(){const form=document.getElementById("sellForm");if(form){form.scrollIntoView({behavior:"smooth",block:"start"});const details=document.getElementById("details");if(details&&!details.value.includes("Pickup requested"))details.value=(details.value?details.value+"\\n":"")+"Pickup requested";}};
+ window.smpDiagnosisMode=function(){if(typeof window.showPage==="function")window.showPage("tests");};
+ window.smpCustomerLogout=function(){if(!confirm("क्या आप अपने ग्राहक अकाउंट से लॉगआउट करना चाहते हैं?"))return;try{localStorage.removeItem(profileKey);}catch(e){}location.reload();};
 })();
 </script>
 </body>
