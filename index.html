@@ -431,6 +431,15 @@ header{background:linear-gradient(115deg,#101b45 0%,#283b8f 55%,#087f8c 100%)!im
 </style>
 </head>
 <body>
+<div id="appSplash" aria-label="Sell My Phone ऐप शुरू हो रहा है">
+ <div class="splash-orbit splash-orbit-a"></div><div class="splash-orbit splash-orbit-b"></div>
+ <div class="splash-content"><img src="./icon.png.png" alt="Sell My Phone लोगो" class="splash-logo">
+  <div class="splash-brand">SELL <span>MY PHONE</span></div>
+  <div class="splash-tagline">SMART • SIMPLE • SAFE</div>
+  <div class="splash-loader"><span></span></div><small>ऐप शुरू हो रहा है…</small>
+  <div class="splash-credit">Created &amp; Managed by K.K. HINDUSTHANI</div>
+ </div>
+</div>
 <div id="welcomeScreen" role="dialog" aria-label="Sell My Phone welcome">
  <div class="welcome-inner">
   <img class="welcome-logo" src="./icon.png.png" alt="Sell My Phone logo">
@@ -1777,8 +1786,9 @@ window.nfcTest=function(){
   const welcome=document.getElementById("welcomeScreen");
   if(welcome){welcome.classList.add("welcome-hide");window.setTimeout(()=>welcome.remove(),380);}
   const saved=readProfile();
-  if(saved&&saved.name&&saved.mobile&&saved.city){applyProfile(saved);if(typeof window.showPage==="function")window.showPage("customer");return;}
-  gate.classList.remove("hidden");
+  if(saved&&saved.name&&saved.mobile&&saved.city)applyProfile(saved);
+  gate.classList.add("hidden");
+  if(typeof window.showPage==="function")window.showPage("customer");
  };
  form.addEventListener("submit",function(e){
   e.preventDefault();
@@ -2405,6 +2415,36 @@ window.searchHomePhone=function(event){
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",observe,{once:true});else observe();
  new MutationObserver(observe).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+<style>
+/* Premium app launch sequence: splash -> welcome -> home -> test center */
+#appSplash{position:fixed;inset:0;z-index:100500;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at 50% 28%,#1e6591 0%,#12365e 38%,#071426 100%);color:#fff;text-align:center;transition:opacity .45s ease,visibility .45s ease}
+#appSplash.splash-fade{opacity:0;visibility:hidden;pointer-events:none}
+.splash-content{position:relative;z-index:2;width:min(90%,420px);display:flex;flex-direction:column;align-items:center;padding:24px}
+.splash-logo{width:105px;height:105px;object-fit:contain;padding:5px;background:#fff;border:3px solid #ffffffbb;border-radius:27px;box-shadow:0 16px 50px #0005;animation:splashFloat 1.8s ease-in-out infinite}
+.splash-brand{font-size:clamp(29px,8vw,40px);font-weight:950;letter-spacing:2px;margin-top:24px}
+.splash-brand span{color:#8de5df}
+.splash-tagline{font-size:11px;letter-spacing:3px;color:#c8e3f7;font-weight:800;margin-top:8px}
+.splash-loader{height:4px;width:min(230px,70%);border-radius:20px;background:#ffffff25;overflow:hidden;margin-top:36px}
+.splash-loader span{display:block;height:100%;width:35%;border-radius:20px;background:linear-gradient(90deg,#56a9ff,#75f0d3);animation:splashLoad 1.35s ease-in-out infinite}
+.splash-content>small{font-size:12px;color:#c2d7eb;margin-top:12px}
+.splash-credit{font-size:10px;letter-spacing:.35px;color:#90b4d4;margin-top:38px;font-weight:700}
+.splash-orbit{position:absolute;border:1px solid #ffffff14;border-radius:50%;pointer-events:none}
+.splash-orbit-a{width:330px;height:330px;top:-160px;right:-90px;box-shadow:0 0 0 34px #ffffff06,0 0 0 70px #ffffff04}
+.splash-orbit-b{width:400px;height:400px;bottom:-240px;left:-160px;box-shadow:0 0 0 38px #ffffff06}
+@keyframes splashLoad{0%{transform:translateX(-110%)}100%{transform:translateX(320%)}}
+@keyframes splashFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+#welcomeScreen{z-index:100400}
+.welcome-enter{font-weight:850;letter-spacing:.2px}
+@media(prefers-reduced-motion:reduce){.splash-logo,.splash-loader span{animation:none}}
+</style>
+<script>
+/* Splash automatically advances to the existing welcome page; welcome button opens Home. */
+(function(){
+ const splash=document.getElementById("appSplash");
+ if(!splash)return;
+ window.setTimeout(()=>{splash.classList.add("splash-fade");window.setTimeout(()=>splash.remove(),500);},1700);
 })();
 </script>
 </body>
