@@ -318,32 +318,8 @@ body.test-modal-open{overflow:hidden}
 
 <main>
 
-<section id="phoneLogin" class="page hidden">
- <div class="phone-login-wrap">
-  <div class="phone-login-icon">📲</div>
-  <div class="phone-login-kicker">SECURE MOBILE VERIFICATION</div>
-  <h2>मोबाइल नंबर से प्रवेश करें</h2>
-  <p class="phone-login-intro">अपना मोबाइल नंबर डालें। आपके नंबर पर OTP आएगा। सही OTP डालने के बाद ही ऐप खुलेगा।</p>
-  <div id="phoneEntryPanel">
-   <label for="loginPhone">मोबाइल नंबर</label>
-   <div class="phone-input-row"><span>+91</span><input id="loginPhone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर"></div>
-   <div id="recaptcha-container"></div>
-   <button id="sendOtpBtn" class="phone-primary-btn" type="button" onclick="sendSellPhoneOtp()">OTP प्राप्त करें</button>
-  </div>
-  <div id="otpEntryPanel" class="hidden">
-   <label for="loginOtp">SMS से प्राप्त OTP डालें</label>
-   <input id="loginOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 अंकों का OTP">
-   <button id="verifyOtpBtn" class="phone-primary-btn" type="button" onclick="verifySellPhoneOtp()">OTP सत्यापित करें और प्रवेश करें</button>
-   <button class="phone-back-btn" type="button" onclick="resetSellPhoneOtp()">नंबर बदलें</button>
-  </div>
-  <div id="phoneLoginMessage" class="phone-login-message" role="status" aria-live="polite">आपका नंबर केवल प्रवेश और ग्राहक पहचान के लिए उपयोग होगा।</div>
-  <div id="existingPhoneSession" class="hidden">
-   <p class="phone-session-note">इस डिवाइस पर पहले से सत्यापित नंबर मौजूद है: <strong id="existingPhoneNumber"></strong></p>
-   <button class="phone-primary-btn" type="button" onclick="continueWithVerifiedPhone()">ऐप में प्रवेश करें</button>
-  </div>
-  <p class="phone-login-foot">OTP Firebase द्वारा भेजा जाएगा। SMS शुल्क/सीमा मोबाइल ऑपरेटर और Firebase सेटिंग पर निर्भर हो सकती है।</p>
- </div>
-</section>
+<section id="phoneLogin" class="page hidden"><div class="card"><h2>अतिथि प्रवेश</h2><p>अब मोबाइल OTP या ईमेल-पासवर्ड की जरूरत नहीं है। आगे बढ़ें और Sell My Phone का उपयोग करें।</p><button type="button" onclick="showPage('customer')">ऐप खोलें</button></div></section>
+
 
 
 <section id="customer" class="page">
@@ -590,8 +566,8 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/fireba
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config.js";
 import {
- getAuth, signInWithEmailAndPassword, signInWithPhoneNumber,
- RecaptchaVerifier, signOut, onAuthStateChanged
+ getAuth, signInWithEmailAndPassword, signInAnonymously,
+ signOut, onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 import {
  getFirestore, collection, addDoc, getDocs, query, where,
@@ -632,7 +608,7 @@ const $ = id => document.getElementById(id);
 const msg = (id,text) => $(id).textContent = text;
 
 window.showPage = function(id){
- if(["customer","myRequests","tests"].includes(id) && !auth.currentUser?.phoneNumber && auth.currentUser?.email!==ADMIN_EMAIL) id="phoneLogin";
+ // Customer pages are open to guest sessions; Firebase anonymous auth supplies a private session ID.
  document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
  const page=$(id);
  if(!page)return;
@@ -645,87 +621,24 @@ window.showPage = function(id){
  window.scrollTo({top:0,behavior:"smooth"});
 };
 
-let sellPhoneConfirmation = null;
-let sellPhoneRecaptcha = null;
-let sellPhoneRecaptchaWidget = null;
-
-function setPhoneLoginMessage(message,isError=false){
- const el=$("phoneLoginMessage");
- if(el){el.textContent=message;el.style.color=isError?"#b91c1c":"#52657c";}
+// Password-free guest access: Firebase anonymous authentication does not send SMS.
+async function ensureGuestSession(){
+ if(auth.currentUser) return auth.currentUser;
+ const credential=await signInAnonymously(auth);
+ return credential.user;
 }
-function normalizedSellPhone(){
- const raw=$("loginPhone").value.replace(/[\s()-]/g,"");
- if(/^\d{10}$/.test(raw)) return "+91"+raw;
- if(/^\+91\d{10}$/.test(raw)) return raw;
- throw new Error("कृपया सही 10 अंकों का भारतीय मोबाइल नंबर डालें।");
-}
-function clearSellPhoneRecaptcha(){
- if(sellPhoneRecaptcha){try{sellPhoneRecaptcha.clear()}catch(e){}}
- sellPhoneRecaptcha=null;sellPhoneRecaptchaWidget=null;
- $("recaptcha-container").innerHTML="";
-}
-window.sendSellPhoneOtp=async function(){
- const button=$("sendOtpBtn");
- button.disabled=true;button.textContent="OTP भेजा जा रहा है...";
- try{
-  const phone=normalizedSellPhone();
-  clearSellPhoneRecaptcha();
-  sellPhoneRecaptcha=new RecaptchaVerifier(auth,"recaptcha-container",{
-   size:"normal",
-   callback:()=>setPhoneLoginMessage("सुरक्षा जाँच पूरी हुई। अब OTP भेजा जा सकता है।"),
-   "expired-callback":()=>setPhoneLoginMessage("सुरक्षा जाँच समाप्त हो गई। दोबारा पुष्टि करें।",true)
-  });
-  await sellPhoneRecaptcha.render();
-  sellPhoneConfirmation=await signInWithPhoneNumber(auth,phone,sellPhoneRecaptcha);
-  $("phoneEntryPanel").classList.add("hidden");
-  $("otpEntryPanel").classList.remove("hidden");
-  $("loginOtp").focus();
-  setPhoneLoginMessage(phone+" पर OTP भेज दिया गया है। SMS में आया 6 अंकों का कोड डालें।");
- }catch(e){
-  console.error(e);
-  setPhoneLoginMessage(e.message||"OTP नहीं भेजा जा सका। Firebase Phone Authentication सेटिंग जाँचें।",true);
-  clearSellPhoneRecaptcha();
- }finally{button.disabled=false;button.textContent="OTP प्राप्त करें";}
-};
-window.verifySellPhoneOtp=async function(){
- const code=$("loginOtp").value.trim();
- if(!/^\\d{6}$/.test(code)){setPhoneLoginMessage("कृपया 6 अंकों का सही OTP डालें।",true);return;}
- const button=$("verifyOtpBtn");button.disabled=true;button.textContent="सत्यापन हो रहा है...";
- try{
-  if(!sellPhoneConfirmation) throw new Error("पहले OTP प्राप्त करें।");
-  const credential=await sellPhoneConfirmation.confirm(code);
-  const user=credential.user;
-  currentUser=user;
-  $("mobile").value=user.phoneNumber||$("loginPhone").value;
-  setPhoneLoginMessage("मोबाइल नंबर सफलतापूर्वक सत्यापित हो गया। ऐप खुल रहा है।");
-  $("existingPhoneSession").classList.add("hidden");
-  clearSellPhoneRecaptcha();
-  window.showPage("customer");
- }catch(e){
-  console.error(e);
-  setPhoneLoginMessage(e.message||"OTP गलत है या समाप्त हो गया है। दोबारा प्रयास करें।",true);
- }finally{button.disabled=false;button.textContent="OTP सत्यापित करें और प्रवेश करें";}
-};
-window.resetSellPhoneOtp=function(){
- sellPhoneConfirmation=null;
- $("otpEntryPanel").classList.add("hidden");
- $("phoneEntryPanel").classList.remove("hidden");
- $("loginOtp").value="";
- clearSellPhoneRecaptcha();
- setPhoneLoginMessage("मोबाइल नंबर जाँचकर फिर से OTP प्राप्त करें।");
-};
-window.continueWithVerifiedPhone=function(){
- if(auth.currentUser?.phoneNumber){$("mobile").value=auth.currentUser.phoneNumber;window.showPage("customer");}
- else setPhoneLoginMessage("कृपया मोबाइल नंबर OTP से सत्यापित करें।",true);
-};
-onAuthStateChanged(auth,user=>{
+onAuthStateChanged(auth,async user=>{
  currentUser=user;
- const hasPhone=!!user?.phoneNumber;
- if(hasPhone){
-  $("existingPhoneNumber").textContent=user.phoneNumber;
-  $("existingPhoneSession").classList.remove("hidden");
+ if(!user){
+  try{await ensureGuestSession();}
+  catch(e){
+   console.error("Guest session could not start:",e);
+   const notice=document.getElementById("formMessage");
+   if(notice) notice.textContent="ऐप का अतिथि सत्र शुरू नहीं हो सका। कृपया इंटरनेट कनेक्शन जाँचकर पेज रीफ्रेश करें।";
+  }
+  return;
  }
- if(user?.isAnonymous){
+ if(user.isAnonymous){
   adminMode=false;
   $("adminLogin").classList.remove("hidden");
   $("adminPanel").classList.add("hidden");
@@ -748,8 +661,7 @@ $("sellForm").addEventListener("submit",async e=>{
  msg("formMessage","रिक्वेस्ट भेजी जा रही है...");
  try{
   if(!auth.currentUser) throw new Error("कृपया पहले मोबाइल OTP से प्रवेश करें।");
-  if(auth.currentUser.isAnonymous || (!auth.currentUser.phoneNumber && auth.currentUser.email!==ADMIN_EMAIL))
-   throw new Error("कृपया पहले मोबाइल OTP से प्रवेश करें।");
+  // Guest users can submit a request; their Firebase UID keeps their request list private to this browser session.
 
   const data={
    diagnosticReport:window.getDeviceDiagnosticReport?window.getDeviceDiagnosticReport():{version:1,generatedAt:new Date().toISOString(),overall:"not_started",automatic:[],manual:[]},
@@ -862,7 +774,7 @@ window.loadMyRequests=async function(){
  box.textContent="आपकी रिक्वेस्ट खोजी जा रही है...";
  try{
   const user=auth.currentUser;
-  if(!user || (!user.phoneNumber && user.email!==ADMIN_EMAIL)) throw new Error("ग्राहक की पहचान नहीं मिली। पहले मोबाइल OTP से प्रवेश करें।");
+  if(!user) throw new Error("अतिथि सत्र शुरू नहीं हुआ। पेज रीफ्रेश करके फिर कोशिश करें।");
   const ownQuery=query(collection(db,"Requests"),where("customerUid","==",user.uid));
   const snap=await getDocs(ownQuery);
   box.innerHTML="";
@@ -1430,17 +1342,17 @@ window.nfcTest=function(){
 
 
 <script>
-/* Show welcome first; continue opens the customer home page. */
+/* Show welcome first; continue opens the customer home page without SMS or email login. */
 window.enterSellMyPhone = function(){
   const welcome=document.getElementById("welcomeScreen");
   if(welcome){
     welcome.classList.add("welcome-hide");
     window.setTimeout(()=>welcome.remove(),380);
   }
-  if(typeof window.showPage==="function") window.showPage("phoneLogin");
+  if(typeof window.showPage==="function") window.showPage("customer");
 };
 document.addEventListener("DOMContentLoaded",function(){
-  if(typeof window.showPage==="function") window.showPage("phoneLogin");
+  if(typeof window.showPage==="function") window.showPage("customer");
 });
 </script>
 </body>
