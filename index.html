@@ -2069,6 +2069,7 @@ window.searchHomePhone=function(event){
  }
  function record(status){
   results[index]=status;
+  refreshTestCards();
   if(index<testSteps.length-1){closeSequence();index++;openCurrent();}
   else finish();
  }
@@ -2151,11 +2152,44 @@ window.searchHomePhone=function(event){
    const label=row.querySelector("strong")?.textContent?.trim()||("मैनुअल हार्डवेयर टेस्ट "+(i+1));
    testSteps.push([rowId,label]);
   });
+  // Progressive unlock: only the first unfinished test can be opened.
+  function firstPendingTest(){
+   return results.findIndex(value=>!value||value==="जाँच नहीं हुई");
+  }
+  function refreshTestCards(){
+   const next=firstPendingTest();
+   testSteps.forEach((step,i)=>{
+    const card=$(step[0]);
+    if(!card)return;
+    const done=results[i]&&results[i]!=="जाँच नहीं हुई";
+    const unlocked=i===next||next<0;
+    card.classList.toggle("smp-test-done",!!done);
+    card.classList.toggle("smp-test-unlocked",unlocked&&!done);
+    card.classList.toggle("smp-test-locked",!unlocked&&!done);
+    card.setAttribute("aria-disabled",(!unlocked&&!done)?"true":"false");
+    card.style.opacity=(!unlocked&&!done)?"0.55":"1";
+    card.style.filter=(!unlocked&&!done)?"grayscale(.35)":"none";
+    card.style.position="relative";
+    let badge=card.querySelector(".smp-test-lock-badge");
+    if(!badge){badge=document.createElement("span");badge.className="smp-test-lock-badge";badge.style.cssText="display:inline-block;margin:7px 0 0;padding:5px 9px;border-radius:999px;font-size:11px;font-weight:800;background:#e8eef5;color:#34516e";card.appendChild(badge);}
+    badge.textContent=done?"✓ टेस्ट पूरा":unlocked?"▶ अब यह टेस्ट करें":"🔒 पहले पिछला टेस्ट पूरा करें";
+    badge.style.background=done?"#dcfce7":unlocked?"#dbeafe":"#e8eef5";
+    badge.style.color=done?"#166534":unlocked?"#1d4ed8":"#475569";
+   });
+  }
+  refreshTestCards();
   window.openTestSequenceAtCard=function(cardId){
    const found=testSteps.findIndex(step=>step[0]===cardId);
    if(found<0)return;
-   index=found;
-   results=new Array(testSteps.length).fill("जाँच नहीं हुई");
+   const next=firstPendingTest();
+   if(next<0){alert("सभी टेस्ट पूरे हो चुके हैं। पूरी रिपोर्ट देखें।");return;}
+   if(found!==next){
+    alert("यह टेस्ट अभी लॉक है। पहले क्रम संख्या "+(next+1)+" का टेस्ट पूरा करें: "+testSteps[next][1]);
+    index=next;
+    openCurrent();
+    return;
+   }
+   index=next;
    openCurrent();
   };
   const testPage=document.getElementById("tests");
@@ -2180,6 +2214,13 @@ window.searchHomePhone=function(event){
 })();
 </script>
 
+<style>
+/* Sequential test cards: show done / next / locked state clearly */
+#tests .smp-test-lock-badge{pointer-events:none}
+#tests .smp-test-locked{cursor:not-allowed!important}
+#tests .smp-test-unlocked{outline:2px solid #93c5fd;outline-offset:1px}
+#tests .smp-test-done{border-color:#86efac!important}
+</style>
 <style>
 .smp-test-finish .smp-finish-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .smp-test-finish .smp-finish-stats>div{background:#f1f5f9;border:1px solid #e2e8f0;border-radius:13px;padding:12px 5px;text-align:center;display:flex;flex-direction:column;gap:3px}
