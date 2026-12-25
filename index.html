@@ -235,7 +235,7 @@ body.test-modal-open{overflow:hidden}
   <p class="welcome-hindi">Sell My Phone ऐप में आपका स्वागत है</p>
   <p class="welcome-creator">Created &amp; Managed by K.K. HINDUSTHANI</p>
   <p class="welcome-copy">अपना पुराना मोबाइल आसानी से बेचें। जानकारी भेजें, मोबाइल की जाँच करवाएँ और अपनी मंजूरी से सही ऑफर पाएँ।</p>
-  <button class="welcome-enter" type="button" onclick="location.href='./index.html?welcome=skip'">आगे बढ़ें&nbsp; →</button>
+  <button class="welcome-enter" type="button" onclick="document.getElementById('welcomeScreen').remove()">आगे बढ़ें&nbsp; →</button>
   <div class="welcome-foot">आसान • सुरक्षित • भरोसेमंद</div>
  </div>
 </div>
@@ -255,7 +255,6 @@ body.test-modal-open{overflow:hidden}
  <button type="button" data-mobile-page="customer" class="active" aria-current="page" onclick="showPage('customer')"><span class="mobile-nav-icon">⌂</span><span>होम</span></button>
  <button type="button" data-mobile-page="myRequests" onclick="showPage('myRequests')"><span class="mobile-nav-icon">▤</span><span>रिक्वेस्ट</span></button>
  <button type="button" data-mobile-page="tests" onclick="showPage('tests')"><span class="mobile-nav-icon">⌕</span><span>टेस्ट</span></button>
- <button type="button" onclick="location.href='./auth.html'"><span class="mobile-nav-icon">♙</span><span>अकाउंट</span></button>
  <button type="button" data-mobile-page="admin" onclick="showPage('admin')"><span class="mobile-nav-icon">⚙</span><span>एडमिन</span></button>
 </div>
 
@@ -264,13 +263,12 @@ body.test-modal-open{overflow:hidden}
 <section id="customer" class="page">
 <div class="insta-home-top" id="instaHomeTop">
  <div class="insta-brand"><img src="./icon.png.png" alt="Sell My Phone"><div><strong>Sell My Phone</strong><small>आपका मोबाइल • आपकी कीमत</small></div></div>
- <div class="insta-head-actions"><button class="insta-icon-btn" type="button" aria-label="रिक्वेस्ट" onclick="showPage('myRequests')">♡</button><button class="insta-icon-btn" type="button" aria-label="अकाउंट" onclick="location.href='./auth.html'">♙</button></div>
+ <div class="insta-head-actions"><button class="insta-icon-btn" type="button" aria-label="रिक्वेस्ट" onclick="showPage('myRequests')">♡</button></div>
 </div>
 <div class="insta-stories" aria-label="त्वरित सुविधाएँ">
  <button class="insta-story" type="button" onclick="document.getElementById('sellForm').scrollIntoView({behavior:'smooth',block:'start'})" style="border:0;background:none;padding:0"><div class="insta-story-ring"><span>＋</span></div>मोबाइल बेचें</button>
  <button class="insta-story" type="button" onclick="showPage('tests')" style="border:0;background:none;padding:0"><div class="insta-story-ring"><span>🔍</span></div>फोन टेस्ट</button>
  <button class="insta-story" type="button" onclick="showPage('myRequests')" style="border:0;background:none;padding:0"><div class="insta-story-ring"><span>📋</span></div>स्टेटस</button>
- <button class="insta-story" type="button" onclick="location.href='./auth.html'" style="border:0;background:none;padding:0"><div class="insta-story-ring"><span>👤</span></div>अकाउंट</button>
 </div>
 <div class="insta-welcome-post">
  <div class="insta-post-head"><div class="insta-post-avatar">📱</div><div><strong>sellmyphone • आधिकारिक</strong><small>आसान और भरोसेमंद मोबाइल सेवा</small></div></div>
