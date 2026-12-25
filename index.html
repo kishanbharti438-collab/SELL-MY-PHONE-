@@ -1980,5 +1980,119 @@ window.searchHomePhone=function(event){
  else initSmpChecklist();
 })();
 </script>
+
+<style>
+/* Guided sequence controls for every existing phone test */
+#smpSequenceControls{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #dbe4ef;box-shadow:0 -5px 18px #102b4e12;z-index:2}
+#smpSequenceControls .smp-seq-actions{display:flex;gap:7px;flex:1;justify-content:flex-end;flex-wrap:wrap}
+#smpSequenceControls button{min-height:46px;padding:11px 13px;border-radius:11px;font-size:13px}
+#smpSequenceControls .smp-seq-progress{width:100%;font-size:12px;font-weight:800;color:#34516e}
+#smpSequenceControls .smp-seq-bar{height:6px;background:#e8eef5;border-radius:99px;overflow:hidden;margin-top:6px}
+#smpSequenceControls .smp-seq-bar span{display:block;height:100%;background:linear-gradient(90deg,#0d9488,#2563eb);width:0}
+#testFullscreen.sequence-mode .test-full-body{padding:12px 12px 16px}
+#testFullscreen.sequence-mode .test-full-body>.result{min-height:0;justify-content:flex-start}
+#testFullscreen.sequence-mode .test-full-body>.result .test-open-btn{display:none!important}
+#testFullscreen.sequence-mode .test-full-body>.result>button{margin-top:7px}
+@media(max-width:520px){#smpSequenceControls{padding:9px 10px calc(9px + env(safe-area-inset-bottom))}#smpSequenceControls button{flex:1;font-size:12px;padding:10px 7px}}
+</style>
+<script>
+/* Sequential full-screen test runner: uses every existing diagnostic card, in order. */
+(function(){
+ const testSteps=[
+  ["screenTestCard","स्क्रीन और डिस्प्ले"],
+  ["touchTestCard","टच स्क्रीन"],
+  ["cameraTestCard","फ्रंट और बैक कैमरा"],
+  ["micTestCard","माइक्रोफोन"],
+  ["speakerTestCard","स्पीकर"],
+  ["batteryTestCard","बैटरी"],
+  ["internetTestCard","इंटरनेट कनेक्शन"],
+  ["vibrationTestCard","वाइब्रेशन"],
+  ["multiTouchTestCard","मल्टी-टच"],
+  ["motionTestCard","मोशन / दिशा सेंसर"],
+  ["deviceInfoTestCard","फोन की जानकारी"],
+  ["manualTestCard","फिजिकल बटन और मैनुअल हार्डवेयर"],
+  ["flashlightTestCard","फ्लैशलाइट / टॉर्च"],
+  ["gpsTestCard","GPS / लोकेशन"],
+  ["bluetoothTestCard","Bluetooth"],
+  ["storageTestCard","स्टोरेज जानकारी"],
+  ["networkInfoTestCard","नेटवर्क जानकारी"],
+  ["rotationTestCard","स्क्रीन रोटेशन"],
+  ["nfcTestCard","NFC सपोर्ट"]
+ ];
+ let index=0,results=[],navigating=false,sequenceOpen=false;
+ const $=id=>document.getElementById(id);
+ function originalOpen(id,title){window.__smpOriginalOpen(id,title)}
+ function removeControls(){ $("smpSequenceControls")?.remove(); $("testFullscreen")?.classList.remove("sequence-mode"); }
+ function renderControls(){
+  removeControls();
+  const modal=$("testFullscreen"),body=$("testFullscreenBody");
+  if(!modal||!body)return;
+  modal.classList.add("sequence-mode");
+  const footer=document.createElement("div");footer.id="smpSequenceControls";
+  const progress=document.createElement("div");progress.className="smp-seq-progress";
+  progress.innerHTML="<div>"+(index+1)+" / "+testSteps.length+" टेस्ट • "+testSteps[index][1]+"</div><div class='smp-seq-bar'><span style='width:"+(((index+1)/testSteps.length)*100)+"%'></span></div>";
+  const actions=document.createElement("div");actions.className="smp-seq-actions";
+  const back=document.createElement("button");back.type="button";back.className="secondary";back.textContent="← पिछला";back.disabled=index===0;back.onclick=()=>move(-1);
+  const pass=document.createElement("button");pass.type="button";pass.className="green";pass.textContent="✓ सही";pass.onclick=()=>record("सही");
+  const fail=document.createElement("button");fail.type="button";fail.className="red";fail.textContent="✕ खराब";fail.onclick=()=>record("खराब");
+  const skip=document.createElement("button");skip.type="button";skip.className="secondary";skip.textContent="स्किप";skip.onclick=()=>record("स्किप");
+  actions.append(back,pass,fail,skip);footer.append(progress,actions);modal.appendChild(footer);
+ }
+ function openCurrent(){
+  const [id,title]=testSteps[index];
+  const card=$(id);
+  if(!card){results[index]="उपलब्ध नहीं";return record("उपलब्ध नहीं");}
+  window.__smpOriginalOpen(id,(index+1)+". "+title);
+  sequenceOpen=true;
+  renderControls();
+ }
+ function closeSequence(){
+  navigating=true;
+  window.__smpOriginalClose();
+  navigating=false;
+  removeControls();
+  sequenceOpen=false;
+ }
+ function move(delta){
+  closeSequence();
+  index=Math.max(0,Math.min(testSteps.length-1,index+delta));
+  openCurrent();
+ }
+ function record(status){
+  results[index]=status;
+  if(index<testSteps.length-1){closeSequence();index++;openCurrent();}
+  else finish();
+ }
+ function finish(){
+  closeSequence();
+  const good=results.filter(x=>x==="सही").length;
+  const bad=results.filter(x=>x==="खराब").length;
+  const skip=results.filter(x=>x!=="सही"&&x!=="खराब").length;
+  const modal=$("testFullscreen"),body=$("testFullscreenBody");
+  body.innerHTML='<div class="result" style="min-height:65vh;display:flex;flex-direction:column;justify-content:center;gap:14px"><div style="font-size:48px;text-align:center">📋</div><h2 style="text-align:center">मोबाइल की जाँच पूरी हुई</h2><p style="text-align:center">कुल '+testSteps.length+' टेस्ट</p><p style="text-align:center;color:#087f5b;font-weight:800">सही: '+good+'</p><p style="text-align:center;color:#b91c1c;font-weight:800">खराब: '+bad+'</p><p style="text-align:center;color:#64748b;font-weight:800">स्किप / अन्य: '+skip+'</p><div id="smpSequenceResultList"></div><p class="small">यह परिणाम इस डिवाइस पर इस टेस्ट सत्र के लिए दर्ज हुआ है। रिक्वेस्ट भेजने से पहले टेस्ट रिपोर्ट ऐप के डायग्नोस्टिक रिकॉर्ड में जोड़ी जाएगी।</p><button type="button" class="green" onclick="closeTestFullscreen()">जाँच बंद करें</button><button type="button" class="secondary" onclick="startGuidedTest()">दोबारा पूरी जाँच करें</button></div>';
+  const list=$("smpSequenceResultList");
+  testSteps.forEach((step,i)=>{const p=document.createElement("p");p.style.cssText="padding:8px;border-bottom:1px solid #e5eaf0;margin:0;font-size:13px";p.textContent=(i+1)+". "+step[1]+" — "+(results[i]||"जाँच नहीं हुई");list.appendChild(p);});
+  modal.classList.add("active");modal.setAttribute("aria-hidden","false");document.body.classList.add("test-modal-open");
+  sequenceOpen=false;
+ }
+ window.startGuidedTest=function(){
+  index=0;results=new Array(testSteps.length).fill("जाँच नहीं हुई");
+  if(typeof window.__smpOriginalOpen!=="function"||typeof window.__smpOriginalClose!=="function"){alert("टेस्ट स्क्रीन अभी तैयार नहीं है। पेज रीफ्रेश करके फिर कोशिश करें।");return;}
+  openCurrent();
+ };
+ const install=()=>{
+  if(typeof window.openTestFullscreen!=="function"||typeof window.closeTestFullscreen!=="function")return false;
+  if(window.__smpSequenceInstalled)return true;
+  window.__smpOriginalOpen=window.openTestFullscreen.bind(window);
+  window.__smpOriginalClose=window.closeTestFullscreen.bind(window);
+  window.openTestFullscreen=function(id,title){sequenceOpen=false;removeControls();window.__smpOriginalOpen(id,title);};
+  window.closeTestFullscreen=function(){if(!navigating){sequenceOpen=false;removeControls();}window.__smpOriginalClose();};
+  window.__smpSequenceInstalled=true;
+  return true;
+ };
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install,{once:true});else install();
+})();
+</script>
+
 </body>
 </html>
