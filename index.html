@@ -642,7 +642,11 @@ header{background:linear-gradient(115deg,#101b45 0%,#283b8f 55%,#087f8c 100%)!im
 <textarea id="details" placeholder="मोबाइल में कोई कमी या खास जानकारी"></textarea>
 </div>
 </div>
-<p class="small">* जरूरी जानकारी भरें। मोबाइल का IMEI या पासवर्ड यहाँ न लिखें।</p>
+<div class="ownership-confirm" style="margin:14px 0;padding:13px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px">
+ <label style="display:flex;gap:10px;align-items:flex-start;margin:0;font-weight:600;line-height:1.5"><input id="ownershipConfirm" type="checkbox" required style="width:20px;min-width:20px;height:20px;margin:2px 0 0"> <span>मैं पुष्टि करता/करती हूँ कि यह मोबाइल मेरा है या मुझे इसे बेचने की अनुमति है। दी गई जानकारी सही है और Sell My Phone की टीम इस रिक्वेस्ट के संबंध में मुझसे संपर्क कर सकती है। *</span></label>
+ <p class="small" style="margin:8px 0 0">किसी दूसरे व्यक्ति का फोन बिना अनुमति न बेचें। IMEI, OTP, UPI PIN या पासवर्ड यहाँ न लिखें।</p>
+</div>
+<p class="small">* जरूरी जानकारी भरें।</p>
 <button type="submit" id="submitBtn">मोबाइल बेचने की रिक्वेस्ट भेजें</button>
 </form>
 <p id="formMessage" class="result" aria-live="polite"></p>
@@ -950,6 +954,8 @@ $("sellForm").addEventListener("submit",async e=>{
    price:Number($("price").value),
    details:window.getSellDetails?window.getSellDetails():$("details").value.trim(),
    photoURL:"",
+   ownershipConfirmed:$("ownershipConfirm").checked,
+   ownershipConfirmedAt:new Date().toISOString(),
    customerUid:auth.currentUser.uid,
    status:"जाँच बाकी",
    createdAt:serverTimestamp()
