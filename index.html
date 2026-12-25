@@ -290,6 +290,73 @@ body.test-modal-open{overflow:hidden}
 #recaptcha-container{display:flex;justify-content:center;overflow:hidden;margin-top:12px}
 @media(max-width:520px){.phone-login-wrap{margin:14px auto;padding:21px 16px;border-radius:18px}}
 
+
+/* Sell My Phone refreshed home design */
+.home-v2{--hv-navy:#10243f;--hv-blue:#1765c1;--hv-teal:#087f83;--hv-gold:#ffb84d;color:#182b43}
+.home-v2-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 2px 16px}
+.home-v2-brand{display:flex;align-items:center;gap:10px}
+.home-v2-brand img{width:48px;height:48px;object-fit:contain;background:#fff;border:1px solid #e3eaf3;border-radius:15px;padding:3px;box-shadow:0 5px 14px #10243f12}
+.home-v2-brand strong{display:block;font-size:18px;font-weight:850;letter-spacing:-.4px;color:var(--hv-navy)}
+.home-v2-brand small{display:block;margin-top:3px;font-size:11px;color:#718198}
+.home-v2-live{display:flex;align-items:center;gap:6px;border:1px solid #d7eee7;background:#effaf6;color:#08785f;padding:8px 11px;border-radius:30px;font-size:10px;font-weight:800;white-space:nowrap}
+.home-v2-live i{width:7px;height:7px;background:#12a779;border-radius:50%;box-shadow:0 0 0 4px #12a77920}
+.home-v2-hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(190px,.7fr);align-items:center;gap:10px;position:relative;overflow:hidden;padding:clamp(22px,4vw,38px);border-radius:25px;background:radial-gradient(circle at 85% 15%,#287b9a 0,transparent 33%),linear-gradient(125deg,#0b1d36 0%,#123d68 58%,#087f83 100%);color:#fff;box-shadow:0 15px 36px #102b4e24}
+.home-v2-copy{position:relative;z-index:2}
+.home-v2-kicker{display:inline-flex;padding:7px 11px;border-radius:30px;background:#ffffff18;border:1px solid #ffffff30;color:#d9f5ff;font-size:11px;font-weight:800;letter-spacing:.2px}
+.home-v2-copy h2{max-width:520px;margin:15px 0 10px;color:#fff;font-size:clamp(27px,5vw,42px);line-height:1.13;letter-spacing:-1.1px}
+.home-v2-copy h2 em{font-style:normal;color:#ffc66d}
+.home-v2-copy p{max-width:530px;margin:0;color:#d4e3f1;font-size:14px;line-height:1.75}
+.home-v2-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:19px}
+.home-v2-actions button{min-height:47px;padding:12px 17px;border-radius:12px;background:linear-gradient(110deg,#ffbd59,#ff9d43);color:#1d2b3d;box-shadow:0 7px 18px #0002}
+.home-v2-actions .home-v2-outline{background:#ffffff12;color:#fff;border:1px solid #ffffff55;box-shadow:none}
+.home-v2-trust{display:flex;gap:9px 16px;flex-wrap:wrap;margin-top:17px;color:#d9e9f6;font-size:11px;font-weight:700}
+.home-v2-device{min-height:225px;display:grid;place-items:center;position:relative}
+.home-v2-phone{width:132px;height:225px;border:5px solid #dce8f4;border-radius:27px;background:#0b1422;padding:9px;transform:rotate(8deg);box-shadow:0 18px 36px #02081780;position:relative}
+.home-v2-camera{position:absolute;z-index:2;top:5px;left:50%;transform:translateX(-50%);width:35px;height:8px;border-radius:8px;background:#dce8f4}
+.home-v2-screen{height:100%;border-radius:17px;background:linear-gradient(160deg,#e8f4ff,#bcece4);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#123c62}
+.home-v2-screen span{font-size:12px;font-weight:900;letter-spacing:3px}
+.home-v2-screen b{font-size:17px;letter-spacing:-.6px}
+.home-v2-screen i{font-style:normal;display:grid;place-items:center;width:39px;height:39px;margin-top:12px;border-radius:50%;background:#0c8c76;color:white;font-size:24px;font-weight:900}
+.home-v2-screen small{margin-top:13px;font-size:6px;letter-spacing:1.2px;font-weight:900}
+.home-v2-spark{position:absolute;color:#ffd17e;font-weight:900}
+.home-v2-spark-one{top:25px;right:20px;font-size:38px}
+.home-v2-spark-two{bottom:28px;left:10px;font-size:35px}
+.home-v2-section-head{display:flex;align-items:end;justify-content:space-between;gap:10px;margin:24px 2px 12px}
+.home-v2-section-head small{font-size:9px;letter-spacing:1.6px;color:#64809d;font-weight:900}
+.home-v2-section-head h3{margin:4px 0 0;color:#142d4b;font-size:19px;letter-spacing:-.35px}
+.home-v2-section-head>span{font-size:11px;color:#8190a3}
+.home-v2-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.home-v2-tile{display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-height:155px;padding:15px;border:1px solid #e2eaf3;border-radius:17px;background:#fff;color:#1a304b;box-shadow:0 6px 20px #142b4609}
+.home-v2-tile-icon{display:grid;place-items:center;width:39px;height:39px;border-radius:13px;font-size:23px;font-weight:800;margin-bottom:12px}
+.home-v2-tile-icon.sell{background:#fff1db;color:#b86a0a}.home-v2-tile-icon.test{background:#e7f0ff;color:#1765c1}.home-v2-tile-icon.status{background:#e5f7f3;color:#087f72}
+.home-v2-tile strong{font-size:14px;font-weight:850}.home-v2-tile small{margin-top:4px;color:#73839a;font-size:11px}.home-v2-tile b{margin-top:auto;padding-top:13px;color:#1765c1;font-size:11px}
+.home-v2-check{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;margin-top:17px;padding:18px;border-radius:18px;border:1px solid #cfe6e7;background:linear-gradient(110deg,#eff9fa,#f2f7ff)}
+.home-v2-check-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:15px;background:#d9f1ef;font-size:25px}
+.home-v2-check-copy>span{font-size:9px;letter-spacing:1.4px;color:#087f83;font-weight:900}
+.home-v2-check-copy h3{margin:4px 0;color:#163653;font-size:16px}
+.home-v2-check-copy p{margin:0;color:#62768c;font-size:12px;line-height:1.55}
+.home-v2-report{margin-top:7px;color:#536d85;font-size:10px;line-height:1.5}
+.home-v2-check>button{border-radius:11px;background:#126a82;padding:12px 14px;font-size:11px;white-space:nowrap}
+.home-v2-steps{margin:23px 0 20px}
+.home-v2-step-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.home-v2-step-grid>div{padding:14px;border-radius:15px;background:#fff;border:1px solid #e5ebf2}
+.home-v2-step-grid b{display:block;color:#e69a38;font-size:20px;letter-spacing:-.5px}
+.home-v2-step-grid strong{display:block;margin:5px 0;color:#1b3552;font-size:13px}
+.home-v2-step-grid small{display:block;color:#75859a;font-size:11px;line-height:1.55}
+@media(max-width:620px){
+ .home-v2-top{padding:2px 1px 12px}.home-v2-brand img{width:43px;height:43px}.home-v2-brand strong{font-size:16px}.home-v2-live{font-size:9px;padding:7px 8px}
+ .home-v2-hero{grid-template-columns:minmax(0,1fr) 92px;gap:3px;padding:20px 15px;border-radius:20px}
+ .home-v2-copy h2{font-size:26px;max-width:340px}.home-v2-copy p{font-size:12px;line-height:1.65}
+ .home-v2-device{min-height:165px;align-self:center}.home-v2-phone{width:86px;height:151px;border-width:4px;border-radius:19px;padding:6px;transform:rotate(7deg)}
+ .home-v2-camera{width:25px;height:6px;top:4px}.home-v2-screen{border-radius:12px}.home-v2-screen span{font-size:8px;letter-spacing:2px}.home-v2-screen b{font-size:11px}.home-v2-screen i{width:27px;height:27px;font-size:17px;margin-top:8px}.home-v2-screen small{font-size:4px;margin-top:8px}
+ .home-v2-spark-one{top:5px;right:0;font-size:25px}.home-v2-spark-two{bottom:12px;left:-2px;font-size:23px}
+ .home-v2-actions{display:grid;grid-template-columns:1fr;gap:8px;margin-top:15px}.home-v2-actions button{width:100%;min-height:43px;padding:10px 9px;font-size:12px}
+ .home-v2-trust{gap:7px 10px;font-size:9px;margin-top:13px}
+ .home-v2-section-head{margin-top:20px}.home-v2-section-head h3{font-size:17px}.home-v2-tiles{gap:7px}
+ .home-v2-tile{min-height:143px;padding:11px 9px;border-radius:14px}.home-v2-tile-icon{width:34px;height:34px;font-size:20px;margin-bottom:9px}.home-v2-tile strong{font-size:11px}.home-v2-tile small{font-size:9px}.home-v2-tile b{font-size:9px;padding-top:10px}
+ .home-v2-check{grid-template-columns:auto 1fr;gap:10px;padding:14px}.home-v2-check-icon{width:40px;height:40px;font-size:21px}.home-v2-check-copy h3{font-size:14px}.home-v2-check-copy p{font-size:11px}.home-v2-check>button{grid-column:1/-1;width:100%;min-height:42px}
+ .home-v2-step-grid{gap:7px}.home-v2-step-grid>div{padding:10px 8px}.home-v2-step-grid b{font-size:17px}.home-v2-step-grid strong{font-size:11px}.home-v2-step-grid small{font-size:9px}
+}
 </style>
 </head>
 <body>
@@ -347,38 +414,39 @@ body.test-modal-open{overflow:hidden}
 
 
 <section id="customer" class="page">
-<div class="insta-home-top" id="instaHomeTop">
- <div class="insta-brand"><img src="./icon.png.png" alt="Sell My Phone"><div><strong>Sell My Phone</strong><small>आपका मोबाइल • आपकी कीमत</small></div></div>
- <div class="insta-head-actions"><button class="insta-icon-btn" type="button" aria-label="रिक्वेस्ट" onclick="showPage('myRequests')">♡</button></div>
-</div>
-<div class="insta-stories" aria-label="त्वरित सुविधाएँ">
- <button class="insta-story" type="button" onclick="document.getElementById('sellForm').scrollIntoView({behavior:'smooth',block:'start'})" style="border:0;background:none;padding:0"><div class="insta-story-ring"><span>＋</span></div>मोबाइल बेचें</button>
- <button class="insta-story" type="button" onclick="showPage('tests')" style="border:0;background:none;padding:0"><div class="insta-story-ring"><span>🔍</span></div>फोन टेस्ट</button>
- <button class="insta-story" type="button" onclick="showPage('myRequests')" style="border:0;background:none;padding:0"><div class="insta-story-ring"><span>📋</span></div>स्टेटस</button>
-</div>
-<div class="insta-welcome-post">
- <div class="insta-post-head"><div class="insta-post-avatar">📱</div><div><strong>sellmyphone • आधिकारिक</strong><small>आसान और भरोसेमंद मोबाइल सेवा</small></div></div>
- <div class="insta-post-art"><div class="phone-visual" role="img" aria-label="मोबाइल फोन की चित्रात्मक झलक"><div class="phone-visual-camera"></div><div class="phone-visual-screen"><span>SELL</span><b>MY PHONE</b><i>✓</i></div><div class="phone-visual-button"></div><span class="phone-visual-spark">✦</span></div><h2>पुराना फोन बेचें, सही ऑफर पाएँ</h2><p>अपने फोन की जानकारी और फोटो भेजें। जाँच के बाद ऑफर मिलेगा—फैसला पूरी तरह आपका होगा।</p></div>
- <div class="insta-post-actions"><button type="button" onclick="document.getElementById('sellForm').scrollIntoView({behavior:'smooth',block:'start'})">＋ मोबाइल बेचें</button><button type="button" class="secondary" onclick="showPage('tests')">🔍 टेस्ट करें</button></div>
-</div>
-<div class="insta-section-title"><span>आपके लिए सुविधाएँ</span><small>सब कुछ एक जगह</small></div>
-<div class="insta-shortcuts">
- <button class="insta-shortcut" type="button" onclick="document.getElementById('sellForm').scrollIntoView({behavior:'smooth',block:'start'})"><span>📲</span><span>मोबाइल बेचें</span></button>
- <button class="insta-shortcut" type="button" onclick="showPage('myRequests')"><span>🧾</span><span>रिक्वेस्ट स्टेटस</span></button>
- <button class="insta-shortcut" type="button" onclick="showPage('tests')"><span>🛠️</span><span>मोबाइल टेस्ट</span></button>
-</div>
-<section class="home-diagnostics" aria-label="स्मार्ट मोबाइल जाँच">
- <div class="home-diagnostics-head"><span class="home-diag-icon">🧠</span><div><strong>Smart Phone Check</strong><small>एक जगह सभी जाँच और रिपोर्ट</small></div><span class="home-diag-live">SMART</span></div>
- <p>स्क्रीन, टच, कैमरा, आवाज, बैटरी, नेटवर्क और हार्डवेयर की जाँच करें। सिस्टम उपलब्ध परिणाम दर्ज करेगा और अधूरी जाँच भी साफ दिखाएगा।</p>
- <div class="home-diag-actions"><button type="button" onclick="showPage('tests')">पूरी मोबाइल जाँच शुरू करें</button><button type="button" class="secondary" onclick="document.getElementById('sellForm').scrollIntoView({behavior:'smooth',block:'start'})">फोन बेचने की रिक्वेस्ट</button></div>
- <div class="home-diag-note" id="homeDiagnosticStatus">अभी इस डिवाइस की कोई जाँच रिपोर्ट तैयार नहीं है।</div>
-</section>
-<div class="home-hero">
-<span class="hero-kicker">✓ आसान • सुरक्षित • भरोसेमंद प्रक्रिया</span>
-<h2>अपना पुराना मोबाइल बेचें, घर बैठे ऑफर पाएँ</h2>
-<p>मोबाइल की जानकारी और फोटो भेजें। हमारी टीम फोन की जाँच करके आपको खरीदने की कीमत बताएगी। ऑफर और रिक्वेस्ट का स्टेटस आप अपने मोबाइल से देख सकते हैं।</p>
-<div class="hero-actions"><button type="button" onclick="document.getElementById('sellForm').scrollIntoView({behavior:'smooth',block:'start'})">अभी मोबाइल बेचें</button><button type="button" class="secondary" onclick="showPage('tests')">पहले मोबाइल टेस्ट करें</button></div>
-<div class="hero-trust"><span>🔒 निजी PIN से स्टेटस</span><span>📷 फोटो भेजने की सुविधा</span><span>🤝 ऑफर आपकी मंजूरी से</span></div>
+<div class="home-v2">
+ <div class="home-v2-top">
+  <div class="home-v2-brand"><img src="./icon.png.png" alt="Sell My Phone लोगो"><div><strong>Sell My Phone</strong><small>आपका मोबाइल • आपकी कीमत</small></div></div>
+  <span class="home-v2-live"><i></i> आसान मोबाइल बिक्री</span>
+ </div>
+ <section class="home-v2-hero">
+  <div class="home-v2-copy">
+   <span class="home-v2-kicker">पुराना फोन? अब बेचें आसान तरीके से</span>
+   <h2>अपने पुराने मोबाइल की <em>सही कीमत</em> पाएँ।</h2>
+   <p>फोन की जानकारी और फोटो भेजें। हमारी टीम जाँच करके आपको ऑफर बताएगी। ऑफर स्वीकार करना पूरी तरह आपकी मर्जी है।</p>
+   <div class="home-v2-actions">
+    <button type="button" onclick="document.getElementById('sellForm').scrollIntoView({behavior:'smooth',block:'start'})">＋ मोबाइल बेचें</button>
+    <button type="button" class="home-v2-outline" onclick="showPage('tests')">मोबाइल टेस्ट करें ↗</button>
+   </div>
+   <div class="home-v2-trust"><span>✓ कोई दबाव नहीं</span><span>✓ आसान रिक्वेस्ट</span><span>✓ स्टेटस देखें</span></div>
+  </div>
+  <div class="home-v2-device" aria-hidden="true"><div class="home-v2-phone"><div class="home-v2-camera"></div><div class="home-v2-screen"><span>SELL</span><b>MY PHONE</b><i>✓</i><small>SMART • SIMPLE • SAFE</small></div></div><span class="home-v2-spark home-v2-spark-one">✦</span><span class="home-v2-spark home-v2-spark-two">＋</span></div>
+ </section>
+ <div class="home-v2-section-head"><div><small>QUICK ACCESS</small><h3>आपको क्या करना है?</h3></div><span>एक टैप में खोलें</span></div>
+ <div class="home-v2-tiles">
+  <button type="button" class="home-v2-tile" onclick="document.getElementById('sellForm').scrollIntoView({behavior:'smooth',block:'start'})"><span class="home-v2-tile-icon sell">＋</span><strong>मोबाइल बेचें</strong><small>नई रिक्वेस्ट भेजें</small><b>आगे बढ़ें →</b></button>
+  <button type="button" class="home-v2-tile" onclick="showPage('tests')"><span class="home-v2-tile-icon test">⌕</span><strong>फोन टेस्ट</strong><small>फीचर्स की जाँच करें</small><b>टेस्ट शुरू करें →</b></button>
+  <button type="button" class="home-v2-tile" onclick="showPage('myRequests')"><span class="home-v2-tile-icon status">▤</span><strong>रिक्वेस्ट स्टेटस</strong><small>अपनी रिक्वेस्ट देखें</small><b>स्टेटस देखें →</b></button>
+ </div>
+ <section class="home-v2-check">
+  <div class="home-v2-check-icon">🧠</div>
+  <div class="home-v2-check-copy"><span>SMART PHONE CHECK</span><h3>बेचने से पहले अपना फोन जाँचें</h3><p>स्क्रीन, टच, कैमरा, माइक, स्पीकर और अन्य उपलब्ध फीचर्स की जाँच एक जगह करें।</p><div class="home-v2-report" id="homeDiagnosticStatus">अभी इस डिवाइस की कोई जाँच रिपोर्ट तैयार नहीं है।</div></div>
+  <button type="button" onclick="showPage('tests')">पूरी जाँच शुरू करें →</button>
+ </section>
+ <section class="home-v2-steps">
+  <div class="home-v2-section-head"><div><small>HOW IT WORKS</small><h3>मोबाइल बेचने के 3 आसान कदम</h3></div></div>
+  <div class="home-v2-step-grid"><div><b>01</b><strong>जानकारी भरें</strong><small>फोन का मॉडल, स्थिति और कीमत बताएँ।</small></div><div><b>02</b><strong>जाँच और ऑफर</strong><small>टीम जानकारी देखकर आपसे संपर्क करेगी।</small></div><div><b>03</b><strong>आपकी मंजूरी</strong><small>ऑफर पसंद आए तभी डील आगे बढ़ाएँ।</small></div></div>
+ </section>
 </div>
 <div class="card">
 <h2>📱 मोबाइल बेचने का फॉर्म</h2>
