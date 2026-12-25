@@ -436,6 +436,7 @@ body.test-modal-open{overflow:hidden}
   <div class="result test-feature-card" id="multiTouchTestCard"><div class="test-card-top"><span class="test-feature-icon">🤏</span><span class="test-number">09</span></div><b>मल्टी-टच टेस्ट</b><p>दो या अधिक उंगलियाँ एक साथ रखें।</p><div id="multiTouchArea" style="height:100px;background:#f1f5f9;border:2px dashed #64748b;border-radius:12px;display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;touch-action:none;user-select:none">यहाँ दो उंगलियाँ एक साथ रखें</div><p id="multiTouchResult" aria-live="polite">अभी जाँच नहीं हुई।</p><button type="button" class="test-open-btn" onclick="openTestFullscreen('multiTouchTestCard','मल्टी-टच टेस्ट')">⛶ फुल स्क्रीन में खोलें</button></div>
   <div class="result test-feature-card" id="motionTestCard"><div class="test-card-top"><span class="test-feature-icon">🧭</span><span class="test-number">10</span></div><b>मोशन / दिशा सेंसर</b><p>फोन को धीरे घुमाएँ और सेंसर डेटा देखें।</p><button type="button" onclick="motionTest()">सेंसर टेस्ट शुरू करें</button><p id="motionResult" aria-live="polite">अभी जाँच नहीं हुई।</p><button type="button" class="test-open-btn" onclick="openTestFullscreen('motionTestCard','मोशन सेंसर टेस्ट')">⛶ फुल स्क्रीन में खोलें</button></div>
   <div class="result test-feature-card" id="deviceInfoTestCard"><div class="test-card-top"><span class="test-feature-icon">📱</span><span class="test-number">11</span></div><b>फोन की जानकारी</b><p>स्क्रीन, प्लेटफॉर्म और टच क्षमता की जानकारी।</p><button type="button" onclick="deviceInfoTest()">डिवाइस जानकारी देखें</button><p id="deviceInfoResult" aria-live="polite">अभी जाँच नहीं हुई।</p><button type="button" class="test-open-btn" onclick="openTestFullscreen('deviceInfoTestCard','फोन की जानकारी')">⛶ फुल स्क्रीन में खोलें</button></div>
+  <div class="result test-feature-card" id="flashlightTestCard"><div class="test-card-top"><span class="test-feature-icon">🔦</span><span class="test-number">13</span></div><b>फ्लैशलाइट / टॉर्च टेस्ट</b><p>बैक कैमरा की LED टॉर्च चालू-बंद करके जाँचें। फोन और ब्राउज़र में सपोर्ट होना जरूरी है।</p><button type="button" onclick="flashlightTest()">टॉर्च टेस्ट शुरू करें</button><button type="button" class="secondary" onclick="stopFlashlightTest()">टॉर्च बंद करें</button><p id="flashlightResult" aria-live="polite">अभी जाँच नहीं हुई।</p><button type="button" class="test-open-btn" onclick="openTestFullscreen('flashlightTestCard','फ्लैशलाइट टेस्ट')">⛶ फुल स्क्रीन में खोलें</button></div>
  </div>
  <div class="test-section-heading"><span>🛠️ फिजिकल बटन और हार्डवेयर</span><small>खुद जाँचकर पुष्टि करें</small></div>
  <div class="result test-manual-card" id="manualTestCard"><div class="test-card-top"><span class="test-feature-icon">🧰</span><span class="test-number">12</span></div><b>मैनुअल हार्डवेयर जाँच</b><p class="small">इन चीजों को फोन पर खुद जाँचें। हर जाँच के बाद “मैंने जाँच पूरी कर ली” दबाएँ, फिर सही या खराब चुनें। ब्राउज़र हर हार्डवेयर को अपने आप नहीं जाँच सकता।</p>
@@ -1074,6 +1075,36 @@ window.networkTest=async function(){
  }catch(e){
   result.textContent="कनेक्शन जाँच पूरी नहीं हुई: "+e.message;
  }
+};
+
+let flashlightStream=null,flashlightTrack=null,flashlightOn=false;
+window.flashlightTest=async function(){
+ const result=$("flashlightResult");
+ if(flashlightTrack){await toggleFlashlight();return;}
+ result.textContent="बैक कैमरा और टॉर्च की अनुमति माँगी जा रही है...";
+ try{
+  if(!navigator.mediaDevices?.getUserMedia) throw new Error("इस ब्राउज़र में कैमरा टेस्ट उपलब्ध नहीं है।");
+  flashlightStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}}});
+  flashlightTrack=flashlightStream.getVideoTracks()[0];
+  const capabilities=flashlightTrack.getCapabilities?.();
+  if(!capabilities?.torch){stopFlashlightTest();throw new Error("इस फोन/ब्राउज़र में टॉर्च कंट्रोल उपलब्ध नहीं है। फोन के असली कैमरा ऐप से LED जाँचें।");}
+  await toggleFlashlight();
+ }catch(e){stopFlashlightTest();result.textContent="टॉर्च टेस्ट नहीं हो सका: "+e.message;}
+};
+async function toggleFlashlight(){
+ const result=$("flashlightResult");
+ try{
+  if(!flashlightTrack) return;
+  flashlightOn=!flashlightOn;
+  await flashlightTrack.applyConstraints({advanced:[{torch:flashlightOn}]});
+  result.textContent=flashlightOn?"टॉर्च चालू है। रोशनी देखकर जाँचें, फिर बंद करें।":"टॉर्च बंद है।";
+ }catch(e){flashlightOn=false;result.textContent="टॉर्च कंट्रोल नहीं हुआ: "+e.message;}
+}
+window.stopFlashlightTest=function(){
+ try{if(flashlightTrack){flashlightTrack.applyConstraints({advanced:[{torch:false}]}).catch(()=>{});}}catch{}
+ if(flashlightStream)flashlightStream.getTracks().forEach(track=>track.stop());
+ flashlightStream=null;flashlightTrack=null;flashlightOn=false;
+ const result=$("flashlightResult");if(result)result.textContent="टॉर्च टेस्ट बंद कर दिया गया।";
 };
 
 
