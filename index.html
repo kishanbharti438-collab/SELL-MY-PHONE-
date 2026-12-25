@@ -262,6 +262,18 @@ body.test-modal-open{overflow:hidden}
 </style>
 </head>
 <body>
+<div id="welcomeScreen" role="dialog" aria-label="Sell My Phone welcome">
+ <div class="welcome-inner">
+  <img class="welcome-logo" src="./icon.png.png" alt="Sell My Phone logo">
+  <div class="welcome-eyebrow">WELCOME TO</div>
+  <h1 class="welcome-title">SELL MY PHONE</h1>
+  <div class="welcome-creator">Create by K.K.HINDUSTHANI</div>
+  <p class="welcome-hindi">Sell my phone app में आपका स्वागत है</p>
+  <p class="welcome-copy">पुराना मोबाइल बेचें, उसकी जाँच करें और आसान तरीके से अपनी रिक्वेस्ट भेजें।</p>
+  <button class="welcome-enter" type="button" onclick="enterSellMyPhone()">आगे बढ़ें →</button>
+  <div class="welcome-foot">SAFE • SIMPLE • SMART</div>
+ </div>
+</div>
 <div id="testFullscreen" aria-hidden="true">
  <div class="test-full-head"><strong id="testFullscreenTitle">मोबाइल टेस्ट</strong><button class="test-close" type="button" onclick="closeTestFullscreen()">✕ बंद करें</button></div>
  <div class="test-full-body" id="testFullscreenBody"></div>
@@ -1297,11 +1309,17 @@ window.nfcTest=function(){
 
 
 <script>
-/* Always open the customer home page directly; Admin authentication remains separate. */
+/* Show welcome first; continue opens the customer home page. */
+window.enterSellMyPhone = function(){
+  const welcome=document.getElementById("welcomeScreen");
+  if(welcome){
+    welcome.classList.add("welcome-hide");
+    window.setTimeout(()=>welcome.remove(),380);
+  }
+  if(typeof window.showPage==="function") window.showPage("customer");
+};
 document.addEventListener("DOMContentLoaded",function(){
   if(typeof window.showPage==="function") window.showPage("customer");
-  const welcome=document.getElementById("welcomeScreen");
-  if(welcome) welcome.remove();
 });
 </script>
 </body>
