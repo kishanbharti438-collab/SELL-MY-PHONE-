@@ -2373,3 +2373,11 @@ window.searchHomePhone=function(event){
 })();
 </script>
 </body>
+/* FIX: individual test card must occupy the actual full viewport, not a centered inset card */
+#testFullscreen{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;z-index:100200!important;background:#f3f6fb!important;}
+#testFullscreen .test-full-head{width:100%;min-height:58px;padding:10px 14px!important;}
+#testFullscreen .test-full-body{width:100%!important;height:calc(100dvh - 58px)!important;max-width:none!important;margin:0!important;padding:0!important;overflow:auto!important;}
+#testFullscreen .test-full-body>.result{width:100%!important;max-width:none!important;min-height:100%!important;height:auto!important;margin:0!important;border:0!important;border-radius:0!important;padding:16px!important;box-shadow:none!important;}
+#testFullscreen .test-full-body .test-feature-card,#testFullscreen .test-full-body .manual-check-row{width:100%!important;max-width:none!important;margin:0!important;border-radius:0!important;}
+#testFullscreen .test-full-body #smpTouchCoverage{width:100%!important;height:calc(100dvh - 210px)!important;min-height:300px!important;max-height:none!important;border-radius:0!important;}
+@media(max-width:680px){#testFullscreen .test-full-body{padding:0!important}#testFullscreen .test-full-body>.result{padding:12px!important}}
