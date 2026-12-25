@@ -237,6 +237,7 @@ footer{text-align:center;color:#64748b;padding:20px;font-size:13px}
 <br><button onclick="loadRequests()">रिक्वेस्ट रीफ्रेश करें</button>
 <button class="green" onclick="exportRequests()">रिकॉर्ड CSV डाउनलोड</button>
 <button class="secondary" onclick="loadPurchasedPhones()">खरीदे गए मोबाइल</button>
+<div id="duplicateSummary" class="result" aria-live="polite">डुप्लीकेट जाँच अभी नहीं हुई।</div>
 <div id="purchasedList" class="result"></div>
 <button class="secondary" onclick="window.print()">प्रिंट</button>
 <button class="red" onclick="adminLogout()">Logout</button>
@@ -490,6 +491,30 @@ window.loadRequests=async function(){
  }
 };
 
+function duplicateSignature(r){
+ return [r.mobile,r.city,r.company,r.model,r.ram,r.storage]
+  .map(v=>String(v??"").trim().toLowerCase().replace(/\\s+/g," "))
+  .join("|");
+}
+function getDuplicateGroups(){
+ const groups=new Map();
+ cachedRequests.forEach(r=>{
+  const sig=duplicateSignature(r);
+  if(!r.mobile || !r.model) return;
+  if(!groups.has(sig)) groups.set(sig,[]);
+  groups.get(sig).push(r);
+ });
+ return [...groups.values()].filter(group=>group.length>1);
+}
+function renderDuplicateSummary(){
+ const box=$("duplicateSummary");
+ if(!box) return;
+ const groups=getDuplicateGroups();
+ const ids=new Set(groups.flatMap(g=>g.map(r=>r.id)));
+ box.textContent=groups.length
+  ? "⚠️ संभावित डुप्लीकेट समूह: "+groups.length+" | जाँच के लिए रिकॉर्ड: "+ids.size+". कोई रिकॉर्ड अपने-आप डिलीट नहीं होगा।"
+  : "✅ समान फोन विवरण वाली कोई संभावित डुप्लीकेट रिक्वेस्ट नहीं मिली।";
+}
 function renderRequests(){
  const list=$("requestList");
  const q=($("requestSearch")?.value||"").trim().toLowerCase();
@@ -499,11 +524,14 @@ function renderRequests(){
   return (!q||hay.includes(q))&&(!status||r.status===status);
  });
  list.innerHTML="";
+ renderDuplicateSummary();
+ const duplicateIds=new Set(getDuplicateGroups().flatMap(g=>g.map(r=>r.id)));
  msg("adminInfo","कुल रिक्वेस्ट: "+cachedRequests.length+" | दिखाई जा रही हैं: "+rows.length);
  if(!rows.length){list.textContent="इस खोज में कोई रिक्वेस्ट नहीं मिली।";return}
  rows.forEach(r=>{
    const card=document.createElement("div");
    card.className="request";
+   if(duplicateIds.has(r.id)){const flag=document.createElement("p");flag.textContent="⚠️ संभावित डुप्लीकेट — फोन नंबर और फोन की जानकारी मिलती है। रिकॉर्ड की पुष्टि करें; इसे हटाया नहीं गया है।";flag.style.cssText="background:#fef3c7;color:#92400e;padding:9px;border-radius:8px;font-weight:bold";card.appendChild(flag);}
    const p=(label,value)=>{
     const el=document.createElement("p");
     el.textContent=label+": "+(value??"-");
