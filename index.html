@@ -1785,8 +1785,8 @@ window.searchHomePhone=function(event){
   const key=original.trim();
   if(!key)return;
   const translated=map[key];
-  if(activeLang==='en'&&translated)node.nodeValue=original.replace(key,translated);
-  else node.nodeValue=original;
+  const desired=(activeLang==='en'&&translated)?original.replace(key,translated):original;
+  if(node.nodeValue!==desired)node.nodeValue=desired;
  }
  function translateTree(root){
   if(!root)return;
