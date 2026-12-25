@@ -113,7 +113,34 @@ footer{background:#0b1730;color:#cbd5e1;margin-top:30px;padding:24px 14px;line-h
 #testFullscreen .test-full-body #multiTouchArea{height:min(45vh,360px)!important;font-size:18px}
 #testFullscreen .test-full-body video{max-width:100%!important;max-height:45vh}
 body.test-modal-open{overflow:hidden}
-.manual-check-row{display:grid;grid-template-columns:1fr;gap:8px;padding:13px 0;border-bottom:1px solid #e4eaf2}.manual-check-row strong{display:block;color:#18324f;font-size:15px}.manual-check-row small{display:block;color:#607086;line-height:1.5;margin-top:3px}.manual-actions{display:flex;gap:8px;flex-wrap:wrap}.manual-actions button{padding:9px 13px;min-height:40px;border-radius:10px}.manual-status{font-size:13px;font-weight:750;color:#64748b}@media(min-width:620px){.manual-check-row{grid-template-columns:1fr auto auto;align-items:center}.manual-actions{grid-column:2}.manual-status{grid-column:3}}.manual-choice:disabled{opacity:.38;filter:grayscale(1);cursor:not-allowed}.manual-start{background:#0f766e!important;color:#fff!important}.manual-status{display:block;line-height:1.55}.manual-choice:disabled{opacity:.38;filter:grayscale(1);cursor:not-allowed}.manual-choice:not(:disabled){opacity:1;filter:none}.manual-actions{gap:7px;flex-wrap:wrap}.manual-complete{background:#0f766e!important;color:#fff!important;border-radius:10px!important;padding:10px 14px!important;margin:4px 6px 4px 0!important}.manual-choice:disabled,.manual-complete:disabled{opacity:.35!important;filter:grayscale(1);cursor:not-allowed}.manual-choice:not(:disabled),.manual-complete:not(:disabled){opacity:1;filter:none}</style>
+.manual-check-row{display:grid;grid-template-columns:1fr;gap:8px;padding:13px 0;border-bottom:1px solid #e4eaf2}.manual-check-row strong{display:block;color:#18324f;font-size:15px}.manual-check-row small{display:block;color:#607086;line-height:1.5;margin-top:3px}.manual-actions{display:flex;gap:8px;flex-wrap:wrap}.manual-actions button{padding:9px 13px;min-height:40px;border-radius:10px}.manual-status{font-size:13px;font-weight:750;color:#64748b}@media(min-width:620px){.manual-check-row{grid-template-columns:1fr auto auto;align-items:center}.manual-actions{grid-column:2}.manual-status{grid-column:3}}.manual-choice:disabled{opacity:.38;filter:grayscale(1);cursor:not-allowed}.manual-start{background:#0f766e!important;color:#fff!important}.manual-status{display:block;line-height:1.55}.manual-choice:disabled{opacity:.38;filter:grayscale(1);cursor:not-allowed}.manual-choice:not(:disabled){opacity:1;filter:none}.manual-actions{gap:7px;flex-wrap:wrap}.manual-complete{background:#0f766e!important;color:#fff!important;border-radius:10px!important;padding:10px 14px!important;margin:4px 6px 4px 0!important}.manual-choice:disabled,.manual-complete:disabled{opacity:.35!important;filter:grayscale(1);cursor:not-allowed}.manual-choice:not(:disabled),.manual-complete:not(:disabled){opacity:1;filter:none}
+/* Instagram-inspired mobile app navigation and consistent page layout */
+.mobile-bottom-nav{display:none}
+.page{animation:pageEnter .22s ease both}
+@keyframes pageEnter{from{opacity:.65;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.page>.card,.page>.home-hero{margin-bottom:15px}
+.page .card{background:#fff;border:1px solid #e8edf4;border-radius:18px;box-shadow:0 5px 20px #142b4609}
+.page h2{letter-spacing:-.25px}
+@media(max-width:680px){
+ body{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+ header{padding:13px 14px 15px}
+ .brand-wrap{justify-content:flex-start;gap:10px}
+ .brand-wrap img{width:43px!important;height:43px!important;border-radius:13px!important}
+ header h1{font-size:19px;letter-spacing:.5px}
+ header p{font-size:11px;margin-top:3px}
+ body>nav{display:none}
+ main{margin:13px auto;padding:0 11px}
+ .mobile-bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:1000;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding:7px 5px calc(7px + env(safe-area-inset-bottom));background:rgba(255,255,255,.97);border-top:1px solid #e3eaf2;box-shadow:0 -5px 22px #102b4e12;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+ .mobile-bottom-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:51px;padding:5px 2px;border-radius:12px;background:transparent;color:#64748b;font-size:10px;font-weight:700;box-shadow:none;white-space:nowrap}
+ .mobile-bottom-nav button.active{background:#eaf2ff;color:#1455a3}
+ .mobile-nav-icon{font-size:21px;line-height:1.1;font-weight:800}
+ .mobile-bottom-nav button:focus-visible{outline:2px solid #2563eb;outline-offset:-2px}
+ .page>.card,.page>.home-hero{border-radius:17px}
+ .request{border-radius:14px;background:#fff}
+ #testFullscreen{z-index:10010}
+}
+@media(min-width:681px){.mobile-bottom-nav{display:none!important}}
+</style>
 </head>
 <body>
 <div id="testFullscreen" aria-hidden="true">
@@ -142,6 +169,13 @@ body.test-modal-open{overflow:hidden}
 <button class="secondary" onclick="showPage('tests')">🔍 मोबाइल टेस्ट</button>
 <button class="secondary" onclick="showPage('admin')">🔐 Admin</button><button class="green" onclick="location.href='./auth.html'">अकाउंट Login</button><button id="installBtn" class="green hidden" type="button">📲 ऐप Install</button>
 </nav>
+<div class="mobile-bottom-nav" role="navigation" aria-label="मुख्य ऐप नेविगेशन">
+ <button type="button" data-mobile-page="customer" class="active" aria-current="page" onclick="showPage('customer')"><span class="mobile-nav-icon">⌂</span><span>होम</span></button>
+ <button type="button" data-mobile-page="myRequests" onclick="showPage('myRequests')"><span class="mobile-nav-icon">▤</span><span>रिक्वेस्ट</span></button>
+ <button type="button" data-mobile-page="tests" onclick="showPage('tests')"><span class="mobile-nav-icon">⌕</span><span>टेस्ट</span></button>
+ <button type="button" onclick="location.href='./auth.html'"><span class="mobile-nav-icon">♙</span><span>अकाउंट</span></button>
+ <button type="button" data-mobile-page="admin" onclick="showPage('admin')"><span class="mobile-nav-icon">⚙</span><span>एडमिन</span></button>
+</div>
 
 <main>
 
@@ -407,7 +441,15 @@ const msg = (id,text) => $(id).textContent = text;
 
 window.showPage = function(id){
  document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
- $(id).classList.remove("hidden");
+ const page=$(id);
+ if(!page)return;
+ page.classList.remove("hidden");
+ document.querySelectorAll("[data-mobile-page]").forEach(btn=>{
+  const active=btn.getAttribute("data-mobile-page")===id;
+  btn.classList.toggle("active",active);
+  btn.setAttribute("aria-current",active?"page":"false");
+ });
+ window.scrollTo({top:0,behavior:"smooth"});
 };
 
 onAuthStateChanged(auth, async user=>{
