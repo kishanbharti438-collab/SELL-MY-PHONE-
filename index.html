@@ -2078,9 +2078,44 @@ window.searchHomePhone=function(event){
   const bad=results.filter(x=>x==="खराब").length;
   const skip=results.filter(x=>x!=="सही"&&x!=="खराब").length;
   const modal=$("testFullscreen"),body=$("testFullscreenBody");
-  body.innerHTML='<div class="result" style="min-height:65vh;display:flex;flex-direction:column;justify-content:center;gap:14px"><div style="font-size:48px;text-align:center">📋</div><h2 style="text-align:center">मोबाइल की जाँच पूरी हुई</h2><p style="text-align:center">कुल '+testSteps.length+' टेस्ट</p><p style="text-align:center;color:#087f5b;font-weight:800">सही: '+good+'</p><p style="text-align:center;color:#b91c1c;font-weight:800">खराब: '+bad+'</p><p style="text-align:center;color:#64748b;font-weight:800">स्किप / अन्य: '+skip+'</p><div id="smpSequenceResultList"></div><p class="small">यह परिणाम इस डिवाइस पर इस टेस्ट सत्र के लिए दर्ज हुआ है। रिक्वेस्ट भेजने से पहले टेस्ट रिपोर्ट ऐप के डायग्नोस्टिक रिकॉर्ड में जोड़ी जाएगी।</p><button type="button" class="green" onclick="closeTestFullscreen()">जाँच बंद करें</button><button type="button" class="secondary" onclick="startGuidedTest()">दोबारा पूरी जाँच करें</button></div>';
+  body.innerHTML='<div class="result smp-test-finish" style="min-height:65vh;display:flex;flex-direction:column;gap:14px;padding:12px 2px"><div style="font-size:44px;text-align:center">📋</div><h2 style="text-align:center;margin:0">मोबाइल की जाँच पूरी हुई</h2><p style="text-align:center;margin:0;color:#64748b">कुल '+testSteps.length+' टेस्ट पूरे किए गए</p><div class="smp-finish-stats"><div><b>'+good+'</b><small>सही</small></div><div><b>'+bad+'</b><small>खराब</small></div><div><b>'+skip+'</b><small>स्किप / बाकी</small></div></div><p class="small" style="text-align:center">अब आप अनुमानित कीमत देख सकते हैं या पूरी जाँच रिपोर्ट खोल सकते हैं। कीमत केवल शुरुआती अनुमान है; अंतिम ऑफर फोन की वास्तविक जाँच और बाजार भाव के बाद तय होगा।</p><div class="smp-finish-actions"><button type="button" class="green" id="smpShowPriceBtn">₹ मोबाइल की कीमत देखें</button><button type="button" class="secondary" id="smpShowRecordBtn">☷ टेस्ट रिकॉर्ड देखें</button></div><section id="smpFinishPricePanel" hidden class="smp-finish-panel"><h3>अनुमानित मोबाइल कीमत</h3><label for="smpFinishPurchasePrice">फोन खरीदते समय की कीमत (₹)</label><input id="smpFinishPurchasePrice" type="number" min="1" max="1000000" inputmode="numeric" placeholder="जैसे 18000"><p class="small">फोन की उम्र और स्थिति के आधार पर शुरुआती रेंज निकलेगी।</p><button type="button" class="green" id="smpCalculateFinishPrice">कीमत का अनुमान निकालें</button><div id="smpFinishPriceResult" class="smp-finish-price-result" aria-live="polite">अभी अनुमान नहीं निकाला गया।</div><button type="button" class="secondary" id="smpUseFinishPrice" hidden>यह औसत कीमत फॉर्म में भरें</button></section><section id="smpFinishRecordPanel" hidden class="smp-finish-panel"><h3>पूरी टेस्ट रिपोर्ट</h3><p class="small">यह रिपोर्ट इस जाँच सत्र के परिणाम दिखाती है। ब्राउज़र जिन हार्डवेयर को अपने आप नहीं जाँच सकता, उन्हें मैनुअल पुष्टि की जरूरत होती है।</p><div id="smpSequenceResultList"></div><button type="button" class="secondary" id="smpDownloadTestRecord">रिपोर्ट डाउनलोड करें</button></section></div>';
+  const pricePanel=$("smpFinishPricePanel"),recordPanel=$("smpFinishRecordPanel");
+  $("smpShowPriceBtn").onclick=()=>{pricePanel.hidden=false;recordPanel.hidden=true;pricePanel.scrollIntoView({behavior:"smooth",block:"nearest"});};
+  $("smpShowRecordBtn").onclick=()=>{recordPanel.hidden=false;pricePanel.hidden=true;recordPanel.scrollIntoView({behavior:"smooth",block:"nearest"});};
+  const purchaseInput=$("smpFinishPurchasePrice");
+  purchaseInput.value=$("originalPhonePrice")?.value||"";
+  let finishEstimate=null;
+  $("smpCalculateFinishPrice").onclick=()=>{
+   const cost=Number(purchaseInput.value);
+   if(!Number.isFinite(cost)||cost<1||cost>1000000){$("smpFinishPriceResult").textContent="कृपया फोन की खरीद कीमत ₹1 से ₹10,00,000 के बीच भरें।";finishEstimate=null;$("smpUseFinishPrice").hidden=true;return;}
+   const age=$("age")?.value||"";
+   const condition=$("condition")?.value||"";
+   const bands={"6 महीने से कम":[.55,.70],"6 महीने से 1 साल":[.45,.60],"1 से 2 साल":[.35,.50],"2 से 3 साल":[.25,.40],"3 साल से ज्यादा":[.10,.30]};
+   const band=bands[age]||[.25,.45];
+   const factor={"बहुत अच्छी":1,"अच्छी":.90,"सामान्य":.76,"टूटा हुआ / खराब":.40}[condition]||.85;
+   const low=Math.max(100,Math.round(cost*band[0]*factor/100)*100);
+   const high=Math.max(low,Math.round(cost*band[1]*factor/100)*100);
+   finishEstimate=Math.round(((low+high)/2)/100)*100;
+   const fmt=n=>"₹"+n.toLocaleString("en-IN");
+   $("smpFinishPriceResult").textContent="शुरुआती अनुमान: "+fmt(low)+" – "+fmt(high)+" • औसत: "+fmt(finishEstimate);
+   $("smpUseFinishPrice").hidden=false;
+   if($("originalPhonePrice"))$("originalPhonePrice").value=cost;
+  };
+  $("smpUseFinishPrice").onclick=()=>{
+   if(!finishEstimate)return;
+   if($("price"))$("price").value=finishEstimate;
+   if($("priceEstimateResult"))$("priceEstimateResult").textContent=$("smpFinishPriceResult").textContent;
+   $("testFullscreen").classList.remove("active");$("testFullscreen").setAttribute("aria-hidden","true");document.body.classList.remove("test-modal-open");
+   $("sellForm")?.scrollIntoView({behavior:"smooth",block:"start"});
+  };
   const list=$("smpSequenceResultList");
-  testSteps.forEach((step,i)=>{const p=document.createElement("p");p.style.cssText="padding:8px;border-bottom:1px solid #e5eaf0;margin:0;font-size:13px";p.textContent=(i+1)+". "+step[1]+" — "+(results[i]||"जाँच नहीं हुई");list.appendChild(p);});
+  testSteps.forEach((step,i)=>{const p=document.createElement("p");p.style.cssText="padding:9px;border-bottom:1px solid #e5eaf0;margin:0;font-size:13px;display:flex;justify-content:space-between;gap:10px";const name=document.createElement("span");name.textContent=(i+1)+". "+step[1];const status=document.createElement("b");status.textContent=results[i]||"जाँच नहीं हुई";status.style.color=results[i]==="सही"?"#087f5b":results[i]==="खराब"?"#b91c1c":"#64748b";p.append(name,status);list.appendChild(p);});
+  $("smpDownloadTestRecord").onclick=()=>{
+   const lines=[["क्रम","टेस्ट","परिणाम"],...testSteps.map((step,i)=>[i+1,step[1],results[i]||"जाँच नहीं हुई"])];
+   const csv="\\uFEFF"+lines.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\\n");
+   const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+   const a=document.createElement("a");a.href=url;a.download="sell-my-phone-test-report.csv";a.click();URL.revokeObjectURL(url);
+  };
   modal.classList.add("active");modal.setAttribute("aria-hidden","false");document.body.classList.add("test-modal-open");
   sequenceOpen=false;
  }
@@ -2102,7 +2137,7 @@ window.searchHomePhone=function(event){
     const report=baseReport();
     report.automatic=[...(report.automatic||[]),...testSteps.map((step,i)=>({
      key:"guided_"+(i+1),name:step[1],
-     status:results[i]&&results[i]!=="जाँच नहीं हुई"?"परिणाम दर्ज":"जाँच बाकी",
+     status:results[i]==="सही"?"सही":results[i]==="खराब"?"खराब":results[i]==="स्किप"?"स्किप":"जाँच बाकी",
      result:results[i]||"जाँच नहीं हुई"
     }))];
     return report;
@@ -2145,5 +2180,20 @@ window.searchHomePhone=function(event){
 })();
 </script>
 
+<style>
+.smp-test-finish .smp-finish-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.smp-test-finish .smp-finish-stats>div{background:#f1f5f9;border:1px solid #e2e8f0;border-radius:13px;padding:12px 5px;text-align:center;display:flex;flex-direction:column;gap:3px}
+.smp-test-finish .smp-finish-stats b{font-size:25px;color:#183653}
+.smp-test-finish .smp-finish-stats small{font-size:11px;color:#64748b}
+.smp-test-finish .smp-finish-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.smp-test-finish .smp-finish-actions button{min-height:58px;border-radius:13px;font-weight:800}
+.smp-test-finish .smp-finish-panel{padding:14px;border:1px solid #dbe5ef;border-radius:14px;background:#f8fafc}
+.smp-test-finish .smp-finish-panel h3{margin:0 0 12px}
+.smp-test-finish .smp-finish-panel input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px}
+.smp-test-finish .smp-finish-panel button{width:100%;margin-top:9px;min-height:46px}
+.smp-test-finish .smp-finish-price-result{padding:12px;margin-top:10px;border-radius:10px;background:#eaf7f1;color:#145b3b;font-weight:800}
+.smp-test-finish [hidden]{display:none!important}
+@media(max-width:380px){.smp-test-finish .smp-finish-actions{grid-template-columns:1fr}}
+</style>
 </body>
 </html>
