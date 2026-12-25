@@ -441,6 +441,8 @@ body.test-modal-open{overflow:hidden}
   <div class="result test-feature-card" id="bluetoothTestCard"><div class="test-card-top"><span class="test-feature-icon">🛜</span><span class="test-number">15</span></div><b>Bluetooth टेस्ट</b><p>ब्राउज़र में Bluetooth API की उपलब्धता जाँचें। डिवाइस चुनने पर अनुमति/कनेक्शन अलग से माँगा जाएगा।</p><button type="button" onclick="bluetoothTest()">Bluetooth जाँचें</button><button type="button" class="secondary" onclick="bluetoothChooseDevice()">डिवाइस चुनें</button><p id="bluetoothResult" aria-live="polite">अभी जाँच नहीं हुई।</p><button type="button" class="test-open-btn" onclick="openTestFullscreen('bluetoothTestCard','Bluetooth टेस्ट')">⛶ फुल स्क्रीन में खोलें</button></div>
   <div class="result test-feature-card" id="storageTestCard"><div class="test-card-top"><span class="test-feature-icon">💾</span><span class="test-number">16</span></div><b>स्टोरेज जानकारी टेस्ट</b><p>ब्राउज़र को उपलब्ध स्टोरेज का अनुमान देखें। यह फोन की पूरी इंटरनल मेमोरी नहीं है।</p><button type="button" onclick="storageTest()">स्टोरेज जानकारी देखें</button><p id="storageResult" aria-live="polite">अभी जाँच नहीं हुई।</p><button type="button" class="test-open-btn" onclick="openTestFullscreen('storageTestCard','स्टोरेज जानकारी टेस्ट')">⛶ फुल स्क्रीन में खोलें</button></div>
   <div class="result test-feature-card" id="networkInfoTestCard"><div class="test-card-top"><span class="test-feature-icon">📶</span><span class="test-number">17</span></div><b>नेटवर्क जानकारी टेस्ट</b><p>ऑनलाइन स्थिति, कनेक्शन प्रकार और अनुमानित नेटवर्क स्पीड जानकारी देखें।</p><button type="button" onclick="networkInfoTest()">नेटवर्क जानकारी देखें</button><p id="networkInfoResult" aria-live="polite">अभी जाँच नहीं हुई।</p><button type="button" class="test-open-btn" onclick="openTestFullscreen('networkInfoTestCard','नेटवर्क जानकारी टेस्ट')">⛶ फुल स्क्रीन में खोलें</button></div>
+  <div class="result test-feature-card" id="rotationTestCard"><div class="test-card-top"><span class="test-feature-icon">🔄</span><span class="test-number">18</span></div><b>स्क्रीन रोटेशन टेस्ट</b><p>फोन सीधा और आड़ा घुमाकर स्क्रीन ओरिएंटेशन बदलता है या नहीं जाँचें।</p><button type="button" onclick="rotationTest()">रोटेशन टेस्ट शुरू करें</button><p id="rotationResult" aria-live="polite">अभी जाँच नहीं हुई।</p><button type="button" class="test-open-btn" onclick="openTestFullscreen('rotationTestCard','स्क्रीन रोटेशन टेस्ट')">⛶ फुल स्क्रीन में खोलें</button></div>
+  <div class="result test-feature-card" id="nfcTestCard"><div class="test-card-top"><span class="test-feature-icon">📳</span><span class="test-number">19</span></div><b>NFC सपोर्ट टेस्ट</b><p>ब्राउज़र NFC API की उपलब्धता देखें। यह NFC हार्डवेयर की पूरी पुष्टि नहीं करता।</p><button type="button" onclick="nfcTest()">NFC जाँचें</button><p id="nfcResult" aria-live="polite">अभी जाँच नहीं हुई।</p><button type="button" class="test-open-btn" onclick="openTestFullscreen('nfcTestCard','NFC सपोर्ट टेस्ट')">⛶ फुल स्क्रीन में खोलें</button></div>
  </div>
  <div class="test-section-heading"><span>🛠️ फिजिकल बटन और हार्डवेयर</span><small>खुद जाँचकर पुष्टि करें</small></div>
  <div class="result test-manual-card" id="manualTestCard"><div class="test-card-top"><span class="test-feature-icon">🧰</span><span class="test-number">12</span></div><b>मैनुअल हार्डवेयर जाँच</b><p class="small">इन चीजों को फोन पर खुद जाँचें। हर जाँच के बाद “मैंने जाँच पूरी कर ली” दबाएँ, फिर सही या खराब चुनें। ब्राउज़र हर हार्डवेयर को अपने आप नहीं जाँच सकता।</p>
@@ -1199,6 +1201,23 @@ window.networkInfoTest=function(){
 })();
 
 let deferredInstallPrompt=null;const installButton=document.getElementById("installBtn");window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstallPrompt=e;installButton.classList.remove("hidden")});installButton.addEventListener("click",async()=>{if(!deferredInstallPrompt){alert("Chrome मेन्यू (⋮) खोलें और Add to Home screen चुनें।");return}deferredInstallPrompt.prompt();await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;installButton.classList.add("hidden")});if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(e=>console.error(e)))}
+
+window.rotationTest=function(){
+ const out=$("rotationResult");
+ const angle=screen.orientation?.angle;
+ const type=screen.orientation?.type;
+ const orientation=()=>{const a=screen.orientation?.angle??(window.orientation||0);out.textContent="स्क्रीन दिशा: "+(Math.abs(a)%180===0?"पोर्ट्रेट":"लैंडस्केप")+" • कोण: "+a+"°। फोन घुमाकर बदलाव देखें।";};
+ if(!screen.orientation&&!window.orientation){out.textContent="इस ब्राउज़र में स्क्रीन ओरिएंटेशन जानकारी उपलब्ध नहीं है। फोन को घुमाकर मैनुअल जाँच करें।";return;}
+ out.textContent="शुरुआती दिशा: "+(type||"कोण "+(angle??window.orientation||0)+"°")+". फोन को सीधा/आड़ा घुमाएँ।";
+ window.addEventListener("orientationchange",orientation,{once:false});
+ if(screen.orientation?.addEventListener)screen.orientation.addEventListener("change",orientation);
+ orientation();
+};
+window.nfcTest=function(){
+ const out=$("nfcResult");
+ if(!("NDEFReader" in window)){out.textContent="इस ब्राउज़र में Web NFC उपलब्ध नहीं है। इससे यह साबित नहीं होता कि फोन में NFC हार्डवेयर नहीं है। फोन की Settings में NFC विकल्प भी देखें।";return;}
+ out.textContent="Web NFC API उपलब्ध है। NFC पढ़ने के लिए अलग अनुमति और समर्थित Android/Chrome वातावरण जरूरी है।";
+};
 </script>
 </body>
 </html>
