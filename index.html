@@ -2152,6 +2152,7 @@ window.searchHomePhone=function(event){
    const label=row.querySelector("strong")?.textContent?.trim()||("मैनुअल हार्डवेयर टेस्ट "+(i+1));
    testSteps.push([rowId,label]);
   });
+  if(results.length!==testSteps.length)results=new Array(testSteps.length).fill("जाँच नहीं हुई");
   // Progressive unlock: only the first unfinished test can be opened.
   function firstPendingTest(){
    return results.findIndex(value=>!value||value==="जाँच नहीं हुई");
