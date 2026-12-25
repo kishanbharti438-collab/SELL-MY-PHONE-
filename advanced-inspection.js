@@ -16,6 +16,10 @@
       <div class="result"><b>स्पीकर टेस्ट</b><p>टोन चलाकर सुनें कि आवाज आ रही है या नहीं।</p><button type="button" id="advSpeaker">टेस्ट टोन चलाएँ</button><p id="advSpeakerStatus" aria-live="polite">यूज़र को आवाज खुद सुनकर पुष्टि करनी होगी।</p></div>
       <div class="result"><b>मोशन / ओरिएंटेशन सेंसर</b><button type="button" id="advSensors">सेंसर अनुमति लेकर जाँचें</button><p id="advSensorStatus" aria-live="polite">अभी जाँच बाकी है।</p></div>
       <div class="result"><b>बैटरी और कनेक्शन</b><button type="button" id="advBattery">बैटरी जानकारी</button><p id="advBatteryStatus" aria-live="polite">अभी जाँच बाकी है।</p><button type="button" id="advConnection">ऑनलाइन कनेक्शन जाँचें</button><p id="advConnectionStatus" aria-live="polite">अभी जाँच बाकी है।</p></div>
+      <div class="result"><b>फोन की बेसिक जानकारी</b><p>ब्राउज़र जितनी जानकारी देगा, उतनी ही दिखाई जाएगी।</p><button type="button" id="advDeviceInfo">डिवाइस जानकारी देखें</button><p id="advDeviceStatus" aria-live="polite">अभी जाँच बाकी है।</p></div>
+      <div class="result"><b>वाइब्रेशन टेस्ट</b><p>फोन वाइब्रेट होता है या नहीं जाँचें।</p><button type="button" id="advVibrate">वाइब्रेशन चलाएँ</button><p id="advVibrateStatus" aria-live="polite">अभी जाँच बाकी है।</p></div>
+      <div class="result"><b>नेटवर्क जानकारी</b><button type="button" id="advNetworkInfo">नेटवर्क स्थिति देखें</button><p id="advNetworkInfoStatus" aria-live="polite">अभी जाँच बाकी है।</p></div>
+      <div class="result"><b>GPS / लोकेशन अनुमति टेस्ट</b><p>यह टेस्ट केवल आपकी अनुमति से लोकेशन एक्सेस करेगा। लोकेशन सर्वर पर नहीं भेजी जाएगी।</p><button type="button" id="advGps">GPS अनुमति जाँचें</button><p id="advGpsStatus" aria-live="polite">अभी जाँच बाकी है।</p></div>
       <div class="result"><b>जाँच सारांश</b><p id="advSummary">अभी कोई नया टेस्ट पूरा नहीं हुआ।</p><button type="button" class="green" id="advPrint">रिपोर्ट प्रिंट / PDF सेव</button><p class="small">यह रिपोर्ट केवल इस डिवाइस पर तैयार होती है; अपने आप सर्वर पर अपलोड नहीं होती। IMEI, लॉक/चोरी स्थिति, वास्तविक बैटरी क्षमता और पानी से नुकसान इस ब्राउज़र से प्रमाणित नहीं किए जा सकते।</p></div>`;
     host.appendChild(section);
     const results={};
@@ -37,6 +41,39 @@
     document.getElementById("advSensors").onclick=async()=>{try{if(typeof DeviceMotionEvent==="undefined"&&typeof DeviceOrientationEvent==="undefined")throw Error("सेंसर API उपलब्ध नहीं");if(typeof DeviceMotionEvent!=="undefined"&&typeof DeviceMotionEvent.requestPermission==="function"){const p=await DeviceMotionEvent.requestPermission();if(p!=="granted")throw Error("अनुमति नहीं मिली");}let done=false;const handler=e=>{if(done)return;done=true;window.removeEventListener("devicemotion",handler);window.removeEventListener("deviceorientation",handler);const vals=e.accelerationIncludingGravity||e;status("advSensorStatus","सेंसर इवेंट मिला। फोन हिलाकर/घुमाकर पुष्टि करें।","सेंसर","इवेंट मिला — मैनुअल पुष्टि बाकी");};window.addEventListener("devicemotion",handler,{once:true});window.addEventListener("deviceorientation",handler,{once:true});setTimeout(()=>{if(!done)status("advSensorStatus","कोई सेंसर डेटा नहीं मिला; डिवाइस/ब्राउज़र अनुमति सीमित हो सकती है।","सेंसर","डेटा नहीं मिला");},5000);}catch(e){status("advSensorStatus","जाँच उपलब्ध नहीं: "+e.message,"सेंसर","उपलब्ध नहीं");}};
     document.getElementById("advBattery").onclick=async()=>{try{if(!navigator.getBattery)throw Error("बैटरी API इस ब्राउज़र में उपलब्ध नहीं");const b=await navigator.getBattery();const t="चार्ज "+Math.round(b.level*100)+"% | चार्जिंग: "+(b.charging?"हाँ":"नहीं");status("advBatteryStatus",t,"बैटरी",t);}catch(e){status("advBatteryStatus","जाँच उपलब्ध नहीं: "+e.message,"बैटरी","उपलब्ध नहीं");}};
     document.getElementById("advConnection").onclick=async()=>{try{if(!navigator.onLine)throw Error("डिवाइस ऑफलाइन है");const r=await fetch("./robots.txt?inspection="+Date.now(),{cache:"no-store"});if(!r.ok)throw Error("वेबसाइट से जवाब नहीं मिला");status("advConnectionStatus","वेबसाइट कनेक्शन सफल।","कनेक्शन","सफल");}catch(e){status("advConnectionStatus","जाँच पूरी नहीं हुई: "+e.message,"कनेक्शन","जाँच विफल");}};
+    document.getElementById("advDeviceInfo").onclick=()=>{
+      const n=navigator,s=screen;
+      const rows=[
+        "प्लेटफॉर्म: "+(n.userAgentData?.platform||n.platform||"उपलब्ध नहीं"),
+        "ब्राउज़र: "+(n.userAgentData?.brands?.map(x=>x.brand+" "+x.version).join(", ")||"सीमित जानकारी"),
+        "स्क्रीन: "+(s.width&&s.height?s.width+" × "+s.height:"उपलब्ध नहीं"),
+        "लॉजिकल CPU कोर: "+(n.hardwareConcurrency||"उपलब्ध नहीं"),
+        "डिवाइस RAM संकेत: "+(n.deviceMemory?n.deviceMemory+" GB (अनुमानित)":"उपलब्ध नहीं"),
+        "भाषा: "+(n.language||"उपलब्ध नहीं")
+      ];
+      status("advDeviceStatus",rows.join(" | "),"डिवाइस जानकारी","ब्राउज़र जानकारी दिखाई गई");
+    };
+    document.getElementById("advVibrate").onclick=()=>{
+      if(typeof navigator.vibrate!=="function"){status("advVibrateStatus","इस ब्राउज़र/फोन में वाइब्रेशन API उपलब्ध नहीं।","वाइब्रेशन","उपलब्ध नहीं");return;}
+      const ok=navigator.vibrate([180,90,180]);
+      status("advVibrateStatus",ok?"वाइब्रेशन कमांड भेजी गई। फोन में कंपन महसूस हुआ या नहीं खुद पुष्टि करें।":"ब्राउज़र ने वाइब्रेशन कमांड स्वीकार नहीं की।","वाइब्रेशन",ok?"कमांड भेजी — पुष्टि बाकी":"कमांड असफल");
+    };
+    document.getElementById("advNetworkInfo").onclick=()=>{
+      const c=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
+      const info=["ऑनलाइन: "+(navigator.onLine?"हाँ":"नहीं")];
+      if(c){info.push("कनेक्शन: "+(c.effectiveType||"अज्ञात"));if(c.downlink)info.push("डाउनलिंक: "+c.downlink+" Mbps");if(c.rtt)info.push("RTT: "+c.rtt+" ms");if(c.saveData!==undefined)info.push("डेटा सेवर: "+(c.saveData?"चालू":"बंद"));}
+      else info.push("विस्तृत नेटवर्क विवरण इस ब्राउज़र में उपलब्ध नहीं।");
+      status("advNetworkInfoStatus",info.join(" | "),"नेटवर्क विवरण",navigator.onLine?"ऑनलाइन":"ऑफलाइन");
+    };
+    document.getElementById("advGps").onclick=()=>{
+      if(!navigator.geolocation){status("advGpsStatus","इस ब्राउज़र में GPS/लोकेशन API उपलब्ध नहीं।","GPS","उपलब्ध नहीं");return;}
+      status("advGpsStatus","लोकेशन अनुमति माँगी जा रही है...","GPS","अनुमति लंबित");
+      navigator.geolocation.getCurrentPosition(
+        p=>status("advGpsStatus","लोकेशन अनुमति मिली। सटीकता लगभग "+Math.round(p.coords.accuracy)+" मीटर। निर्देशांक इस रिपोर्ट में नहीं दिखाए जाते।","GPS","अनुमति मिली"),
+        e=>status("advGpsStatus","लोकेशन नहीं मिली: "+(e.code===1?"अनुमति अस्वीकार":e.message),"GPS","अनुमति/सिग्नल नहीं मिला"),
+        {enableHighAccuracy:true,timeout:10000,maximumAge:0}
+      );
+    };
     document.getElementById("advPrint").onclick=()=>window.print();
     window.addEventListener("beforeunload",stopCamera);
   };
