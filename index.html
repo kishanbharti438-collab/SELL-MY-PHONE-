@@ -140,6 +140,39 @@ body.test-modal-open{overflow:hidden}
  #testFullscreen{z-index:10010}
 }
 @media(min-width:681px){.mobile-bottom-nav{display:none!important}}
+
+/* Instagram-inspired customer home layout */
+.insta-home-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 2px 15px}
+.insta-brand{display:flex;align-items:center;gap:10px;min-width:0}
+.insta-brand img{width:43px;height:43px;object-fit:contain;border-radius:13px;background:#fff;padding:3px;border:1px solid #e5eaf1}
+.insta-brand strong{display:block;font-size:18px;letter-spacing:-.5px;color:#172033}
+.insta-brand small{display:block;color:#718096;font-size:11px;margin-top:2px}
+.insta-head-actions{display:flex;gap:8px}
+.insta-icon-btn{width:42px;height:42px;padding:0;border-radius:50%;background:#fff;color:#172033;border:1px solid #e4eaf2;font-size:20px;box-shadow:none}
+.insta-stories{display:flex;gap:15px;overflow-x:auto;padding:5px 2px 16px;scrollbar-width:none}
+.insta-stories::-webkit-scrollbar{display:none}
+.insta-story{flex:0 0 68px;text-align:center;color:#526176;font-size:11px;font-weight:700}
+.insta-story-ring{width:62px;height:62px;margin:0 auto 6px;padding:3px;border-radius:50%;background:linear-gradient(135deg,#f9ce34,#ee2a7b,#6228d7)}
+.insta-story-ring span{height:100%;width:100%;display:flex;align-items:center;justify-content:center;border:3px solid #fff;border-radius:50%;background:#eef4fb;font-size:25px}
+.insta-welcome-post{background:#fff;border:1px solid #e8edf4;border-radius:17px;overflow:hidden;margin-bottom:16px;box-shadow:0 5px 20px #142b4609}
+.insta-post-head{display:flex;align-items:center;gap:10px;padding:12px}
+.insta-post-avatar{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:#e8f1ff;color:#1455a3;font-size:20px}
+.insta-post-head strong{font-size:13px;color:#172033;display:block}
+.insta-post-head small{font-size:11px;color:#718096}
+.insta-post-art{padding:22px 18px;background:linear-gradient(135deg,#eaf3ff,#e8fbf6);text-align:center}
+.insta-post-art .phone-emoji{font-size:54px;line-height:1.2}
+.insta-post-art h2{margin:8px 0 5px;color:#17385e;font-size:22px}
+.insta-post-art p{margin:0 auto 13px;color:#52657c;font-size:13px;line-height:1.55;max-width:330px}
+.insta-post-actions{display:flex;gap:9px;padding:12px}
+.insta-post-actions button{flex:1;padding:12px 8px;border-radius:11px;font-size:13px}
+.insta-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 16px}
+.insta-shortcut{min-height:94px;padding:12px 6px;border:1px solid #e5ebf3;border-radius:14px;background:#fff;color:#26364b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;box-shadow:0 3px 12px #142b4608}
+.insta-shortcut span:first-child{font-size:25px;line-height:1}
+.insta-shortcut span:last-child{font-size:12px;font-weight:750}
+.insta-section-title{display:flex;justify-content:space-between;align-items:center;margin:5px 2px 10px;color:#172033;font-size:15px;font-weight:850}
+.insta-section-title small{font-size:11px;color:#718096;font-weight:600}
+@media(max-width:680px){#customer{padding-top:0}.insta-home-top{padding-top:5px}.insta-post-art{padding:19px 13px}.insta-shortcut{min-height:88px}.home-hero{padding:16px!important}.home-hero h2{font-size:23px!important}}
+
 </style>
 </head>
 <body>
@@ -180,6 +213,27 @@ body.test-modal-open{overflow:hidden}
 <main>
 
 <section id="customer" class="page">
+<div class="insta-home-top" id="instaHomeTop">
+ <div class="insta-brand"><img src="./icon.png.png" alt="Sell My Phone"><div><strong>Sell My Phone</strong><small>आपका मोबाइल • आपकी कीमत</small></div></div>
+ <div class="insta-head-actions"><button class="insta-icon-btn" type="button" aria-label="रिक्वेस्ट" onclick="showPage('myRequests')">♡</button><button class="insta-icon-btn" type="button" aria-label="अकाउंट" onclick="location.href='./auth.html'">♙</button></div>
+</div>
+<div class="insta-stories" aria-label="त्वरित सुविधाएँ">
+ <button class="insta-story" type="button" onclick="document.getElementById('sellForm').scrollIntoView({behavior:'smooth',block:'start'})" style="border:0;background:none;padding:0"><div class="insta-story-ring"><span>＋</span></div>मोबाइल बेचें</button>
+ <button class="insta-story" type="button" onclick="showPage('tests')" style="border:0;background:none;padding:0"><div class="insta-story-ring"><span>🔍</span></div>फोन टेस्ट</button>
+ <button class="insta-story" type="button" onclick="showPage('myRequests')" style="border:0;background:none;padding:0"><div class="insta-story-ring"><span>📋</span></div>स्टेटस</button>
+ <button class="insta-story" type="button" onclick="location.href='./auth.html'" style="border:0;background:none;padding:0"><div class="insta-story-ring"><span>👤</span></div>अकाउंट</button>
+</div>
+<div class="insta-welcome-post">
+ <div class="insta-post-head"><div class="insta-post-avatar">📱</div><div><strong>sellmyphone • आधिकारिक</strong><small>आसान और भरोसेमंद मोबाइल सेवा</small></div></div>
+ <div class="insta-post-art"><div class="phone-emoji">📱</div><h2>पुराना फोन बेचें, सही ऑफर पाएँ</h2><p>अपने फोन की जानकारी और फोटो भेजें। जाँच के बाद ऑफर मिलेगा—फैसला पूरी तरह आपका होगा।</p></div>
+ <div class="insta-post-actions"><button type="button" onclick="document.getElementById('sellForm').scrollIntoView({behavior:'smooth',block:'start'})">＋ मोबाइल बेचें</button><button type="button" class="secondary" onclick="showPage('tests')">🔍 टेस्ट करें</button></div>
+</div>
+<div class="insta-section-title"><span>आपके लिए सुविधाएँ</span><small>सब कुछ एक जगह</small></div>
+<div class="insta-shortcuts">
+ <button class="insta-shortcut" type="button" onclick="document.getElementById('sellForm').scrollIntoView({behavior:'smooth',block:'start'})"><span>📲</span><span>मोबाइल बेचें</span></button>
+ <button class="insta-shortcut" type="button" onclick="showPage('myRequests')"><span>🧾</span><span>रिक्वेस्ट स्टेटस</span></button>
+ <button class="insta-shortcut" type="button" onclick="showPage('tests')"><span>🛠️</span><span>मोबाइल टेस्ट</span></button>
+</div>
 <div class="home-hero">
 <span class="hero-kicker">✓ आसान • सुरक्षित • भरोसेमंद प्रक्रिया</span>
 <h2>अपना पुराना मोबाइल बेचें, घर बैठे ऑफर पाएँ</h2>
