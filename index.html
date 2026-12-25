@@ -437,6 +437,10 @@ body.test-modal-open{overflow:hidden}
   <div class="result test-feature-card" id="motionTestCard"><div class="test-card-top"><span class="test-feature-icon">🧭</span><span class="test-number">10</span></div><b>मोशन / दिशा सेंसर</b><p>फोन को धीरे घुमाएँ और सेंसर डेटा देखें।</p><button type="button" onclick="motionTest()">सेंसर टेस्ट शुरू करें</button><p id="motionResult" aria-live="polite">अभी जाँच नहीं हुई।</p><button type="button" class="test-open-btn" onclick="openTestFullscreen('motionTestCard','मोशन सेंसर टेस्ट')">⛶ फुल स्क्रीन में खोलें</button></div>
   <div class="result test-feature-card" id="deviceInfoTestCard"><div class="test-card-top"><span class="test-feature-icon">📱</span><span class="test-number">11</span></div><b>फोन की जानकारी</b><p>स्क्रीन, प्लेटफॉर्म और टच क्षमता की जानकारी।</p><button type="button" onclick="deviceInfoTest()">डिवाइस जानकारी देखें</button><p id="deviceInfoResult" aria-live="polite">अभी जाँच नहीं हुई।</p><button type="button" class="test-open-btn" onclick="openTestFullscreen('deviceInfoTestCard','फोन की जानकारी')">⛶ फुल स्क्रीन में खोलें</button></div>
   <div class="result test-feature-card" id="flashlightTestCard"><div class="test-card-top"><span class="test-feature-icon">🔦</span><span class="test-number">13</span></div><b>फ्लैशलाइट / टॉर्च टेस्ट</b><p>बैक कैमरा की LED टॉर्च चालू-बंद करके जाँचें। फोन और ब्राउज़र में सपोर्ट होना जरूरी है।</p><button type="button" onclick="flashlightTest()">टॉर्च टेस्ट शुरू करें</button><button type="button" class="secondary" onclick="stopFlashlightTest()">टॉर्च बंद करें</button><p id="flashlightResult" aria-live="polite">अभी जाँच नहीं हुई।</p><button type="button" class="test-open-btn" onclick="openTestFullscreen('flashlightTestCard','फ्लैशलाइट टेस्ट')">⛶ फुल स्क्रीन में खोलें</button></div>
+  <div class="result test-feature-card" id="gpsTestCard"><div class="test-card-top"><span class="test-feature-icon">📍</span><span class="test-number">14</span></div><b>GPS / लोकेशन टेस्ट</b><p>लोकेशन अनुमति लेकर उपलब्ध निर्देशांक और अनुमानित सटीकता जाँचें।</p><button type="button" onclick="gpsTest()">लोकेशन टेस्ट शुरू करें</button><p id="gpsResult" aria-live="polite">अभी जाँच नहीं हुई।</p><button type="button" class="test-open-btn" onclick="openTestFullscreen('gpsTestCard','GPS / लोकेशन टेस्ट')">⛶ फुल स्क्रीन में खोलें</button></div>
+  <div class="result test-feature-card" id="bluetoothTestCard"><div class="test-card-top"><span class="test-feature-icon">🛜</span><span class="test-number">15</span></div><b>Bluetooth टेस्ट</b><p>ब्राउज़र में Bluetooth API की उपलब्धता जाँचें। डिवाइस चुनने पर अनुमति/कनेक्शन अलग से माँगा जाएगा।</p><button type="button" onclick="bluetoothTest()">Bluetooth जाँचें</button><button type="button" class="secondary" onclick="bluetoothChooseDevice()">डिवाइस चुनें</button><p id="bluetoothResult" aria-live="polite">अभी जाँच नहीं हुई।</p><button type="button" class="test-open-btn" onclick="openTestFullscreen('bluetoothTestCard','Bluetooth टेस्ट')">⛶ फुल स्क्रीन में खोलें</button></div>
+  <div class="result test-feature-card" id="storageTestCard"><div class="test-card-top"><span class="test-feature-icon">💾</span><span class="test-number">16</span></div><b>स्टोरेज जानकारी टेस्ट</b><p>ब्राउज़र को उपलब्ध स्टोरेज का अनुमान देखें। यह फोन की पूरी इंटरनल मेमोरी नहीं है।</p><button type="button" onclick="storageTest()">स्टोरेज जानकारी देखें</button><p id="storageResult" aria-live="polite">अभी जाँच नहीं हुई।</p><button type="button" class="test-open-btn" onclick="openTestFullscreen('storageTestCard','स्टोरेज जानकारी टेस्ट')">⛶ फुल स्क्रीन में खोलें</button></div>
+  <div class="result test-feature-card" id="networkInfoTestCard"><div class="test-card-top"><span class="test-feature-icon">📶</span><span class="test-number">17</span></div><b>नेटवर्क जानकारी टेस्ट</b><p>ऑनलाइन स्थिति, कनेक्शन प्रकार और अनुमानित नेटवर्क स्पीड जानकारी देखें।</p><button type="button" onclick="networkInfoTest()">नेटवर्क जानकारी देखें</button><p id="networkInfoResult" aria-live="polite">अभी जाँच नहीं हुई।</p><button type="button" class="test-open-btn" onclick="openTestFullscreen('networkInfoTestCard','नेटवर्क जानकारी टेस्ट')">⛶ फुल स्क्रीन में खोलें</button></div>
  </div>
  <div class="test-section-heading"><span>🛠️ फिजिकल बटन और हार्डवेयर</span><small>खुद जाँचकर पुष्टि करें</small></div>
  <div class="result test-manual-card" id="manualTestCard"><div class="test-card-top"><span class="test-feature-icon">🧰</span><span class="test-number">12</span></div><b>मैनुअल हार्डवेयर जाँच</b><p class="small">इन चीजों को फोन पर खुद जाँचें। हर जाँच के बाद “मैंने जाँच पूरी कर ली” दबाएँ, फिर सही या खराब चुनें। ब्राउज़र हर हार्डवेयर को अपने आप नहीं जाँच सकता।</p>
@@ -1105,6 +1109,51 @@ window.stopFlashlightTest=function(){
  if(flashlightStream)flashlightStream.getTracks().forEach(track=>track.stop());
  flashlightStream=null;flashlightTrack=null;flashlightOn=false;
  const result=$("flashlightResult");if(result)result.textContent="टॉर्च टेस्ट बंद कर दिया गया।";
+};
+
+window.gpsTest=function(){
+ const out=$("gpsResult");
+ if(!navigator.geolocation){out.textContent="इस ब्राउज़र में GPS/लोकेशन API उपलब्ध नहीं है।";return;}
+ out.textContent="लोकेशन अनुमति माँगी जा रही है...";
+ navigator.geolocation.getCurrentPosition(pos=>{
+  const accuracy=Math.round(pos.coords.accuracy);
+  out.textContent="लोकेशन मिली ✓ • अक्षांश: "+pos.coords.latitude.toFixed(5)+" • देशांतर: "+pos.coords.longitude.toFixed(5)+" • अनुमानित सटीकता: "+accuracy+" मीटर। सुरक्षा के लिए यह जानकारी कहीं सेव नहीं की जाती।";
+ },err=>{
+  const messages={1:"लोकेशन अनुमति नहीं मिली।",2:"लोकेशन उपलब्ध नहीं है।",3:"लोकेशन अनुरोध का समय समाप्त हुआ।"};
+  out.textContent="GPS टेस्ट पूरा नहीं हुआ: "+(messages[err.code]||err.message);
+ },{enableHighAccuracy:true,timeout:15000,maximumAge:0});
+};
+window.bluetoothTest=function(){
+ const out=$("bluetoothResult");
+ if(!("bluetooth" in navigator)){out.textContent="इस ब्राउज़र में Web Bluetooth उपलब्ध नहीं है। Android Chrome जैसे समर्थित ब्राउज़र में कोशिश करें।";return;}
+ out.textContent="Web Bluetooth API उपलब्ध है। इसका मतलब यह नहीं कि हर Bluetooth डिवाइस जुड़ा हुआ है।";
+};
+window.bluetoothChooseDevice=async function(){
+ const out=$("bluetoothResult");
+ if(!navigator.bluetooth?.requestDevice){out.textContent="Bluetooth डिवाइस चुनने की सुविधा इस ब्राउज़र में उपलब्ध नहीं है।";return;}
+ try{
+  out.textContent="डिवाइस चुनने की विंडो खुल रही है...";
+  const device=await navigator.bluetooth.requestDevice({acceptAllDevices:true});
+  out.textContent="डिवाइस चुना गया: "+(device.name||"नाम उपलब्ध नहीं")+"। यह केवल चयन है; कनेक्शन की पुष्टि अलग से करनी होगी।";
+ }catch(e){out.textContent=e.name==="NotFoundError"?"कोई डिवाइस नहीं चुना गया।":"Bluetooth चयन नहीं हुआ: "+e.message;}
+};
+window.storageTest=async function(){
+ const out=$("storageResult");
+ if(!navigator.storage?.estimate){out.textContent="इस ब्राउज़र में स्टोरेज अनुमान API उपलब्ध नहीं है।";return;}
+ try{
+  const estimate=await navigator.storage.estimate();
+  const used=estimate.usage,quota=estimate.quota;
+  const gb=n=> (n/1024/1024/1024).toFixed(2)+" GB";
+  out.textContent="ब्राउज़र स्टोरेज उपयोग: "+(used==null?"उपलब्ध नहीं":gb(used))+" • अनुमानित सीमा: "+(quota==null?"उपलब्ध नहीं":gb(quota))+". यह फोन की कुल इंटरनल स्टोरेज नहीं है।";
+ }catch(e){out.textContent="स्टोरेज जानकारी नहीं मिली: "+e.message;}
+};
+window.networkInfoTest=function(){
+ const out=$("networkInfoResult");
+ const c=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
+ const rows=["ऑनलाइन: "+(navigator.onLine?"हाँ":"नहीं")];
+ if(c){rows.push("कनेक्शन प्रकार: "+(c.type||"उपलब्ध नहीं"));rows.push("प्रभावी नेटवर्क: "+(c.effectiveType||"उपलब्ध नहीं"));rows.push("डाउनलोड स्पीड अनुमान: "+(c.downlink==null?"उपलब्ध नहीं":c.downlink+" Mbps"));rows.push("RTT अनुमान: "+(c.rtt==null?"उपलब्ध नहीं":c.rtt+" ms"));}
+ else rows.push("विस्तृत नेटवर्क API इस ब्राउज़र में उपलब्ध नहीं; केवल ऑनलाइन स्थिति पढ़ी गई।");
+ out.textContent=rows.join(" • ");
 };
 
 
