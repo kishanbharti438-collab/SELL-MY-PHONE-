@@ -416,6 +416,25 @@ window.lookupRequestsByPin=async function(){
    line("हमारी ऑफर कीमत",r.offerPrice?"₹"+r.offerPrice:"अभी ऑफर तय नहीं हुई");
    line("रिक्वेस्ट स्टेटस",r.status||"जाँच बाकी");
    line("जाँच का नतीजा",r.inspectionResult||"जाँच बाकी");
+   if(r.offerPrice && Number(r.offerPrice)>0 && !r.customerDecision){
+    const actions=document.createElement("div");actions.style.cssText="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px";
+    const accept=document.createElement("button");accept.type="button";accept.className="green";accept.textContent="ऑफर स्वीकार करें";
+    const reject=document.createElement("button");reject.type="button";reject.className="red";reject.textContent="ऑफर अस्वीकार करें";
+    const respond=async decision=>{
+     accept.disabled=true;reject.disabled=true;
+     try{
+      await callCustomerAccess("respond",{mobile,pin,requestId:r.requestId,decision});
+      r.customerDecision=decision;
+      const notice=document.createElement("p");notice.className="result";notice.textContent="आपका जवाब दर्ज हो गया: "+decision;card.appendChild(notice);
+      actions.remove();
+     }catch(err){alert("जवाब सेव नहीं हुआ: "+err.message);accept.disabled=false;reject.disabled=false;}
+    };
+    accept.addEventListener("click",()=>respond("स्वीकार किया"));
+    reject.addEventListener("click",()=>respond("अस्वीकार किया"));
+    actions.append(accept,reject);card.appendChild(actions);
+   }else if(r.customerDecision){
+    line("आपका जवाब",r.customerDecision);
+   }
    box.appendChild(card);
   });
  }catch(e){box.textContent="स्टेटस नहीं दिखा: "+e.message;}
@@ -485,6 +504,11 @@ window.loadRequests=async function(){
   snap.forEach(d=>rows.push({id:d.id,...d.data()}));
   rows.sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
   cachedRequests = rows;
+  try{
+   const decisionData=await callCustomerAccess("admin-decisions");
+   const decisions=new Map((decisionData.decisions||[]).map(x=>[x.requestId,x]));
+   cachedRequests=cachedRequests.map(r=>({...r,...(decisions.has(r.id)?{customerDecision:decisions.get(r.id).customerDecision,customerDecisionAt:decisions.get(r.id).customerDecisionAt}:{})}));
+  }catch(decisionError){console.error("Customer decisions could not be loaded:",decisionError);}
   renderRequests();
  }catch(e){
   console.error(e);list.textContent="रिक्वेस्ट लोड नहीं हुई: "+e.message;
@@ -544,6 +568,7 @@ function renderRequests(){
    p("मांगी कीमत","₹"+r.price);p("जानकारी",r.details);
    p("हमारी पिछली ऑफर कीमत",r.offerPrice ? "₹"+r.offerPrice : "अभी ऑफर नहीं दी");
    p("जाँच का नतीजा",r.inspectionResult||"जाँच बाकी");
+   p("ग्राहक का ऑफर जवाब",r.customerDecision||"अभी जवाब नहीं आया");
    p("एडमिन टिप्पणी",r.adminNote||"कोई टिप्पणी नहीं");
    p("स्टेटस",r.status);
    if(r.photoURL){const photo=document.createElement("img");photo.src=r.photoURL;photo.alt="मोबाइल फोटो";photo.loading="lazy";photo.style.cssText="width:100%;max-width:220px;border-radius:10px;display:block;margin:8px 0";card.appendChild(photo);}
