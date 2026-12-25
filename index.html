@@ -85,6 +85,18 @@ input:focus,select:focus,textarea:focus{outline:3px solid #bfdbfe;border-color:#
 footer{background:#0b1730;color:#cbd5e1;margin-top:30px;padding:24px 14px;line-height:1.9}
 @media(max-width:520px){header{padding:18px 12px 22px}.brand-wrap{justify-content:flex-start}.brand-wrap img{width:54px!important;height:54px!important}.home-hero{padding:19px 16px;border-radius:18px}.home-hero:after{right:12px;top:15px;font-size:45px}.home-hero h2{max-width:85%}.hero-actions{display:grid;grid-template-columns:1fr}.hero-actions button{width:100%}.card{padding:16px}}
 
+/* Customer identity gate: name, mobile and city (no OTP) */
+.profile-gate{position:fixed;inset:0;z-index:100001;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(7,18,34,.94);overflow:auto}
+.profile-gate.hidden{display:none!important}
+.profile-gate-card{width:min(100%,430px);background:#fff;border-radius:22px;padding:23px;box-shadow:0 20px 70px #0006}
+.profile-gate-icon{font-size:34px}
+.profile-gate-card h2{margin:8px 0;color:#17385e}
+.profile-gate-card p{color:#586b80;font-size:13px;line-height:1.6}
+.profile-gate-card label{display:block;margin:13px 0 6px;font-weight:750;color:#26364b}
+.profile-gate-card input{width:100%;padding:13px;border:1px solid #ccd8e6;border-radius:11px;font-size:16px}
+.profile-gate-note{font-size:11px!important;background:#fff8e7;border-radius:9px;padding:10px;color:#805b16!important}
+.profile-gate-submit{width:100%;margin-top:8px;padding:14px;border-radius:12px;background:linear-gradient(110deg,#1455a3,#087e8b)}
+
 /* Welcome / launch screen */
 #welcomeScreen{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:24px 18px;background:radial-gradient(circle at 50% 18%,#24558a 0,#142c4d 34%,#081426 78%);color:#fff;text-align:center;overflow:auto}
 #welcomeScreen:before,#welcomeScreen:after{content:"";position:absolute;border:1px solid #ffffff18;border-radius:50%;width:290px;height:290px;pointer-events:none}
@@ -292,6 +304,18 @@ body.test-modal-open{overflow:hidden}
   <button class="welcome-enter" type="button" onclick="enterSellMyPhone()">आगे बढ़ें →</button>
   <div class="welcome-foot">SAFE • SIMPLE • SMART</div>
  </div>
+</div>
+<div id="customerProfileGate" class="profile-gate hidden" role="dialog" aria-modal="true" aria-labelledby="profileGateTitle">
+ <form class="profile-gate-card" id="customerProfileForm">
+  <div class="profile-gate-icon">👤</div>
+  <h2 id="profileGateTitle">ग्राहक पहचान जानकारी</h2>
+  <p>ऐप में आगे बढ़ने के लिए अपना नाम, मोबाइल नंबर और शहर भरें। OTP या आधार की जरूरत नहीं है।</p>
+  <label for="entryName">पूरा नाम</label><input id="entryName" name="name" type="text" maxlength="70" autocomplete="name" placeholder="अपना नाम लिखें" required>
+  <label for="entryMobile">10 अंकों का मोबाइल नंबर</label><input id="entryMobile" name="mobile" type="tel" inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" autocomplete="tel-national" placeholder="मोबाइल नंबर" required>
+  <label for="entryCity">शहर / जिला</label><input id="entryCity" name="city" type="text" maxlength="70" autocomplete="address-level2" placeholder="अपना शहर या जिला लिखें" required>
+  <p class="profile-gate-note">नोट: OTP नहीं होने के कारण मोबाइल नंबर की पुष्टि नहीं होगी। यह जानकारी इस डिवाइस के ब्राउज़र में सेव रहेगी।</p>
+  <button type="submit" class="profile-gate-submit">जानकारी सेव करें और ऐप खोलें</button>
+ </form>
 </div>
 <div id="testFullscreen" aria-hidden="true">
  <div class="test-full-head"><strong id="testFullscreenTitle">मोबाइल टेस्ट</strong><button class="test-close" type="button" onclick="closeTestFullscreen()">✕ बंद करें</button></div>
@@ -1342,18 +1366,44 @@ window.nfcTest=function(){
 
 
 <script>
-/* Show welcome first; continue opens the customer home page without SMS or email login. */
-window.enterSellMyPhone = function(){
+/* Welcome -> customer identity form -> app. No OTP/billing required. */
+(function(){
+ const profileKey="smp_customer_profile_v1";
+ const gate=document.getElementById("customerProfileGate");
+ const form=document.getElementById("customerProfileForm");
+ function readProfile(){try{return JSON.parse(localStorage.getItem(profileKey)||"null")}catch(e){return null}}
+ function applyProfile(p){
+  if(!p)return;
+  const name=document.getElementById("name"),mobile=document.getElementById("mobile"),city=document.getElementById("city");
+  if(name)name.value=p.name||"";
+  if(mobile)mobile.value=p.mobile||"";
+  if(city)city.value=p.city||"";
+ }
+ window.enterSellMyPhone = function(){
   const welcome=document.getElementById("welcomeScreen");
-  if(welcome){
-    welcome.classList.add("welcome-hide");
-    window.setTimeout(()=>welcome.remove(),380);
-  }
-  if(typeof window.showPage==="function") window.showPage("customer");
-};
-document.addEventListener("DOMContentLoaded",function(){
-  if(typeof window.showPage==="function") window.showPage("customer");
-});
+  if(welcome){welcome.classList.add("welcome-hide");window.setTimeout(()=>welcome.remove(),380);}
+  const saved=readProfile();
+  if(saved&&saved.name&&saved.mobile&&saved.city){applyProfile(saved);if(typeof window.showPage==="function")window.showPage("customer");return;}
+  gate.classList.remove("hidden");
+ };
+ form.addEventListener("submit",function(e){
+  e.preventDefault();
+  const name=document.getElementById("entryName").value.trim();
+  const mobile=document.getElementById("entryMobile").value.replace(/\D/g,"");
+  const city=document.getElementById("entryCity").value.trim();
+  if(name.length<2){alert("कृपया सही नाम लिखें।");return;}
+  if(!/^[6-9]\d{9}$/.test(mobile)){alert("कृपया सही 10 अंकों का मोबाइल नंबर लिखें।");return;}
+  if(city.length<2){alert("कृपया शहर या जिला लिखें।");return;}
+  const profile={name,mobile,city,savedAt:new Date().toISOString()};
+  try{localStorage.setItem(profileKey,JSON.stringify(profile));}
+  catch(err){alert("इस ब्राउज़र में जानकारी सेव नहीं हो पाई। कृपया ब्राउज़र की सेटिंग जाँचें।");return;}
+  applyProfile(profile);gate.classList.add("hidden");
+  if(typeof window.showPage==="function")window.showPage("customer");
+ });
+ document.addEventListener("DOMContentLoaded",function(){
+  if(typeof window.showPage==="function")window.showPage("customer");
+ });
+})();
 </script>
 </body>
 </html>
