@@ -1411,6 +1411,19 @@ $("statusFilter")?.addEventListener("change",renderRequests);
 
 
 let activeTestCard=null,activeTestParent=null,activeTestNext=null;
+/* Any test action button opens its test card in the full-page test view first. */
+(function(){
+ const root=document.getElementById("tests");
+ if(!root)return;
+ root.addEventListener("click",function(e){
+  const btn=e.target.closest("button");if(!btn)return;
+  if(btn.classList.contains("test-open-btn")||btn.id==="guidedTestLaunch"||btn.closest("#guidedTest"))return;
+  const card=btn.closest(".test-feature-card,.test-manual-card");if(!card)return;
+  if(document.getElementById("testFullscreen")?.classList.contains("active"))return;
+  const title=card.querySelector("b,strong")?.textContent||"मोबाइल टेस्ट";
+  window.openTestFullscreen(card.id,title);
+ },true);
+})();
 window.openTestFullscreen=function(id,title){
  const modal=document.getElementById("testFullscreen"),body=document.getElementById("testFullscreenBody"),card=document.getElementById(id);
  if(!modal||!body||!card)return;
@@ -1433,19 +1446,19 @@ window.closeTestFullscreen=function(){
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.getElementById("testFullscreen")?.classList.contains("active"))closeTestFullscreen();});
 
 window.screenTest=function(){
- const colors=["red","green","blue","white","black"];
+ const colors=[{name:"लाल",color:"#ff0000",text:"#fff"},{name:"हरा",color:"#00cc00",text:"#fff"},{name:"नीला",color:"#0000ff",text:"#fff"},{name:"सफेद",color:"#ffffff",text:"#111827"},{name:"काला",color:"#000000",text:"#fff"}];
  let i=0;
  window.__screenTestResult="स्क्रीन जाँच जारी है";
- const area=document.createElement("div");
- area.style.cssText="position:fixed;inset:0;z-index:10020;display:flex;align-items:center;justify-content:center;font-size:24px;color:white";
- area.textContent="स्क्रीन पर टैप करें";
- area.style.background=colors[0];
- area.onclick=()=>{
-  i++;
-  if(i>=colors.length){area.remove();window.__screenTestResult="रंगों की जाँच पूरी हुई — स्क्रीन के दाग/लाइन की पुष्टि ग्राहक ने स्वयं करनी है।";return}
-  area.style.background=colors[i];
- };
- document.body.appendChild(area);
+ const area=document.createElement("div");area.id="smpScreenColorTest";
+ area.style.cssText="position:fixed;inset:0;z-index:100200;background:"+colors[0].color+";color:"+colors[0].text+";display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;font-family:system-ui,sans-serif";
+ const label=document.createElement("div");label.style.cssText="font-size:clamp(24px,6vw,36px);font-weight:800;text-align:center;margin:auto";label.textContent="स्क्रीन पर दाग, लाइन या खराब पिक्सेल देखें";
+ const hint=document.createElement("div");hint.style.cssText="font-size:16px;text-align:center;margin:12px auto 0";hint.textContent="रंग: "+colors[i].name+" • "+(i+1)+"/"+colors.length;
+ const actions=document.createElement("div");actions.style.cssText="position:absolute;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom));display:flex;justify-content:center;align-items:center;gap:12px;padding:0 18px";
+ const next=document.createElement("button");next.type="button";next.textContent="अगला रंग →";next.style.cssText="min-height:54px;padding:12px 25px;border-radius:15px;border:2px solid #ffffffaa;background:#123e68;color:#fff;font-size:17px;font-weight:800;box-shadow:0 5px 18px #0004";
+ const close=document.createElement("button");close.type="button";close.textContent="✕ बंद करें";close.style.cssText=next.style.cssText;
+ const finish=()=>{area.remove();window.__screenTestResult="रंगों की जाँच पूरी हुई — दाग/लाइन/खराब पिक्सेल की पुष्टि खुद करें।";};
+ next.onclick=()=>{i++;if(i>=colors.length){finish();return;}area.style.background=colors[i].color;area.style.color=colors[i].text;hint.textContent="रंग: "+colors[i].name+" • "+(i+1)+"/"+colors.length;};
+ close.onclick=finish;actions.append(next,close);area.append(label,hint,actions);document.body.appendChild(area);
 };
 
 const touchArea=$("touchArea");
