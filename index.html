@@ -438,6 +438,14 @@ header{background:linear-gradient(115deg,#101b45 0%,#283b8f 55%,#087f8c 100%)!im
 .smp-use-estimate{background:#087f5b}
 .smp-pickup-box .small{margin-bottom:0}
 </style>
+<style id="smp-entry-profile-style-v2">
+.smp-entry-profile{display:flex;flex-direction:column;gap:9px}
+.smp-entry-profile label{display:block;text-align:left;font-weight:750;color:#26364b;font-size:14px;margin-top:6px}
+.smp-entry-profile input{width:100%;box-sizing:border-box;min-height:52px;border:1px solid #d8dee8;border-radius:12px;padding:12px 14px;background:#fff;color:#172b45;font-size:16px}
+.smp-entry-profile .profile-gate-icon{margin:4px auto 0}
+.smp-entry-profile .profile-gate-brand{margin-bottom:6px}
+.smp-entry-profile .profile-gate-note{line-height:1.5}
+</style>
 </head>
 <body>
 <div id="appSplash" aria-label="Sell My Phone ऐप शुरू हो रहा है">
@@ -462,17 +470,19 @@ header{background:linear-gradient(115deg,#101b45 0%,#283b8f 55%,#087f8c 100%)!im
  </div>
 </div>
 <div id="customerProfileGate" class="profile-gate hidden" role="dialog" aria-modal="true" aria-labelledby="profileGateTitle">
- <form class="profile-gate-card" id="customerProfileForm" onsubmit="return false">
+ <form class="profile-gate-card smp-entry-profile" id="customerProfileForm">
   <div class="profile-gate-brand"><img src="./icon.png.png" alt="Sell My Phone"><span>SELL MY PHONE</span></div>
-  <div class="profile-gate-icon">📱</div><h2 id="profileGateTitle">मोबाइल नंबर से लॉगिन करें</h2>
-  <p>आपके मोबाइल पर OTP भेजकर नंबर की पुष्टि की जाएगी।</p>
-  <label for="entryMobile">मोबाइल नंबर</label><div class="smp-phone-field"><span>+91</span><input id="entryMobile" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="10 अंकों का मोबाइल नंबर" required></div>
-  <div id="smpOtpSection" hidden><label for="entryOtp">OTP दर्ज करें</label><input id="entryOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 अंकों का OTP"></div>
-  <div id="smpLoginMessage" class="profile-gate-note" aria-live="polite">लॉगिन के लिए Send OTP दबाएँ।</div><div id="smpRecaptcha"></div>
-  <button type="button" id="smpSendOtpBtn" class="profile-gate-submit">Send OTP</button>
-  <button type="button" id="smpVerifyOtpBtn" class="profile-gate-submit" hidden>OTP सत्यापित करें और ऐप खोलें</button>
-  <button type="button" id="smpResendOtpBtn" class="smp-login-link" hidden>OTP दोबारा भेजें</button>
-  <p class="smp-login-terms">आगे बढ़ने पर आप हमारी <a href="./privacy-policy.html">Privacy Policy</a> से सहमत हैं।</p>
+  <div class="profile-gate-icon">👤</div><h2 id="profileGateTitle">अपनी प्रोफाइल बनाएँ</h2>
+  <p>आगे बढ़ने के लिए अपना पूरा नाम और जन्मतिथि भरें।</p>
+  <label for="entryFirstName">First Name / पहला नाम</label>
+  <input id="entryFirstName" type="text" autocomplete="given-name" maxlength="40" placeholder="अपना पहला नाम लिखें" required>
+  <label for="entryLastName">Last Name / उपनाम</label>
+  <input id="entryLastName" type="text" autocomplete="family-name" maxlength="40" placeholder="अपना उपनाम लिखें" required>
+  <label for="entryDob">Date of Birth / जन्मतिथि</label>
+  <input id="entryDob" type="date" autocomplete="bday" required>
+  <div id="smpLoginMessage" class="profile-gate-note" aria-live="polite">आपकी प्रोफाइल इसी फोन में सेव होगी।</div>
+  <button type="submit" id="smpProfileContinueBtn" class="profile-gate-submit">सेव करें और ऐप खोलें</button>
+  <p class="smp-login-terms">नाम और जन्मतिथि OTP या पासवर्ड जैसी सुरक्षा-पुष्टि नहीं हैं। इन्हें किसी दूसरे फोन पर अकाउंट वापस पाने के लिए इस्तेमाल नहीं किया जा सकेगा।</p>
  </form>
 </div>
 <div id="testFullscreen" aria-hidden="true">
@@ -1809,31 +1819,41 @@ window.nfcTest=function(){
 
 
 <script>
-/* Welcome -> verified Firebase mobile OTP -> app. */
+/* Welcome -> local customer profile -> app. */
 (function(){
- const gate=document.getElementById("customerProfileGate"),phone=document.getElementById("entryMobile"),otp=document.getElementById("entryOtp");
- const otpSection=document.getElementById("smpOtpSection"),sendBtn=document.getElementById("smpSendOtpBtn"),verifyBtn=document.getElementById("smpVerifyOtpBtn"),resendBtn=document.getElementById("smpResendOtpBtn"),message=document.getElementById("smpLoginMessage");
- let pendingPhone="";
- function showGate(){gate.classList.remove("hidden");gate.setAttribute("aria-hidden","false");}
+ const gate=document.getElementById("customerProfileGate");
+ const form=document.getElementById("customerProfileForm");
+ const first=document.getElementById("entryFirstName"),last=document.getElementById("entryLastName"),dob=document.getElementById("entryDob");
+ const message=document.getElementById("smpLoginMessage");
+ const KEY="smp_customer_profile_v1";
+ function getProfile(){try{return JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){return null}}
+ function fillProfile(){const p=getProfile();if(p){first.value=p.firstName||"";last.value=p.lastName||"";dob.value=p.dob||"";}}
+ function showGate(){fillProfile();gate.classList.remove("hidden");gate.setAttribute("aria-hidden","false");}
  window.smpOpenLoginGate=showGate;
- window.enterSellMyPhone=function(){const welcome=document.getElementById("welcomeScreen");if(welcome){welcome.classList.add("welcome-hide");window.setTimeout(()=>welcome.remove(),380);}showGate();};
- async function sendOtp(){
-  const digits=(phone.value||"").replace(/\D/g,"");
-  if(!/^[6-9]\d{9}$/.test(digits)){message.textContent="कृपया सही 10 अंकों का मोबाइल नंबर लिखें।";phone.focus();return;}
-  sendBtn.disabled=true;message.textContent="OTP भेजा जा रहा है...";
-  try{await window.smpSendLoginOtp(digits);pendingPhone=digits;otpSection.hidden=false;verifyBtn.hidden=false;resendBtn.hidden=false;sendBtn.textContent="OTP दोबारा भेजें";message.textContent="+91 "+digits+" पर OTP भेज दिया गया है। SMS में आया 6 अंकों का OTP लिखें।";otp.focus();}
-  catch(error){console.error("Phone OTP error:",error);message.textContent="OTP नहीं भेजा जा सका: "+(error.code==="auth/operation-not-allowed"?"Firebase में Phone sign-in चालू करना बाकी है।":error.message||"कृपया फिर कोशिश करें।");}
-  finally{sendBtn.disabled=false;}
- }
- sendBtn.addEventListener("click",sendOtp);resendBtn.addEventListener("click",sendOtp);
- verifyBtn.addEventListener("click",async()=>{
-  if(!pendingPhone){message.textContent="पहले OTP भेजें।";return;}
-  verifyBtn.disabled=true;message.textContent="OTP सत्यापित किया जा रहा है...";
-  try{await window.smpVerifyLoginOtp((otp.value||"").trim());const mobile=document.getElementById("mobile");if(mobile)mobile.value=pendingPhone;gate.classList.add("hidden");gate.setAttribute("aria-hidden","true");if(typeof window.showPage==="function")window.showPage("customer");}
-  catch(error){console.error("OTP verification error:",error);message.textContent=error.code==="auth/invalid-verification-code"?"OTP गलत है। सही OTP लिखें।":(error.message||"OTP सत्यापित नहीं हुआ।");}
-  finally{verifyBtn.disabled=false;}
+ window.enterSellMyPhone=function(){
+  const welcome=document.getElementById("welcomeScreen");
+  if(welcome){welcome.classList.add("welcome-hide");window.setTimeout(()=>welcome.remove(),380);}
+  showGate();
+ };
+ form.addEventListener("submit",function(e){
+  e.preventDefault();
+  const firstName=first.value.trim(),lastName=last.value.trim(),birth=dob.value;
+  if(!firstName||!lastName||!birth){message.textContent="कृपया पहला नाम, उपनाम और जन्मतिथि भरें।";return;}
+  const date=new Date(birth+"T00:00:00");
+  if(Number.isNaN(date.getTime())||date>new Date()){message.textContent="कृपया सही जन्मतिथि चुनें।";return;}
+  try{localStorage.setItem(KEY,JSON.stringify({firstName,lastName,dob:birth,savedAt:new Date().toISOString()}));}
+  catch(err){message.textContent="प्रोफाइल सेव नहीं हो सकी। ब्राउज़र स्टोरेज की अनुमति दें।";return;}
+  const fullName=firstName+" "+lastName;
+  const sellName=document.getElementById("name");if(sellName)sellName.value=fullName;
+  const gateName=document.getElementById("profileName");if(gateName)gateName.textContent=fullName;
+  message.textContent="प्रोफाइल सेव हो गई।";
+  gate.classList.add("hidden");gate.setAttribute("aria-hidden","true");
+  if(typeof window.showPage==="function")window.showPage("customer");
  });
- document.addEventListener("DOMContentLoaded",()=>{if(typeof window.showPage==="function")window.showPage("customer");});
+ document.addEventListener("DOMContentLoaded",function(){
+  fillProfile();
+  if(typeof window.showPage==="function")window.showPage("customer");
+ });
 })();
 </script>
 
