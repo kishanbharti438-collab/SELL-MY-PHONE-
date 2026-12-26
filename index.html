@@ -980,7 +980,7 @@ const msg = (id,text) => $(id).textContent = text;
 
 window.showPage = function(id){
  // Require a complete local customer profile before opening any app page.
- if(id!=="phoneLogin"){
+ {
   let profile=null;
   try{profile=JSON.parse(localStorage.getItem("smp_customer_profile_v1")||"null");}catch(e){}
   const validProfile=profile&&typeof profile.firstName==="string"&&profile.firstName.trim()&&typeof profile.lastName==="string"&&profile.lastName.trim()&&typeof profile.dob==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(profile.dob)&&!Number.isNaN(new Date(profile.dob+"T00:00:00").getTime())&&new Date(profile.dob+"T00:00:00")<=new Date();
@@ -1871,10 +1871,17 @@ window.nfcTest=function(){
  const form=document.getElementById("customerProfileForm");
  const first=document.getElementById("entryFirstName"),last=document.getElementById("entryLastName"),dob=document.getElementById("entryDob");
  const message=document.getElementById("smpLoginMessage");
+ const continueBtn=document.getElementById("smpProfileContinueBtn");
  const KEY="smp_customer_profile_v1";
+ form.noValidate=true;
+ function validDob(value){if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(value))return false;const d=new Date(value+"T00:00:00");return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===value&&d<=new Date();}
+ function updateGateButton(){const ok=!!(first.value.trim()&&last.value.trim()&&validDob(dob.value));if(continueBtn)continueBtn.disabled=!ok;return ok;}
+ [first,last,dob].forEach(el=>el.addEventListener("input",updateGateButton));
+ if(continueBtn){continueBtn.disabled=true;continueBtn.style.opacity=".55";}
+
  function getProfile(){try{return JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){return null}}
  function fillProfile(){const p=getProfile();if(p){first.value=p.firstName||"";last.value=p.lastName||"";dob.value=p.dob||"";}}
- function showGate(){fillProfile();gate.classList.remove("hidden");gate.setAttribute("aria-hidden","false");}
+ function showGate(){fillProfile();updateGateButton();gate.classList.remove("hidden");gate.setAttribute("aria-hidden","false");}
  window.smpOpenLoginGate=showGate;
  window.enterSellMyPhone=function(){
   const welcome=document.getElementById("welcomeScreen");
@@ -1884,9 +1891,8 @@ window.nfcTest=function(){
  form.addEventListener("submit",function(e){
   e.preventDefault();
   const firstName=first.value.trim(),lastName=last.value.trim(),birth=dob.value;
-  if(!firstName||!lastName||!birth){message.textContent="कृपया पहला नाम, उपनाम और जन्मतिथि भरें।";return;}
+  if(!firstName||!lastName||!validDob(birth)){message.textContent="कृपया पहला नाम, उपनाम और सही जन्मतिथि भरें।";updateGateButton();return;}
   const date=new Date(birth+"T00:00:00");
-  if(Number.isNaN(date.getTime())||date>new Date()){message.textContent="कृपया सही जन्मतिथि चुनें।";return;}
   try{localStorage.setItem(KEY,JSON.stringify({firstName,lastName,dob:birth,savedAt:new Date().toISOString()}));}
   catch(err){message.textContent="प्रोफाइल सेव नहीं हो सकी। ब्राउज़र स्टोरेज की अनुमति दें।";return;}
   const fullName=firstName+" "+lastName;
@@ -1897,7 +1903,7 @@ window.nfcTest=function(){
   if(typeof window.showPage==="function")window.showPage("customer");
  });
  document.addEventListener("DOMContentLoaded",function(){
-  fillProfile();
+  fillProfile();updateGateButton();
   if(typeof window.showPage==="function")window.showPage("customer");
  });
 })();
@@ -2909,15 +2915,20 @@ header{background:#087d43!important}
  window.smpEditProfile=function(){document.getElementById("smpProfileMessage").textContent="अपनी जानकारी बदलकर फिर सेव करें।";window.showPage("phoneLogin")};
  const form=document.getElementById("smpProfileForm");
  if(form){
+  const firstField=document.getElementById("smpFirstName"),lastField=document.getElementById("smpLastName"),dobField=document.getElementById("smpDob"),submitBtn=form.querySelector("button[type=submit]");
+  form.noValidate=true;
+  function validMainDob(value){if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(value))return false;const d=new Date(value+"T00:00:00");return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===value&&d<=new Date();}
+  function updateMainButton(){const ok=!!(firstField.value.trim()&&lastField.value.trim()&&validMainDob(dobField.value));if(submitBtn){submitBtn.disabled=!ok;submitBtn.style.opacity=ok?"1":".55";}return ok;}
+  [firstField,lastField,dobField].forEach(el=>el.addEventListener("input",updateMainButton));
+  updateMainButton();
   form.addEventListener("submit",function(e){
    e.preventDefault();
    const firstName=document.getElementById("smpFirstName").value.trim();
    const lastName=document.getElementById("smpLastName").value.trim();
    const dob=document.getElementById("smpDob").value;
    const msg=document.getElementById("smpProfileMessage");
-   if(!firstName||!lastName||!dob){msg.textContent="कृपया तीनों जानकारी भरें।";return}
+   if(!firstName||!lastName||!validMainDob(dob)){msg.textContent="कृपया तीनों जानकारी और सही जन्मतिथि भरें।";updateMainButton();return}
    const date=new Date(dob+"T00:00:00");
-   if(Number.isNaN(date.getTime())||date>new Date()){msg.textContent="सही जन्मतिथि चुनें।";return}
    try{localStorage.setItem(KEY,JSON.stringify({firstName,lastName,dob,savedAt:new Date().toISOString()}));}
    catch(err){msg.textContent="इस फोन में प्रोफाइल सेव नहीं हो सकी। ब्राउज़र स्टोरेज की अनुमति दें।";return}
    const sellName=document.getElementById("name");if(sellName)sellName.value=firstName+" "+lastName;
