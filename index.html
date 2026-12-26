@@ -1865,68 +1865,118 @@ window.nfcTest=function(){
 
 
 <script>
-/* Welcome -> local customer profile -> app. */
+/* Welcome -> one-time locked profile -> reliable app entry. */
 (function(){
  const gate=document.getElementById("customerProfileGate");
  const form=document.getElementById("customerProfileForm");
- const first=document.getElementById("entryFirstName"),last=document.getElementById("entryLastName"),dob=document.getElementById("entryDob");
+ const first=document.getElementById("entryFirstName");
+ const last=document.getElementById("entryLastName");
+ const dob=document.getElementById("entryDob");
  const message=document.getElementById("smpLoginMessage");
  const continueBtn=document.getElementById("smpProfileContinueBtn");
  const KEY="smp_customer_profile_v1";
+ if(!gate||!form||!first||!last||!dob||!continueBtn)return;
  form.noValidate=true;
  function validDob(value){
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
+  if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(value))return false;
   const d=new Date(value+"T00:00:00");
   const today=new Date();today.setHours(23,59,59,999);
   return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===value&&d<=today;
  }
+ function getProfile(){try{return JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){return null}}
+ function lockFields(){
+  first.readOnly=true;last.readOnly=true;dob.disabled=true;
+  first.setAttribute("aria-readonly","true");last.setAttribute("aria-readonly","true");
+ }
  function updateGateButton(){
-  const ok=!!(first.value.trim().length>0&&last.value.trim().length>0&&validDob(dob.value));
-  if(continueBtn){
-   continueBtn.disabled=!ok;
-   continueBtn.setAttribute("aria-disabled",String(!ok));
-   continueBtn.style.opacity=ok?"1":".55";
-   continueBtn.style.cursor=ok?"pointer":"not-allowed";
-  }
-  [first,last,dob].forEach(el=>el.setCustomValidity(""));
-  if(!first.value.trim())first.setCustomValidity("पहला नाम भरना जरूरी है।");
-  else if(!last.value.trim())last.setCustomValidity("उपनाम भरना जरूरी है।");
-  else if(!validDob(dob.value))dob.setCustomValidity("सही जन्मतिथि चुनना जरूरी है।");
+  const saved=getProfile();
+  const ok=saved ? !!(saved.firstName&&saved.lastName&&validDob(saved.dob)) :
+   !!(first.value.trim()&&last.value.trim()&&validDob(dob.value));
+  continueBtn.disabled=!ok;
+  continueBtn.setAttribute("aria-disabled",String(!ok));
+  continueBtn.style.opacity=ok?"1":".55";
+  continueBtn.style.cursor=ok?"pointer":"not-allowed";
   return ok;
+ }
+ function fillProfile(){
+  const p=getProfile();
+  if(!p)return false;
+  first.value=p.firstName||"";last.value=p.lastName||"";dob.value=p.dob||"";
+  lockFields();
+  if(message)message.textContent="आपकी प्रोफाइल इस फोन में सेव और लॉक है।";
+  continueBtn.textContent="ऐप खोलें →";
+  updateGateButton();
+  return true;
+ }
+ function openApp(){
+  if(!fillProfile()&&!updateGateButton()){
+   if(message)message.textContent="पहला नाम, उपनाम और सही जन्मतिथि भरें।";
+   return false;
+  }
+  const p=getProfile();
+  if(!p||!p.firstName||!p.lastName||!validDob(p.dob)){
+   if(message)message.textContent="कृपया तीनों जानकारी सही भरें।";
+   return false;
+  }
+  const fullName=p.firstName+" "+p.lastName;
+  const sellName=document.getElementById("name");if(sellName)sellName.value=fullName;
+  const welcome=document.getElementById("welcomeScreen");
+  if(welcome){welcome.classList.add("welcome-hide");window.setTimeout(()=>welcome.remove(),380);}
+  gate.classList.add("hidden");gate.setAttribute("aria-hidden","true");
+  if(typeof window.showPage==="function")window.showPage("customer");
+  const customer=document.getElementById("customer");
+  if(customer&&customer.classList.contains("hidden"))customer.classList.remove("hidden");
+  window.scrollTo({top:0,behavior:"auto"});
+  return true;
  }
  [first,last,dob].forEach(el=>{
   el.addEventListener("input",updateGateButton);
   el.addEventListener("change",updateGateButton);
-  el.addEventListener("blur",updateGateButton);
  });
- if(continueBtn){continueBtn.disabled=true;continueBtn.setAttribute("aria-disabled","true");continueBtn.style.opacity=".55";continueBtn.style.cursor="not-allowed";}
-
- function getProfile(){try{return JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){return null}}
- function fillProfile(){const p=getProfile();if(p){first.value=p.firstName||"";last.value=p.lastName||"";dob.value=p.dob||"";[first,last,dob].forEach(el=>{el.readOnly=true;el.disabled=true;});message.textContent="प्रोफाइल इसी डिवाइस में सेव है और लॉक है।";if(continueBtn)continueBtn.textContent="ऐप खोलें";}}
- function showGate(){fillProfile();updateGateButton();gate.classList.remove("hidden");gate.setAttribute("aria-hidden","false");}
- window.smpOpenLoginGate=showGate;
+ window.smpOpenLoginGate=function(){
+  fillProfile();updateGateButton();
+  gate.classList.remove("hidden");gate.setAttribute("aria-hidden","false");
+ };
  window.enterSellMyPhone=function(){
   const welcome=document.getElementById("welcomeScreen");
   if(welcome){welcome.classList.add("welcome-hide");window.setTimeout(()=>welcome.remove(),380);}
-  showGate();
+  window.smpOpenLoginGate();
  };
- form.addEventListener("submit",function(e){
-  e.preventDefault();
-  let firstName,lastName,birth;
+ function saveOrOpen(e){
+  if(e)e.preventDefault();
   const existing=getProfile();
-  if(existing){firstName=existing.firstName;lastName=existing.lastName;birth=existing.dob;if(!firstName||!lastName||!validDob(birth)){message.textContent="सेव प्रोफाइल का डेटा सही नहीं है।";return;}}
-  else{firstName=first.value.trim();lastName=last.value.trim();birth=dob.value;if(!firstName||!lastName||!validDob(birth)){message.textContent="कृपया पहला नाम, उपनाम और सही जन्मतिथि भरें।";updateGateButton();return;}try{localStorage.setItem(KEY,JSON.stringify({firstName,lastName,dob:birth,savedAt:new Date().toISOString()}));}catch(err){message.textContent="प्रोफाइल सेव नहीं हो सकी।";return;}}
-  const fullName=firstName+" "+lastName;
-  const sellName=document.getElementById("name");if(sellName)sellName.value=fullName;
-  const gateName=document.getElementById("profileName");if(gateName)gateName.textContent=fullName;
-  message.textContent="प्रोफाइल सेव हो गई।";
-  gate.classList.add("hidden");gate.setAttribute("aria-hidden","true");
-  if(typeof window.showPage==="function")window.showPage("customer");
+  if(existing)return openApp();
+  const firstName=first.value.trim(),lastName=last.value.trim(),birth=dob.value;
+  if(!firstName||!lastName||!validDob(birth)){
+   if(message)message.textContent="कृपया पहला नाम, उपनाम और सही जन्मतिथि भरें।";
+   updateGateButton();return;
+  }
+  try{
+   localStorage.setItem(KEY,JSON.stringify({firstName,lastName,dob:birth,savedAt:new Date().toISOString()}));
+  }catch(err){
+   if(message)message.textContent="प्रोफाइल सेव नहीं हो सकी। फोन में ब्राउज़र स्टोरेज की अनुमति दें।";
+   return;
+  }
+  first.value=firstName;last.value=lastName;dob.value=birth;
+  lockFields();
+  continueBtn.textContent="ऐप खोलें →";
+  if(message)message.textContent="प्रोफाइल सेव हो गई और लॉक कर दी गई।";
+  updateGateButton();
+  openApp();
+ }
+ form.addEventListener("submit",saveOrOpen);
+ continueBtn.addEventListener("click",function(e){
+  if(continueBtn.disabled){e.preventDefault();return;}
+  saveOrOpen(e);
  });
  document.addEventListener("DOMContentLoaded",function(){
   fillProfile();updateGateButton();
-  if(typeof window.showPage==="function")window.showPage("customer");
+  const p=getProfile();
+  if(p&&validDob(p.dob)&&p.firstName&&p.lastName){
+   // Keep the welcome screen visible until the user taps its entry button.
+  }
  });
+ fillProfile();updateGateButton();
 })();
 </script>
 
