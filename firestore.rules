@@ -25,14 +25,12 @@ service cloud.firestore {
       allow create: if request.auth != null
         && request.resource.data.sellerUid == request.auth.uid
         && request.resource.data.keys().hasOnly([
-          "sellerUid","sellerName","sellerMobile","city","company","model","ram","storage",
+          "sellerUid","sellerName","city","company","model","ram","storage",
           "age","condition","price","details","photoURL","status","ownershipConfirmed","createdAt"
         ])
         && request.resource.data.sellerName is string
         && request.resource.data.sellerName.size() > 0
         && request.resource.data.sellerName.size() <= 80
-        && request.resource.data.sellerMobile is string
-        && request.resource.data.sellerMobile.matches("^[0-9]{10}$")
         && request.resource.data.city is string
         && request.resource.data.city.size() > 0
         && request.resource.data.city.size() <= 80
@@ -59,6 +57,22 @@ service cloud.firestore {
           && request.resource.data.status in ["paused","pending"]);
       allow delete: if isAdmin()
         || (request.auth != null && resource.data.sellerUid == request.auth.uid && resource.data.status in ["pending","rejected","paused"]);
+    }
+
+
+    match /MarketplaceSellerPrivate/{listingId} {
+      allow create: if request.auth != null
+        && request.resource.data.sellerUid == request.auth.uid
+        && request.resource.data.keys().hasOnly(["sellerUid","sellerName","sellerMobile","createdAt"])
+        && request.resource.data.sellerName is string
+        && request.resource.data.sellerName.size() > 0
+        && request.resource.data.sellerName.size() <= 80
+        && request.resource.data.sellerMobile is string
+        && request.resource.data.sellerMobile.matches("^[0-9]{10}$")
+        && request.resource.data.createdAt == request.time;
+      allow read: if isAdmin()
+        || (request.auth != null && resource.data.sellerUid == request.auth.uid);
+      allow update, delete: if isAdmin();
     }
 
     match /BuyerEnquiries/{enquiryId} {
@@ -91,8 +105,8 @@ service cloud.firestore {
           && resource.data.status == "pending"
           && request.resource.data.status in ["accepted","rejected"]
           && (request.resource.data.status != "accepted"
-            || (request.resource.data.sellerMobile == get(/databases/$(database)/documents/MarketplaceListings/$(resource.data.listingId)).data.sellerMobile
-              && request.resource.data.sellerName == get(/databases/$(database)/documents/MarketplaceListings/$(resource.data.listingId)).data.sellerName)));
+            || (request.resource.data.sellerMobile == get(/databases/$(database)/documents/MarketplaceSellerPrivate/$(resource.data.listingId)).data.sellerMobile
+              && request.resource.data.sellerName == get(/databases/$(database)/documents/MarketplaceSellerPrivate/$(resource.data.listingId)).data.sellerName)));
       allow delete: if isAdmin();
     }
 
