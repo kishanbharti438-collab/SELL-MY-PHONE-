@@ -20,6 +20,106 @@ service cloud.firestore {
       allow read, write: if isAdmin();
     }
 
+
+    match /MarketplaceListings/{listingId} {
+      allow create: if request.auth != null
+        && request.resource.data.sellerUid == request.auth.uid
+        && request.resource.data.keys().hasOnly([
+          "sellerUid","sellerName","city","company","model","ram","storage",
+          "age","condition","price","details","photoURL","status","ownershipConfirmed","createdAt"
+        ])
+        && request.resource.data.sellerName is string
+        && request.resource.data.sellerName.size() > 0
+        && request.resource.data.sellerName.size() <= 80
+        && request.resource.data.city is string
+        && request.resource.data.city.size() > 0
+        && request.resource.data.city.size() <= 80
+        && request.resource.data.company is string
+        && request.resource.data.model is string
+        && request.resource.data.model.size() > 0
+        && request.resource.data.model.size() <= 100
+        && request.resource.data.price is number
+        && request.resource.data.price >= 1
+        && request.resource.data.price <= 1000000
+        && request.resource.data.details is string
+        && request.resource.data.details.size() <= 1000
+        && request.resource.data.photoURL is string
+        && request.resource.data.photoURL.size() <= 2000
+        && request.resource.data.ownershipConfirmed == true
+        && request.resource.data.status == "pending"
+        && request.resource.data.createdAt == request.time;
+      allow get, list: if isAdmin()
+        || (request.auth != null && (resource.data.status == "active" || resource.data.sellerUid == request.auth.uid));
+      allow update: if isAdmin()
+        || (request.auth != null
+          && resource.data.sellerUid == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["status","details","price","condition","updatedAt"])
+          && request.resource.data.status in ["paused","pending"]);
+      allow delete: if isAdmin()
+        || (request.auth != null && resource.data.sellerUid == request.auth.uid && resource.data.status in ["pending","rejected","paused"]);
+    }
+
+
+    match /MarketplaceSellerPrivate/{listingId} {
+      allow create: if request.auth != null
+        && request.resource.data.sellerUid == request.auth.uid
+        && request.resource.data.keys().hasOnly(["sellerUid","sellerName","sellerMobile","createdAt"])
+        && request.resource.data.sellerName is string
+        && request.resource.data.sellerName.size() > 0
+        && request.resource.data.sellerName.size() <= 80
+        && request.resource.data.sellerMobile is string
+        && request.resource.data.sellerMobile.matches("^[0-9]{10}$")
+        && request.resource.data.createdAt == request.time;
+      allow read: if isAdmin()
+        || (request.auth != null && resource.data.sellerUid == request.auth.uid);
+      allow update, delete: if isAdmin();
+    }
+
+    match /BuyerEnquiries/{enquiryId} {
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(["listingId","listingTitle","listingCity","sellerUid","buyerUid","buyerName","buyerMobile","message","status","createdAt"])
+        && request.resource.data.buyerUid == request.auth.uid
+        && request.resource.data.sellerUid is string
+        && request.resource.data.sellerUid != request.auth.uid
+        && request.resource.data.buyerName is string
+        && request.resource.data.buyerName.size() > 0
+        && request.resource.data.buyerName.size() <= 80
+        && request.resource.data.buyerMobile is string
+        && request.resource.data.buyerMobile.matches("^[0-9]{10}$")
+        && request.resource.data.listingId is string
+        && request.resource.data.listingTitle is string
+        && request.resource.data.listingTitle.size() <= 220
+        && request.resource.data.message is string
+        && request.resource.data.message.size() <= 500
+        && request.resource.data.status == "pending"
+        && request.resource.data.createdAt == request.time
+        && exists(/databases/$(database)/documents/MarketplaceListings/$(request.resource.data.listingId))
+        && get(/databases/$(database)/documents/MarketplaceListings/$(request.resource.data.listingId)).data.sellerUid == request.resource.data.sellerUid
+        && get(/databases/$(database)/documents/MarketplaceListings/$(request.resource.data.listingId)).data.status == "active";
+      allow read: if isAdmin()
+        || (request.auth != null && (resource.data.buyerUid == request.auth.uid || resource.data.sellerUid == request.auth.uid));
+      allow update: if isAdmin()
+        || (request.auth != null
+          && resource.data.sellerUid == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["status","sellerMobile","sellerName","updatedAt"])
+          && resource.data.status == "pending"
+          && request.resource.data.status in ["accepted","rejected"]
+          && (request.resource.data.status != "accepted"
+            || (request.resource.data.sellerMobile == get(/databases/$(database)/documents/MarketplaceSellerPrivate/$(resource.data.listingId)).data.sellerMobile
+              && request.resource.data.sellerName == get(/databases/$(database)/documents/MarketplaceSellerPrivate/$(resource.data.listingId)).data.sellerName)));
+      allow delete: if isAdmin();
+    }
+
+    match /MarketplaceCommissions/{commissionId} {
+      allow read, create, update: if isAdmin();
+      allow delete: if false;
+    }
+
+    match /AppSettings/{settingId} {
+      allow read: if request.auth != null;
+      allow create, update, delete: if isAdmin();
+    }
+
     match /Requests/{requestId} {
       allow create: if request.auth != null
         && request.resource.data.keys().hasOnly([

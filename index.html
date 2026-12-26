@@ -427,6 +427,18 @@ header{background:linear-gradient(115deg,#101b45 0%,#283b8f 55%,#087f8c 100%)!im
 .home-phone-search input{flex:1;min-width:0;width:100%;min-height:43px;padding:9px 5px;border:0!important;outline:0!important;box-shadow:none!important;background:transparent;font-size:14px}
 .home-phone-search button{flex:none;padding:12px 17px;border-radius:11px;background:linear-gradient(110deg,#1455a3,#087e8b)}
 @media(max-width:420px){.home-phone-search{gap:5px;padding-left:10px}.home-phone-search button{padding:11px 13px;font-size:13px}}
+
+/* Marketplace module */
+.market-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.market-card{border:1px solid #e2e8f0;border-radius:14px;padding:13px;background:#fff}
+.market-card img{width:100%;height:150px;object-fit:cover;border-radius:10px;background:#f1f5f9}
+.market-price{font-size:22px;font-weight:850;color:#087f5b;margin:7px 0}
+.market-meta{font-size:13px;color:#64748b;line-height:1.6}
+.market-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.market-actions button{flex:1;min-width:110px}
+.market-pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#eaf2ff;color:#1455a3;font-size:11px;font-weight:800}
+.market-note{padding:10px;border-radius:10px;background:#fff7e6;color:#805b16;font-size:12px;line-height:1.6}
+
 </style>
 <style>
 .smp-estimator,.smp-pickup-box{border:1px solid #dce8f4;border-radius:16px;padding:16px;background:linear-gradient(135deg,#f7fbff,#f0faf8);margin:8px 0}
@@ -570,6 +582,10 @@ header{background:linear-gradient(115deg,#101b45 0%,#283b8f 55%,#087f8c 100%)!im
   <button type="button" class="home-v2-tile" data-feature="टेस्ट जांच screen touch camera" onclick="showPage('tests')"><span class="home-v2-tile-icon test">⌕</span><strong>मोबाइल टेस्ट</strong><small>स्क्रीन, टच और अन्य फीचर जाँचें</small><b>टेस्ट शुरू करें →</b></button>
   <button type="button" class="home-v2-tile" data-feature="रिक्वेस्ट स्टेटस request" onclick="showPage('myRequests')"><span class="home-v2-tile-icon status">▤</span><strong>Orders / रिक्वेस्ट</strong><small>अपनी रिक्वेस्ट और अपडेट देखें</small><b>स्टेटस देखें →</b></button>
   <button type="button" class="home-v2-tile" data-feature="एडमिन admin प्रबंधन" onclick="showPage('admin')"><span class="home-v2-tile-icon status">⚙</span><strong>एडमिन पैनल</strong><small>रिक्वेस्ट और ऐप प्रबंधन</small><b>पैनल खोलें →</b></button>
+  <button type="button" class="home-v2-tile" data-feature="खरीदें मोबाइल marketplace buyer" onclick="showPage('marketplace');smpLoadMarketplace()"><span class="home-v2-tile-icon test">🛍️</span><strong>मोबाइल खरीदें</strong><small>लिस्टेड पुराने मोबाइल देखें</small><b>मोबाइल खोजें →</b></button>
+  <button type="button" class="home-v2-tile" data-feature="अपना मोबाइल बेचें seller listing" onclick="showPage('sellerListing')"><span class="home-v2-tile-icon sell">＋</span><strong>मार्केट में बेचें</strong><small>अपना फोन लिस्ट करें</small><b>लिस्टिंग बनाएँ →</b></button>
+  <button type="button" class="home-v2-tile" data-feature="मेरी लिस्टिंग buyer enquiry orders" onclick="showPage('myListings');smpLoadMyListings()"><span class="home-v2-tile-icon status">▣</span><strong>मेरी लिस्टिंग / लीड</strong><small>अपने फोन और खरीदार देखें</small><b>खोलें →</b></button>
+  <button type="button" class="home-v2-tile" data-feature="मेरी खरीदारी enquiry buyer orders" onclick="showPage('buyerEnquiries');smpLoadMyBuyerEnquiries()"><span class="home-v2-tile-icon status">🧾</span><strong>मेरी खरीदारी</strong><small>भेजी गई खरीद रिक्वेस्ट देखें</small><b>स्टेटस देखें →</b></button>
  </div>
  <section class="home-v2-check"><div class="home-v2-check-icon">✨</div><div class="home-v2-check-copy"><span>SELL MY PHONE</span><h3>आसान और स्मार्ट मोबाइल अनुभव</h3><p>अपनी जरूरत का फीचर चुनें और अगले पेज पर काम शुरू करें।</p><div class="home-v2-report" id="homeDiagnosticStatus">आपकी सुविधा के लिए सभी विकल्प तैयार हैं।</div></div></section>
  <section class="home-v2-steps"><div class="home-v2-section-head"><div><small>3 आसान स्टेप</small><h3>ऐप का उपयोग कैसे करें?</h3></div></div><div class="home-v2-step-grid"><div><b>01</b><strong>फीचर चुनें</strong><small>बेचें, टेस्ट करें या रिक्वेस्ट देखें।</small></div><div><b>02</b><strong>जानकारी भरें</strong><small>जरूरी जानकारी देकर आगे बढ़ें।</small></div><div><b>03</b><strong>अपडेट देखें</strong><small>अपनी रिक्वेस्ट का स्टेटस चेक करें।</small></div></div></section>
@@ -888,6 +904,17 @@ header{background:linear-gradient(115deg,#101b45 0%,#283b8f 55%,#087f8c 100%)!im
 <button class="secondary" onclick="window.print()">प्रिंट</button>
 <button class="red" onclick="adminLogout()">Logout</button>
 <div id="requestList"></div>
+<div class="card" style="margin-top:18px">
+ <h3>🛍️ Marketplace Admin Control</h3>
+ <p class="small">नई लिस्टिंग मंजूर/रद्द करें, खरीदार की रिक्वेस्ट देखें और पूरी हुई बिक्री का कमीशन दर्ज करें।</p>
+ <label>कमीशन दर (%)</label><input id="marketCommissionRate" type="number" min="0" max="30" step="0.5" value="5">
+ <button type="button" class="green" onclick="smpSaveCommissionRate()">कमीशन दर सेव करें</button>
+ <button type="button" class="secondary" onclick="smpLoadMarketplaceAdmin()">Marketplace रीफ्रेश करें</button>
+ <div id="marketAdminMessage" class="result" aria-live="polite"></div>
+ <h4>नई मोबाइल लिस्टिंग</h4><div id="marketAdminListings"></div>
+ <h4>खरीदार की रिक्वेस्ट</h4><div id="marketAdminEnquiries"></div>
+ <h4>कमीशन रिपोर्ट</h4><div id="marketCommissionSummary"></div>
+</div>
 </div>
 <p id="adminMessage" class="result" aria-live="polite"></p>
 </div>
@@ -913,6 +940,49 @@ header{background:linear-gradient(115deg,#101b45 0%,#283b8f 55%,#087f8c 100%)!im
  </div>
 </section>
 
+
+<section id="marketplace" class="page hidden">
+ <div class="card">
+  <h2>🛍️ पुराने मोबाइल खरीदें</h2>
+  <p class="small">यहाँ Admin द्वारा जाँची और मंजूर की गई लिस्टिंग दिखाई देंगी। विक्रेता का फोन नंबर तभी दिखेगा जब वह आपकी खरीद रिक्वेस्ट स्वीकार करेगा।</p>
+  <div class="grid"><div><label>मॉडल / कंपनी खोजें</label><input id="marketSearch" placeholder="जैसे Samsung, iPhone, Redmi"></div><div><label>शहर</label><input id="marketCityFilter" placeholder="शहर का नाम"></div></div>
+  <button type="button" onclick="smpLoadMarketplace()">मोबाइल खोजें / रीफ्रेश करें</button>
+  <div id="marketplaceMessage" class="result" aria-live="polite">मोबाइल लोड करने के लिए बटन दबाएँ।</div>
+  <div id="marketplaceList" class="market-grid"></div>
+ </div>
+</section>
+<section id="sellerListing" class="page hidden">
+ <div class="card">
+  <h2>📱 अपना मोबाइल मार्केट में बेचें</h2>
+  <p class="small">यह लिस्टिंग Admin की मंजूरी के बाद खरीदारों को दिखाई देगी। IMEI, OTP, पासवर्ड या UPI PIN न लिखें।</p>
+  <form id="marketplaceSellerForm">
+   <div class="grid">
+    <div><label>आपका नाम *</label><input id="marketSellerName" maxlength="80" required></div>
+    <div><label>मोबाइल नंबर *</label><input id="marketSellerMobile" type="tel" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" required></div>
+    <div><label>शहर *</label><input id="marketSellerCity" maxlength="80" required></div>
+    <div><label>कंपनी *</label><select id="marketBrand" required><option value="">कंपनी चुनें</option><option>Apple</option><option>Samsung</option><option>Redmi</option><option>Realme</option><option>Vivo</option><option>Oppo</option><option>OnePlus</option><option>Motorola</option><option>Google Pixel</option><option>अन्य</option></select></div>
+    <div class="full"><label>मॉडल *</label><input id="marketModel" maxlength="100" placeholder="जैसे iPhone 13 / Redmi Note 12" required></div>
+    <div><label>RAM</label><select id="marketRam"><option>2 GB</option><option>3 GB</option><option>4 GB</option><option>6 GB</option><option>8 GB</option><option>12 GB</option><option>16 GB</option></select></div>
+    <div><label>Storage</label><select id="marketStorage"><option>32 GB</option><option>64 GB</option><option>128 GB</option><option>256 GB</option><option>512 GB</option><option>1 TB</option></select></div>
+    <div><label>फोन की स्थिति *</label><select id="marketCondition" required><option>बहुत अच्छी</option><option>अच्छी</option><option>सामान्य</option><option>टूटा / खराब</option></select></div>
+    <div><label>फोन की उम्र</label><select id="marketAge"><option>6 महीने से कम</option><option>6 महीने से 1 साल</option><option>1 से 2 साल</option><option>2 से 3 साल</option><option>3 साल से ज्यादा</option></select></div>
+    <div class="full"><label>मांगी कीमत (₹) *</label><input id="marketPrice" type="number" min="1" max="1000000" required></div>
+    <div class="full"><label>मोबाइल की फोटो</label><input id="marketPhoto" type="file" accept="image/jpeg,image/png,image/webp"></div>
+    <div class="full"><label>अन्य जानकारी</label><textarea id="marketDetails" maxlength="1000" placeholder="बॉक्स, चार्जर, बिल, कमी आदि"></textarea></div>
+   </div>
+   <label style="display:flex;gap:8px;align-items:flex-start"><input id="marketOwnership" type="checkbox" required style="width:20px;min-width:20px"> मैं पुष्टि करता/करती हूँ कि फोन मेरा है या मुझे बेचने की अनुमति है।</label>
+   <button type="submit" id="marketSubmitBtn" class="green">लिस्टिंग Admin को भेजें</button>
+  </form>
+  <div id="marketSellerMessage" class="result" aria-live="polite"></div>
+ </div>
+</section>
+<section id="myListings" class="page hidden">
+ <div class="card"><h2>📦 मेरी मोबाइल लिस्टिंग और खरीदार</h2><button type="button" onclick="smpLoadMyListings()">रीफ्रेश करें</button><div id="myListingsMessage" class="result"></div><div id="myListingsList"></div><h3>खरीदारों की रिक्वेस्ट</h3><div id="sellerLeadsList"></div></div>
+</section>
+<section id="buyerEnquiries" class="page hidden">
+ <div class="card"><h2>🧾 मेरी खरीदारी की रिक्वेस्ट</h2><button type="button" onclick="smpLoadMyBuyerEnquiries()">रीफ्रेश करें</button><div id="buyerEnquiriesMessage" class="result"></div><div id="buyerEnquiriesList"></div></div>
+</section>
+
 </main>
 
 <footer>SELL MY PHONE • सुरक्षित और आसान मोबाइल बिक्री<br><span class="footer-creator">Created &amp; Managed by K.K. HINDUSTHANI</span><br><span class="footer-founder">Founder: Krishna Bihari Sharma</span><br><a href="./privacy-policy.html" style="color:#2563eb">गोपनीयता नीति (Privacy Policy)</a></footer>
@@ -928,7 +998,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 import {
  getFirestore, collection, addDoc, getDocs, query, where,
- doc, getDoc, updateDoc, setDoc, serverTimestamp
+ doc, getDoc, updateDoc, setDoc, runTransaction, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -1294,6 +1364,7 @@ window.adminLogin=async function(){
   $("adminPanel").classList.remove("hidden");
   msg("adminMessage","लॉगिन सफल!");
   await loadRequests();
+   await smpLoadMarketplaceAdmin();
  }catch(e){msg("adminMessage","लॉगिन नहीं हुआ: "+e.message)}
 };
 
@@ -1840,6 +1911,138 @@ window.nfcTest=function(){
  if(!("NDEFReader" in window)){out.textContent="इस ब्राउज़र में Web NFC उपलब्ध नहीं है। इससे यह साबित नहीं होता कि फोन में NFC हार्डवेयर नहीं है। फोन की Settings में NFC विकल्प भी देखें।";return;}
  out.textContent="Web NFC API उपलब्ध है। NFC पढ़ने के लिए अलग अनुमति और समर्थित Android/Chrome वातावरण जरूरी है।";
 };
+
+/* Buyer + seller marketplace and admin commission ledger. */
+const SMP_MARKET_DEFAULT_RATE=5;
+let smpMarketRate=SMP_MARKET_DEFAULT_RATE;
+let smpMarketListings=[];
+const smpSafeText=(tag,value)=>{const el=document.createElement(tag);el.textContent=String(value??"");return el;};
+async function smpMarketUser(){return auth.currentUser||await ensureGuestSession();}
+async function smpGetMarketRate(){
+ try{const snap=await getDoc(doc(db,"AppSettings","marketplace"));smpMarketRate=snap.exists()?Number(snap.data().commissionRate):SMP_MARKET_DEFAULT_RATE;if(!Number.isFinite(smpMarketRate)||smpMarketRate<0||smpMarketRate>30)smpMarketRate=SMP_MARKET_DEFAULT_RATE;}catch(e){smpMarketRate=SMP_MARKET_DEFAULT_RATE;}
+ return smpMarketRate;
+}
+async function smpUploadMarketPhoto(file){
+ if(!file)return "";
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024)throw new Error("फोटो JPG, PNG या WebP हो और 5 MB से छोटी हो।");
+ const user=await ensureSupabaseAnonymousUser();
+ const name=file.name.replace(/[^a-zA-Z0-9._-]/g,"_").slice(-70);
+ const path=user.id+"/market_"+Date.now()+"_"+name;
+ const {data,error}=await supabase.storage.from("phone-photos").upload(path,file,{contentType:file.type,cacheControl:"3600",upsert:false});
+ if(error)throw new Error("फोटो अपलोड नहीं हुई: "+error.message);
+ return supabase.storage.from("phone-photos").getPublicUrl(data.path).data.publicUrl;
+}
+window.smpLoadMarketplace=async function(){
+ const box=$("marketplaceList"),status=$("marketplaceMessage");if(!box||!status)return;
+ box.textContent="";status.textContent="मंजूर मोबाइल लोड हो रहे हैं...";
+ try{
+  await smpMarketUser();
+  const snap=await getDocs(query(collection(db,"MarketplaceListings"),where("status","==","active")));
+  smpMarketListings=[];snap.forEach(d=>smpMarketListings.push({id:d.id,...d.data()}));
+  const q=($("marketSearch")?.value||"").trim().toLowerCase(),city=($("marketCityFilter")?.value||"").trim().toLowerCase();
+  const rows=smpMarketListings.filter(x=>(!q||[x.company,x.model,x.ram,x.storage].join(" ").toLowerCase().includes(q))&&(!city||String(x.city||"").toLowerCase().includes(city)));
+  rows.sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+  status.textContent=rows.length?rows.length+" मोबाइल मिले। खरीदने की रिक्वेस्ट भेजें।":"इस खोज में कोई मंजूर मोबाइल नहीं मिला।";
+  rows.forEach(item=>{
+   const card=document.createElement("article");card.className="market-card";
+   if(item.photoURL){const img=document.createElement("img");img.src=item.photoURL;img.alt="मोबाइल फोटो";img.loading="lazy";card.appendChild(img);}
+   const title=smpSafeText("h3",(item.company||"")+" "+(item.model||""));card.appendChild(title);
+   const price=smpSafeText("div","₹"+Number(item.price||0).toLocaleString("en-IN"));price.className="market-price";card.appendChild(price);
+   const meta=smpSafeText("p",[item.city,item.ram,item.storage,item.condition,item.age].filter(Boolean).join(" • "));meta.className="market-meta";card.appendChild(meta);
+   if(item.details){const details=smpSafeText("p",item.details);card.appendChild(details);}
+   const pill=smpSafeText("span","Admin मंजूर लिस्टिंग");pill.className="market-pill";card.appendChild(pill);
+   const actions=document.createElement("div");actions.className="market-actions";
+   const btn=smpSafeText("button","खरीदने में रुचि भेजें");btn.type="button";btn.onclick=()=>smpCreateBuyerEnquiry(item);actions.appendChild(btn);card.appendChild(actions);box.appendChild(card);
+  });
+ }catch(e){status.textContent="मोबाइल लोड नहीं हुए: "+e.message;}
+};
+window.smpCreateBuyerEnquiry=async function(item){
+ try{
+  const user=await smpMarketUser();
+  if(user.uid===item.sellerUid)throw new Error("अपने ही मोबाइल पर खरीद रिक्वेस्ट नहीं भेज सकते।");
+  const buyerName=prompt("अपना नाम लिखें:");if(buyerName===null)return;
+  const buyerMobile=prompt("अपना 10 अंकों का मोबाइल नंबर लिखें:");if(buyerMobile===null)return;
+  if(!buyerName.trim()||!/^\d{10}$/.test(buyerMobile.trim()))throw new Error("नाम और सही 10 अंकों का मोबाइल नंबर जरूरी है।");
+  const message=prompt("विक्रेता के लिए संदेश (वैकल्पिक):","मैं यह मोबाइल खरीदना चाहता/चाहती हूँ।")||"";
+  await addDoc(collection(db,"BuyerEnquiries"),{listingId:item.id,listingTitle:(item.company||"")+" "+(item.model||""),listingCity:item.city||"",sellerUid:item.sellerUid,buyerUid:user.uid,buyerName:buyerName.trim().slice(0,80),buyerMobile:buyerMobile.trim(),message:message.trim().slice(0,500),status:"pending",createdAt:serverTimestamp()});
+  alert("खरीदने की रिक्वेस्ट विक्रेता को भेज दी गई है। जवाब 'मेरी खरीदारी' में देखें।");
+ }catch(e){alert("रिक्वेस्ट नहीं भेजी गई: "+e.message);}
+};
+$("marketplaceSellerForm")?.addEventListener("submit",async e=>{
+ e.preventDefault();const btn=$("marketSubmitBtn"),out=$("marketSellerMessage");btn.disabled=true;out.textContent="लिस्टिंग सेव हो रही है...";
+ try{
+  const user=await smpMarketUser();const name=$("marketSellerName").value.trim(),mobile=$("marketSellerMobile").value.trim(),city=$("marketSellerCity").value.trim(),model=$("marketModel").value.trim(),price=Number($("marketPrice").value);
+  if(!name||!city||!model||!/^\d{10}$/.test(mobile)||!Number.isSafeInteger(price)||price<1||price>1000000||!$("marketOwnership").checked)throw new Error("सभी जरूरी जानकारी सही भरें और मालिकाना पुष्टि करें।");
+  const photoURL=await smpUploadMarketPhoto($("marketPhoto").files[0]);
+  const ref=doc(collection(db,"MarketplaceListings"));
+  await runTransaction(db,async tx=>{
+   tx.set(ref,{sellerUid:user.uid,sellerName:name,city,company:$("marketBrand").value,model,ram:$("marketRam").value,storage:$("marketStorage").value,age:$("marketAge").value,condition:$("marketCondition").value,price,details:$("marketDetails").value.trim(),photoURL,status:"pending",ownershipConfirmed:true,createdAt:serverTimestamp()});
+   tx.set(doc(db,"MarketplaceSellerPrivate",ref.id),{sellerUid:user.uid,sellerName:name,sellerMobile:mobile,createdAt:serverTimestamp()});
+  });
+  $("marketplaceSellerForm").reset();out.textContent="लिस्टिंग Admin को जाँच के लिए भेज दी गई। रेफरेंस: "+ref.id+"। मंजूरी के बाद खरीदार इसे देख पाएँगे।";
+ }catch(err){out.textContent="लिस्टिंग सेव नहीं हुई: "+err.message;}
+ finally{btn.disabled=false;}
+});
+window.smpLoadMyListings=async function(){
+ const user=await smpMarketUser(),list=$("myListingsList"),leads=$("sellerLeadsList");if(!list||!leads)return;
+ $("myListingsMessage").textContent="आपकी लिस्टिंग लोड हो रही हैं...";list.innerHTML="";leads.innerHTML="";
+ try{
+  const [ls,es]=await Promise.all([getDocs(query(collection(db,"MarketplaceListings"),where("sellerUid","==",user.uid))),getDocs(query(collection(db,"BuyerEnquiries"),where("sellerUid","==",user.uid)))]);
+  if(ls.empty)list.textContent="अभी आपकी कोई लिस्टिंग नहीं है।";
+  ls.forEach(d=>{const x={id:d.id,...d.data()},card=document.createElement("div");card.className="market-card";card.append(smpSafeText("b",(x.company||"")+" "+(x.model||"")),smpSafeText("p","₹"+x.price+" • "+x.city+" • स्थिति: "+x.status));if(x.status==="active"){const pause=smpSafeText("button","लिस्टिंग रोकें");pause.onclick=async()=>{try{await updateDoc(doc(db,"MarketplaceListings",x.id),{status:"paused",updatedAt:serverTimestamp()});smpLoadMyListings();}catch(e){alert("अपडेट नहीं हुआ: "+e.message);}};card.appendChild(pause);}list.appendChild(card);});
+  if(es.empty)leads.textContent="अभी कोई खरीदार रिक्वेस्ट नहीं आई।";
+  es.forEach(d=>{const x={id:d.id,...d.data()},card=document.createElement("div");card.className="market-card";card.append(smpSafeText("b",x.listingTitle||"मोबाइल"),smpSafeText("p","खरीदार: "+x.buyerName+" • "+x.buyerMobile),smpSafeText("p","संदेश: "+(x.message||"-")),smpSafeText("p","स्थिति: "+x.status));if(x.status==="pending"){const accept=smpSafeText("button","स्वीकार करें");accept.className="green";accept.onclick=()=>smpRespondToLead(x,"accepted");const reject=smpSafeText("button","अस्वीकार करें");reject.className="red";reject.onclick=()=>smpRespondToLead(x,"rejected");card.append(accept,reject);}leads.appendChild(card);});
+  $("myListingsMessage").textContent="आपकी लिस्टिंग: "+ls.size+" • खरीदार रिक्वेस्ट: "+es.size;
+ }catch(e){$("myListingsMessage").textContent="जानकारी नहीं खुली: "+e.message;}
+};
+async function smpRespondToLead(item,status){
+ try{const user=await smpMarketUser();const ls=await getDoc(doc(db,"MarketplaceListings",item.listingId));if(!ls.exists()||ls.data().sellerUid!==user.uid)throw new Error("लिस्टिंग मालिक की पुष्टि नहीं हुई।");const privateSnap=await getDoc(doc(db,"MarketplaceSellerPrivate",item.listingId));if(!privateSnap.exists()||privateSnap.data().sellerUid!==user.uid)throw new Error("विक्रेता संपर्क जानकारी सुरक्षित रूप से नहीं मिली।");const p=privateSnap.data();await updateDoc(doc(db,"BuyerEnquiries",item.id),{status,sellerMobile:status==="accepted"?p.sellerMobile:"",sellerName:status==="accepted"?p.sellerName:"",updatedAt:serverTimestamp()});smpLoadMyListings();}catch(e){alert("जवाब सेव नहीं हुआ: "+e.message);}
+}
+window.smpLoadMyBuyerEnquiries=async function(){
+ const user=await smpMarketUser(),box=$("buyerEnquiriesList");if(!box)return;box.innerHTML="";$("buyerEnquiriesMessage").textContent="खरीदारी की रिक्वेस्ट लोड हो रही हैं...";
+ try{const snap=await getDocs(query(collection(db,"BuyerEnquiries"),where("buyerUid","==",user.uid)));if(snap.empty){$("buyerEnquiriesMessage").textContent="आपने अभी कोई खरीद रिक्वेस्ट नहीं भेजी।";return;}snap.forEach(d=>{const x=d.data(),card=document.createElement("div");card.className="market-card";card.append(smpSafeText("b",x.listingTitle||"मोबाइल"),smpSafeText("p","स्थिति: "+x.status));if(x.status==="accepted"&&x.sellerMobile){card.append(smpSafeText("p","विक्रेता: "+(x.sellerName||"")),smpSafeText("p","संपर्क नंबर: "+x.sellerMobile));const call=smpSafeText("a","विक्रेता को कॉल करें");call.href="tel:"+x.sellerMobile;card.appendChild(call);}box.appendChild(card);});$("buyerEnquiriesMessage").textContent="आपकी खरीद रिक्वेस्ट: "+snap.size;}catch(e){$("buyerEnquiriesMessage").textContent="रिक्वेस्ट नहीं खुली: "+e.message;}
+};
+window.smpSaveCommissionRate=async function(){
+ try{if(auth.currentUser?.email!==ADMIN_EMAIL)throw new Error("केवल Admin यह सेटिंग बदल सकता है।");const rate=Number($("marketCommissionRate").value);if(!Number.isFinite(rate)||rate<0||rate>30)throw new Error("कमीशन 0 से 30 प्रतिशत के बीच रखें।");await setDoc(doc(db,"AppSettings","marketplace"),{commissionRate:rate,updatedAt:serverTimestamp(),updatedBy:ADMIN_EMAIL},{merge:true});smpMarketRate=rate;$("marketAdminMessage").textContent="कमीशन दर "+rate+"% सेव हो गई।";}catch(e){$("marketAdminMessage").textContent="सेटिंग सेव नहीं हुई: "+e.message;}
+};
+window.smpLoadMarketplaceAdmin=async function(){
+ const msgBox=$("marketAdminMessage");if(!msgBox)return;
+ if(auth.currentUser?.email!==ADMIN_EMAIL){msgBox.textContent="पहले Admin Login करें।";return;}
+ msgBox.textContent="Marketplace रिकॉर्ड लोड हो रहे हैं...";
+ try{
+  const rate=await smpGetMarketRate();$("marketCommissionRate").value=rate;
+  const [ls,es,cs,ps]=await Promise.all([getDocs(collection(db,"MarketplaceListings")),getDocs(collection(db,"BuyerEnquiries")),getDocs(collection(db,"MarketplaceCommissions")),getDocs(collection(db,"MarketplaceSellerPrivate"))]);const privateByListing=new Map();ps.forEach(p=>privateByListing.set(p.id,p.data()));
+  const lb=$("marketAdminListings"),eb=$("marketAdminEnquiries"),cb=$("marketCommissionSummary");lb.innerHTML="";eb.innerHTML="";cb.innerHTML="";
+  let pending=0;
+  ls.forEach(d=>{const x={id:d.id,...d.data()};if(x.status==="pending")pending++;const card=document.createElement("div");card.className="market-card";card.append(smpSafeText("b",(x.company||"")+" "+(x.model||"")),smpSafeText("p","विक्रेता: "+x.sellerName+" • "+(privateByListing.get(x.id)?.sellerMobile||"नंबर उपलब्ध नहीं")+" • "+x.city),smpSafeText("p","मांगी कीमत ₹"+x.price+" • स्थिति: "+x.status));if(x.photoURL){const im=document.createElement("img");im.src=x.photoURL;im.alt="लिस्टिंग फोटो";card.appendChild(im);}if(x.status==="pending"){const ok=smpSafeText("button","मंजूर करें");ok.className="green";ok.onclick=async()=>{await updateDoc(doc(db,"MarketplaceListings",x.id),{status:"active",reviewedAt:serverTimestamp(),reviewedBy:ADMIN_EMAIL});smpLoadMarketplaceAdmin();};const no=smpSafeText("button","रद्द करें");no.className="red";no.onclick=async()=>{await updateDoc(doc(db,"MarketplaceListings",x.id),{status:"rejected",reviewedAt:serverTimestamp(),reviewedBy:ADMIN_EMAIL});smpLoadMarketplaceAdmin();};card.append(ok,no);}lb.appendChild(card);});
+  es.forEach(d=>{const x={id:d.id,...d.data()},card=document.createElement("div");card.className="market-card";card.append(smpSafeText("b",x.listingTitle||"मोबाइल"),smpSafeText("p","खरीदार: "+x.buyerName+" • "+x.buyerMobile),smpSafeText("p","विक्रेता UID: "+x.sellerUid+" • स्थिति: "+x.status));if(x.status==="accepted"){const done=smpSafeText("button","डील पूरी / कमीशन दर्ज करें");done.className="green";done.onclick=()=>smpCompleteMarketplaceDeal(x,rate);card.appendChild(done);}eb.appendChild(card);});
+  let due=0,paid=0;cs.forEach(d=>{const x=d.data();if(x.status==="paid")paid+=Number(x.commissionAmount||0);else due+=Number(x.commissionAmount||0);const row=smpSafeText("p","₹"+x.commissionAmount+" कमीशन • बिक्री ₹"+x.saleAmount+" • "+x.commissionRate+"% • "+x.status+" • "+x.listingTitle);cb.appendChild(row);if(x.status==="due"){const b=smpSafeText("button","भुगतान मिल गया");b.onclick=async()=>{await updateDoc(doc(db,"MarketplaceCommissions",d.id),{status:"paid",paidAt:serverTimestamp()});smpLoadMarketplaceAdmin();};cb.appendChild(b);}});
+  cb.prepend(smpSafeText("b","कुल बाकी: ₹"+due.toLocaleString("en-IN")+" • प्राप्त: ₹"+paid.toLocaleString("en-IN")+" • रिकॉर्ड: "+cs.size));
+  msgBox.textContent="लिस्टिंग: "+ls.size+" • मंजूरी बाकी: "+pending+" • खरीदार रिक्वेस्ट: "+es.size+" • कमीशन दर: "+rate+"%";
+ }catch(e){msgBox.textContent="Marketplace Admin लोड नहीं हुआ: "+e.message;}
+};
+async function smpCompleteMarketplaceDeal(item,rate){
+ const saleText=prompt("अंतिम बिक्री कीमत (₹) लिखें:");if(saleText===null)return;const sale=Number(saleText);if(!Number.isSafeInteger(sale)||sale<1||sale>1000000){alert("सही बिक्री कीमत लिखें।");return;}
+ const commission=Math.round(sale*rate/100);
+ if(!confirm("बिक्री ₹"+sale+" • कमीशन "+rate+"% = ₹"+commission+". डील पूरी दर्ज करें?"))return;
+ try{
+   const user=auth.currentUser;if(!user||user.email!==ADMIN_EMAIL)throw new Error("Admin अनुमति जरूरी है.");
+   const enquiryRef=doc(db,"BuyerEnquiries",item.id),listingRef=doc(db,"MarketplaceListings",item.listingId),commissionRef=doc(db,"MarketplaceCommissions",item.id);
+   await runTransaction(db,async tx=>{
+    const [enquirySnap,listingSnap,commissionSnap]=await Promise.all([tx.get(enquiryRef),tx.get(listingRef),tx.get(commissionRef)]);
+    if(!enquirySnap.exists()||enquirySnap.data().status!=="accepted")throw new Error("यह खरीद रिक्वेस्ट अब पूरी करने योग्य नहीं है।");
+    if(!listingSnap.exists()||listingSnap.data().status!=="active")throw new Error("यह मोबाइल अब बिक्री के लिए उपलब्ध नहीं है।");
+    if(commissionSnap.exists())throw new Error("इस रिक्वेस्ट का कमीशन पहले से दर्ज है।");
+    tx.set(commissionRef,{enquiryId:item.id,listingId:item.listingId,listingTitle:item.listingTitle||"",buyerUid:item.buyerUid,sellerUid:item.sellerUid,saleAmount:sale,commissionRate:rate,commissionAmount:commission,status:"due",createdAt:serverTimestamp(),createdBy:ADMIN_EMAIL});
+    tx.update(enquiryRef,{status:"completed",completedAt:serverTimestamp()});
+    tx.update(listingRef,{status:"sold",soldAt:serverTimestamp()});
+   });
+   alert("डील और कमीशन रिकॉर्ड सेव हो गया। कमीशन की वसूली अभी Admin द्वारा मैन्युअल दर्ज होगी।");smpLoadMarketplaceAdmin();
+  }catch(e){alert("डील दर्ज नहीं हुई: "+e.message);}
+}
+$("marketSearch")?.addEventListener("input",()=>window.smpLoadMarketplace());
+$("marketCityFilter")?.addEventListener("input",()=>window.smpLoadMarketplace());
+
 </script>
 
 <script>
