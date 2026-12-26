@@ -1981,8 +1981,14 @@ window.searchHomePhone=function(event){
   const original=originals.get(node);
   const key=original.trim();
   if(!key)return;
-  const translated=map[key];
-  const desired=(activeLang==='en'&&translated)?original.replace(key,translated):original;
+  let desired=original;
+  if(activeLang==='en'){
+   if(map[key]) desired=original.replace(key,map[key]);
+   else {
+    const phrases=Object.keys(map).filter(k=>k.length>=10).sort((a,b)=>b.length-a.length);
+    for(const phrase of phrases) if(desired.includes(phrase)) desired=desired.split(phrase).join(map[phrase]);
+   }
+  }
   if(node.nodeValue!==desired)node.nodeValue=desired;
  }
  function translateTree(root){
