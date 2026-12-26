@@ -3025,25 +3025,32 @@ const $=id=>document.getElementById(id), cache=new Map();
 const ids=["smpState","smpDistrict","smpTehsil","smpVillage"];
 function reset(id,txt){const e=$(id);if(!e)return;e.replaceChildren(new Option(txt,""));e.disabled=true;}
 function manual(id,input){const yes=$(id)?.value==="__manual__";if($(input))$(input).style.display=yes?"block":"none";}
-function rows(j){return Array.isArray(j?.data)?j.data:Array.isArray(j)?j:[];}
+function rows(j){
+ if(Array.isArray(j))return j;
+ if(Array.isArray(j?.data))return j.data;
+ if(Array.isArray(j?.results))return j.results;
+ const root=j?.data&&typeof j.data==="object"?j.data:j;
+ for(const v of Object.values(root||{}))if(Array.isArray(v)&&v.length&&typeof v[0]==="object")return v;
+ return [];
+}
 async function get(path){if(!cache.has(path))cache.set(path,fetch(API+path,{headers:{Accept:"application/json"}}).then(async r=>{const j=await r.json();if(!r.ok)throw Error(j?.error?.message||("HTTP "+r.status));return j;}));try{return await cache.get(path)}catch(e){cache.delete(path);throw e;}}
 function norm(s){return String(s||"").toLowerCase().replace(/[^a-z0-9]/g,"");}
 function findKey(o,tests){const keys=Object.keys(o||{});return keys.find(k=>tests.includes(norm(k)))||keys.find(k=>tests.some(t=>norm(k).includes(t)));}
 function mapRows(list,level){
- const defs={
- state:{code:["statecode","statelgdcode","lgdstatecode"],name:["statenameenglish","statename","nameenglish","statelocalname","statenamehindi"]},
- district:{code:["districtcode","distlgdcode","districtlgdcode"],name:["districtnameenglish","districtname","nameenglish","districtnamelocal"]},
- tehsil:{code:["subdistrictcode","subdistcode","subdtcode","subdistrictlgdcode","subdistrictlgd"],name:["subdistrictnameenglish","subdistrictname","subdistname","subdistrictnamelocal","nameenglish"]},
- village:{code:["villagecode","villagelgdcode","vilcode","villagelgd"],name:["villagenameenglish","villagename","villagenamelocal","vilname","nameenglish"]}
+ const hints={
+ state:{name:["statenameenglish","statename","nameenglish","statelocalname","statenamehindi"],code:["statelgdcode","statecode","lgdstatecode"]},
+ district:{name:["districtnameenglish","districtname","nameenglish","districtnamelocal"],code:["districtlgdcode","distlgdcode","districtcode"]},
+ tehsil:{name:["subdistrictnameenglish","subdistrictname","subdistname","subdistrictnamelocal","nameenglish"],code:["subdistrictlgdcode","subdistrictcode","subdistcode","subdtcode"]},
+ village:{name:["villagenameenglish","villagename","villagenamelocal","vilname","nameenglish"],code:["villagelgdcode","villagecode","vilcode"]}
  };
- const d=defs[level]||{};
+ const h=hints[level]||{};
  return (list||[]).map(o=>{
-  const keys=Object.keys(o||{}), nkey=keys.find(k=>d.name.includes(norm(k)))||keys.find(k=>d.name.some(t=>norm(k).includes(t)))||keys.find(k=>/nameenglish$/.test(norm(k)))||keys.find(k=>/name$/.test(norm(k)));
-  const ckey=keys.find(k=>d.code.includes(norm(k)))||keys.find(k=>d.code.some(t=>norm(k).includes(t)))||keys.find(k=>{const z=norm(k);return z.includes("code")&&(level==="state"?z.includes("state"):level==="district"?z.includes("district")||z.startsWith("dist"):level==="tehsil"?z.includes("subdistrict")||z.includes("subdist"):z.includes("village")||z.startsWith("vil"));});
-  return {code:ckey?o[ckey]:"",name:nkey?o[nkey]:""};
+  const keys=Object.keys(o||{}), nk=keys.find(k=>h.name.includes(norm(k)))||keys.find(k=>h.name.some(t=>norm(k).includes(t)))||keys.find(k=>norm(k).includes("name"));
+  const ck=keys.find(k=>h.code.includes(norm(k)))||keys.find(k=>h.code.some(t=>norm(k).includes(t)))||keys.find(k=>{const z=norm(k);return z.includes("lgd")&&z.includes("code")||z.includes("code")&&(z.includes(level==="state"?"state":level==="district"?"district":level==="tehsil"?"subdistrict":"village")||z.startsWith(level==="district"?"dist":level==="tehsil"?"subdist":level==="village"?"vil":"state"));});
+  return {code:ck?o[ck]:"",name:nk?o[nk]:""};
  }).filter(x=>x.name!=null&&String(x.name).trim()&&x.code!=null&&String(x.code).trim());
 }
-function fill(id,list,placeholder){const e=$(id);e.replaceChildren(new Option(placeholder,""));const seen=new Set();list.forEach(x=>{const n=String(x.name).trim(),c=String(x.code);if(!n||seen.has(c))return;seen.add(c);const op=new Option(n,c);op.dataset.label=n;e.add(op);});e.add(new Option("सूची में नहीं है — नाम खुद लिखें","__manual__"));e.disabled=false;}
+function fill(id,list,placeholder){const e=$(id);e.replaceChildren(new Option(placeholder,""));const seen=new Set();list.forEach(x=>{const n=String(x.name).trim(),c=String(x.code);if(!n||!c||seen.has(c))return;seen.add(c);const op=new Option(n,c);op.dataset.label=n;e.add(op);});e.add(new Option("सूची में नहीं है — नाम खुद लिखें","__manual__"));e.disabled=false;}
 function val(id){return $(id)?.value||"";}
 function label(id,manualId){const e=$(id);return val(id)==="__manual__"?($(manualId)?.value||"").trim():(e?.selectedOptions?.[0]?.dataset?.label||"");}
 function note(t){if($("smpAddressNote"))$("smpAddressNote").textContent=t;}
@@ -3051,8 +3058,8 @@ function clearAfter(id){const ix=ids.indexOf(id);ids.slice(ix+1).forEach((x)=>re
 async function load(id,path,level,placeholder){reset(id,"सूची लोड हो रही है…");try{const list=mapRows(rows(await get(path)),level);fill(id,list,placeholder);if(!list.length)note("इस स्तर की सूची में रिकॉर्ड नहीं मिले। आप ‘सूची में नहीं है’ चुनकर नाम खुद लिख सकते हैं।");return !!list.length;}catch(e){fill(id,[],placeholder);note("सरकारी LGD सूची अभी नहीं खुली ("+e.message+")। इंटरनेट उपलब्ध होने पर फिर कोशिश करें या नाम खुद लिखें।");return false;}}
 async function init(){
  const st=$("smpState");if(!st||st.dataset.lgdReady)return;st.dataset.lgdReady="1";
- try{const list=mapRows(rows(await get("states")),"state");fill("smpState",list,"राज्य / केंद्रशासित प्रदेश चुनें");note("भारत की राज्य, जिला, तहसील और गाँव की LGD सूची लोड की जा रही है।");}catch(e){fill("smpState",[],"राज्य सूची उपलब्ध नहीं");note("सरकारी सूची सर्वर से कनेक्शन नहीं हुआ। इंटरनेट जाँचें या नाम खुद भरें।");}
- st.addEventListener("change",async()=>{clearAfter("smpState");manual("smpState","smpStateManual");if(!val("smpState")||val("smpState")==="__manual__")return;await load("smpDistrict","districts?state="+encodeURIComponent(val("smpState")),"district","जिला चुनें");});
+ try{const list=mapRows(rows(await get("states")),"state");fill("smpState",list,"राज्य / केंद्रशासित प्रदेश चुनें");note("भारत की राज्य, जिला, तहसील और गाँव की LGD सूची लोड की जा रही है।");}catch(e){fill("smpState",[],"राज्य सूची लोड नहीं हुई — फिर चुनें");const retry=new Option("↻ सरकारी सूची दोबारा लोड करें","__retry__");st.add(retry);note("राज्य सूची नहीं आई: "+e.message+"। इंटरनेट जाँचकर राज्य बॉक्स में दोबारा लोड चुनें।");}
+ st.addEventListener("change",async()=>{clearAfter("smpState");manual("smpState","smpStateManual");if(val("smpState")==="__retry__"){st.dataset.lgdReady="";init();return;}if(!val("smpState")||val("smpState")==="__manual__")return;await load("smpDistrict","districts?state="+encodeURIComponent(val("smpState")),"district","जिला चुनें");});
  $("smpDistrict").addEventListener("change",async()=>{clearAfter("smpDistrict");manual("smpDistrict","smpDistrictManual");if(!val("smpDistrict")||val("smpDistrict")==="__manual__")return;await load("smpTehsil","subdistricts?district="+encodeURIComponent(val("smpDistrict")),"tehsil","तहसील / उप-जिला चुनें");});
  $("smpTehsil").addEventListener("change",async()=>{clearAfter("smpTehsil");manual("smpTehsil","smpTehsilManual");if(!val("smpTehsil")||val("smpTehsil")==="__manual__")return;await load("smpVillage","villages?subdistrict="+encodeURIComponent(val("smpTehsil")),"village","गाँव चुनें");});
  $("smpVillage").addEventListener("change",()=>manual("smpVillage","smpVillageManual"));
