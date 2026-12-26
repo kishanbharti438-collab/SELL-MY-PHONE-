@@ -998,7 +998,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 import {
  getFirestore, collection, addDoc, getDocs, query, where,
- doc, getDoc, updateDoc, setDoc, serverTimestamp
+ doc, getDoc, updateDoc, setDoc, runTransaction, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -1364,6 +1364,7 @@ window.adminLogin=async function(){
   $("adminPanel").classList.remove("hidden");
   msg("adminMessage","लॉगिन सफल!");
   await loadRequests();
+   await smpLoadMarketplaceAdmin();
  }catch(e){msg("adminMessage","लॉगिन नहीं हुआ: "+e.message)}
 };
 
@@ -2020,7 +2021,20 @@ async function smpCompleteMarketplaceDeal(item,rate){
  const saleText=prompt("अंतिम बिक्री कीमत (₹) लिखें:");if(saleText===null)return;const sale=Number(saleText);if(!Number.isSafeInteger(sale)||sale<1||sale>1000000){alert("सही बिक्री कीमत लिखें।");return;}
  const commission=Math.round(sale*rate/100);
  if(!confirm("बिक्री ₹"+sale+" • कमीशन "+rate+"% = ₹"+commission+". डील पूरी दर्ज करें?"))return;
- try{const user=auth.currentUser;if(!user||user.email!==ADMIN_EMAIL)throw new Error("Admin अनुमति जरूरी है.");const listing=await getDoc(doc(db,"MarketplaceListings",item.listingId));if(!listing.exists())throw new Error("लिस्टिंग नहीं मिली।");await addDoc(collection(db,"MarketplaceCommissions"),{enquiryId:item.id,listingId:item.listingId,listingTitle:item.listingTitle||"",buyerUid:item.buyerUid,sellerUid:item.sellerUid,saleAmount:sale,commissionRate:rate,commissionAmount:commission,status:"due",createdAt:serverTimestamp(),createdBy:ADMIN_EMAIL});await updateDoc(doc(db,"BuyerEnquiries",item.id),{status:"completed",completedAt:serverTimestamp()});await updateDoc(doc(db,"MarketplaceListings",item.listingId),{status:"sold",soldAt:serverTimestamp()});alert("डील और कमीशन रिकॉर्ड सेव हो गया। कमीशन की वसूली अभी Admin द्वारा मैन्युअल दर्ज होगी।");smpLoadMarketplaceAdmin();}catch(e){alert("डील दर्ज नहीं हुई: "+e.message);}
+ try{
+   const user=auth.currentUser;if(!user||user.email!==ADMIN_EMAIL)throw new Error("Admin अनुमति जरूरी है.");
+   const enquiryRef=doc(db,"BuyerEnquiries",item.id),listingRef=doc(db,"MarketplaceListings",item.listingId),commissionRef=doc(db,"MarketplaceCommissions",item.id);
+   await runTransaction(db,async tx=>{
+    const [enquirySnap,listingSnap,commissionSnap]=await Promise.all([tx.get(enquiryRef),tx.get(listingRef),tx.get(commissionRef)]);
+    if(!enquirySnap.exists()||enquirySnap.data().status!=="accepted")throw new Error("यह खरीद रिक्वेस्ट अब पूरी करने योग्य नहीं है।");
+    if(!listingSnap.exists()||listingSnap.data().status!=="active")throw new Error("यह मोबाइल अब बिक्री के लिए उपलब्ध नहीं है।");
+    if(commissionSnap.exists())throw new Error("इस रिक्वेस्ट का कमीशन पहले से दर्ज है।");
+    tx.set(commissionRef,{enquiryId:item.id,listingId:item.listingId,listingTitle:item.listingTitle||"",buyerUid:item.buyerUid,sellerUid:item.sellerUid,saleAmount:sale,commissionRate:rate,commissionAmount:commission,status:"due",createdAt:serverTimestamp(),createdBy:ADMIN_EMAIL});
+    tx.update(enquiryRef,{status:"completed",completedAt:serverTimestamp()});
+    tx.update(listingRef,{status:"sold",soldAt:serverTimestamp()});
+   });
+   alert("डील और कमीशन रिकॉर्ड सेव हो गया। कमीशन की वसूली अभी Admin द्वारा मैन्युअल दर्ज होगी।");smpLoadMarketplaceAdmin();
+  }catch(e){alert("डील दर्ज नहीं हुई: "+e.message);}
 }
 $("marketSearch")?.addEventListener("input",()=>window.smpLoadMarketplace());
 $("marketCityFilter")?.addEventListener("input",()=>window.smpLoadMarketplace());
