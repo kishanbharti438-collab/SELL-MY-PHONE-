@@ -513,7 +513,7 @@ header{background:linear-gradient(115deg,#101b45 0%,#283b8f 55%,#087f8c 100%)!im
   <button type="button" class="instacash-resume" onclick="showPage('tests')">RESUME TEST</button>
   <button type="button" class="instacash-start" onclick="showPage('tests')">शुरू से टेस्ट करें</button>
  </section>
- <button type="button" class="instacash-promo" onclick="showPage('sellPage')"><span>दूसरा मोबाइल बेचना है? उसकी कीमत जानें।</span><b>➜</b></button>
+ <button type="button" class="instacash-promo" onclick="showPage('brandSelectPage');smpRenderBrands()"><span>दूसरा मोबाइल बेचना है? उसकी कीमत जानें।</span><b>➜</b></button>
  <button type="button" class="instacash-promo" onclick="showPage('myRequests')"><span>अपनी रिक्वेस्ट और टेस्ट रिपोर्ट देखें।</span><b>➜</b></button>
  <div class="home-v2-section-head"><div><small>आपकी जरूरत के लिए</small><h3>क्या करना चाहते हैं?</h3></div></div>
  <div class="home-v2-tiles" id="homeFeatureTiles">
@@ -694,6 +694,22 @@ header{background:linear-gradient(115deg,#101b45 0%,#283b8f 55%,#087f8c 100%)!im
 </div>
 </section>
 
+
+
+<section id="brandSelectPage" class="page hidden smp-picker-page">
+ <div class="smp-picker-head"><button type="button" class="smp-back" onclick="showPage('customer')">←</button><span>Sell Another</span><span class="smp-head-spacer"></span></div>
+ <div class="smp-picker-label"><strong>Brand</strong><span>⌕</span></div>
+ <div class="smp-picker-search"><input id="smpBrandSearch" type="search" placeholder="Search mobile company..." oninput="smpFilterBrands()"></div>
+ <div id="smpBrandGrid" class="smp-brand-grid"></div>
+ <p class="smp-picker-help">अपनी मोबाइल कंपनी चुनें। अगली स्क्रीन पर उस कंपनी के मॉडल मिलेंगे।</p>
+</section>
+<section id="modelSelectPage" class="page hidden smp-picker-page">
+ <div class="smp-picker-head"><button type="button" class="smp-back" onclick="showPage('brandSelectPage')">←</button><span id="smpModelPageTitle">Select Model</span><span class="smp-head-spacer"></span></div>
+ <div class="smp-picker-label"><strong id="smpModelBrandLabel">Models</strong><span>⌕</span></div>
+ <div class="smp-picker-search"><input id="smpModelSearch" type="search" placeholder="Search mobile model..." oninput="smpFilterModels()"></div>
+ <div id="smpModelGrid" class="smp-model-grid"></div>
+ <button type="button" class="smp-manual-model" onclick="smpChooseManualModel()">मेरा मॉडल सूची में नहीं है? खुद लिखें</button>
+</section>
 
 <section id="myRequests" class="page hidden">
 <div class="card">
@@ -2675,6 +2691,112 @@ header{background:#087d43!important}
   window.smpOpenCurrentPhoneTests();
  },true);
  update();
+})();
+</script>
+
+<style id="smp-brand-picker-style-v1">
+.smp-picker-page{background:#f4f4f6;min-height:calc(100vh - 70px);padding-bottom:25px}
+.smp-picker-head{height:74px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 18px;font-size:22px;color:#4b4b4b;box-shadow:0 1px 3px #00000008}
+.smp-back{background:transparent!important;color:#777!important;font-size:34px!important;padding:5px 8px!important;box-shadow:none!important}
+.smp-head-spacer{width:42px}
+.smp-picker-label{display:flex;align-items:center;justify-content:space-between;padding:28px 20px 20px;color:#4b4b4b;font-size:22px}
+.smp-picker-label span{width:44px;height:44px;border:2px solid #ddd;border-radius:50%;display:grid;place-items:center;font-size:28px;color:#777}
+.smp-picker-search{padding:0 14px 14px}
+.smp-picker-search input{width:100%;border:1px solid #e2e2e2;background:#fff;border-radius:10px;padding:12px 15px;font-size:15px}
+.smp-brand-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;background:#eee}
+.smp-brand-tile{min-height:150px;background:#fff;border:0;border-radius:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:9px;padding:14px 6px;color:#252525;box-shadow:none}
+.smp-brand-tile img{width:min(76%,112px);height:62px;object-fit:contain}
+.smp-brand-tile strong{font-size:14px;font-weight:750}
+.smp-picker-help{padding:15px 16px;color:#777;font-size:12px;text-align:center}
+.smp-model-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 12px}
+.smp-model-tile{background:#fff;color:#3f3f3f;border:1px solid #e7e7e7;border-radius:12px;min-height:112px;display:flex;align-items:center;gap:11px;text-align:left;padding:13px;box-shadow:0 2px 5px #00000008}
+.smp-model-tile img{width:38px;height:45px;object-fit:contain}
+.smp-model-tile .smp-model-phone{font-size:29px}
+.smp-model-tile strong{font-size:13px;line-height:1.35}
+.smp-model-tile small{display:block;color:#888;font-size:10px;margin-top:4px}
+.smp-manual-model{display:block;margin:17px 14px;width:calc(100% - 28px);background:#fff!important;color:#188b49!important;border:1px solid #d9e9df!important;box-shadow:none!important}
+@media(max-width:420px){.smp-brand-tile{min-height:126px}.smp-brand-tile img{height:52px}.smp-model-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+
+<script id="smp-brand-picker-logic-v1">
+(function(){
+ const brands=[
+  ["Apple","apple","#111111"],["Samsung","samsung","#1428a0"],["Xiaomi","xiaomi","#ff6900"],["OnePlus","oneplus","#f00000"],["Google","google","#4285f4"],["Motorola","motorola","#111111"],["OPPO","oppo","#168c62"],["Vivo","vivo","#1675c0"],["Micromax","micromax","#e47b35"],["TECNO","tecno","#087bb5"],["Infinix","infinix","#111111"],["realme","realme","#f5c400"],["POCO","poco","#ffdf00"],["HONOR","honor","#111111"],["Nothing","nothing","#555555"],["Nokia","nokia","#124191"],["Lava","lava","#e52b35"],["ASUS","asus","#111111"],["Sony","sony","#111111"],["Huawei","huawei","#d71920"],["Redmi","xiaomi","#ff6900"]
+ ];
+ const models={
+  Apple:["iPhone 17 Pro Max","iPhone 17 Pro","iPhone 17","iPhone 16 Pro Max","iPhone 16 Pro","iPhone 16","iPhone 15 Pro Max","iPhone 15 Pro","iPhone 15","iPhone 14 Pro","iPhone 14","iPhone 13","iPhone 12","iPhone 11","iPhone SE"],
+  Samsung:["Galaxy S25 Ultra","Galaxy S25+","Galaxy S25","Galaxy S24 Ultra","Galaxy S24","Galaxy S23 Ultra","Galaxy A56","Galaxy A36","Galaxy A55","Galaxy A35","Galaxy A15","Galaxy M55","Galaxy M35","Galaxy F55","Galaxy Z Fold6","Galaxy Z Flip6"],
+  Xiaomi:["Xiaomi 15 Ultra","Xiaomi 15","Xiaomi 14","Redmi Note 14 Pro+","Redmi Note 14 Pro","Redmi Note 14","Redmi Note 13 Pro+","Redmi Note 13 Pro","Redmi Note 13","Redmi 13C","Redmi 12","Redmi A4","Mi 11X"],
+  Redmi:["Redmi Note 14 Pro+","Redmi Note 14 Pro","Redmi Note 14","Redmi Note 13 Pro+","Redmi Note 13 Pro","Redmi Note 13","Redmi 13 5G","Redmi 13C","Redmi 12 5G","Redmi A4","Redmi A3"],
+  OnePlus:["OnePlus 13","OnePlus 13R","OnePlus 12","OnePlus 12R","OnePlus 11","OnePlus Nord 5","OnePlus Nord 4","OnePlus Nord CE4","OnePlus Nord CE3 Lite","OnePlus Open"],
+  Google:["Pixel 9 Pro XL","Pixel 9 Pro","Pixel 9","Pixel 8 Pro","Pixel 8","Pixel 8a","Pixel 7 Pro","Pixel 7a","Pixel 7","Pixel 6a"],
+  Motorola:["Edge 60 Pro","Edge 60 Fusion","Edge 50 Pro","Edge 50 Fusion","Edge 40 Neo","Moto G85","Moto G75","Moto G64","Moto G54","Moto G34","Razr 50"],
+  OPPO:["Find X8 Pro","Find X8","Reno 13 Pro","Reno 13","Reno 12 Pro","Reno 12","F27 Pro+","F27 Pro","F25 Pro","A5 Pro","A3 Pro","A3x"],
+  Vivo:["X200 Pro","X200","V40 Pro","V40","V30 Pro","V30","T4x","T3 Ultra","T3 Pro","T3","Y300","Y200","Y100"],
+  Micromax:["IN Note 2","IN 2C","IN 2B","IN 1","IN Note 1","Canvas Infinity"],
+  TECNO:["Phantom V Fold2","Phantom V Flip2","Camon 40 Pro","Camon 30","Pova 6 Pro","Pova 6 Neo","Spark 30 Pro","Spark 30C","Pop 9"],
+  Infinix:["Zero 40","Zero 30","Note 50 Pro","Note 40 Pro","Note 40","GT 20 Pro","Hot 50 Pro+","Hot 50","Hot 40i","Smart 9"],
+  realme:["GT 7 Pro","GT 6","P3 Pro","P3x","12 Pro+","12 Pro","12x","13+ 5G","Narzo 70 Pro","Narzo 70x","C75","C65"],
+  POCO:["F7 Ultra","F7 Pro","F6","F6 Pro","X7 Pro","X7","X6 Pro","X6","M7 Pro 5G","M6 Plus","C75"],
+  HONOR:["Magic7 Pro","Magic6 Pro","200 Pro","200","90","X9c","X9b","X7c","X6b"],
+  Nothing:["Phone (3)","Phone (2a) Plus","Phone (2a)","Phone (2)","Phone (1)","CMF Phone 2 Pro","CMF Phone 1"],
+  Nokia:["G42 5G","G22","C32","C22","C31","X30 5G","G60 5G","5.4"],
+  Lava:["Agni 3","Agni 2","Blaze Curve 5G","Blaze X","Blaze 5G","Yuva 5G","Storm 5G"],
+  ASUS:["ROG Phone 9","ROG Phone 8","Zenfone 11 Ultra","Zenfone 10"],
+  Sony:["Xperia 1 VI","Xperia 5 V","Xperia 10 VI"],
+  Huawei:["Pura 70 Pro","P60 Pro","Mate 50 Pro","Nova 12"]
+ };
+ let selectedBrand="";
+ function logoUrl(slug,color){return "https://cdn.simpleicons.org/"+slug+"/"+color.replace("#","");}
+ window.smpRenderBrands=function(){
+  const grid=document.getElementById("smpBrandGrid");if(!grid)return;
+  grid.innerHTML="";
+  brands.forEach(([name,slug,color])=>{
+   const b=document.createElement("button");b.type="button";b.className="smp-brand-tile";b.dataset.brand=name.toLowerCase();
+   const img=document.createElement("img");img.alt=name+" logo";img.loading="lazy";img.src=logoUrl(slug,color);img.onerror=function(){this.style.display="none";};
+   const label=document.createElement("strong");label.textContent=name;
+   b.append(img,label);b.addEventListener("click",()=>window.smpOpenBrandModels(name));grid.appendChild(b);
+  });
+  const search=document.getElementById("smpBrandSearch");if(search)search.value="";
+ };
+ window.smpFilterBrands=function(){
+  const q=(document.getElementById("smpBrandSearch")?.value||"").toLowerCase();
+  document.querySelectorAll(".smp-brand-tile").forEach(el=>el.hidden=!el.dataset.brand.includes(q));
+ };
+ window.smpOpenBrandModels=function(name){
+  selectedBrand=name;
+  document.getElementById("smpModelPageTitle").textContent=name+" Models";
+  document.getElementById("smpModelBrandLabel").textContent=name+" मोबाइल मॉडल";
+  document.getElementById("smpModelSearch").value="";
+  window.smpRenderModels();window.showPage("modelSelectPage");
+ };
+ window.smpRenderModels=function(){
+  const grid=document.getElementById("smpModelGrid");if(!grid)return;
+  grid.innerHTML="";
+  (models[selectedBrand]||[]).forEach(model=>{
+   const b=document.createElement("button");b.type="button";b.className="smp-model-tile";b.dataset.model=model.toLowerCase();
+   const icon=document.createElement("span");icon.className="smp-model-phone";icon.textContent="📱";
+   const wrap=document.createElement("span");const name=document.createElement("strong");name.textContent=model;
+   const sub=document.createElement("small");sub.textContent=selectedBrand+" • मॉडल चुनें";wrap.append(name,sub);b.append(icon,wrap);
+   b.addEventListener("click",()=>window.smpSelectPhoneModel(model));grid.appendChild(b);
+  });
+ };
+ window.smpFilterModels=function(){
+  const q=(document.getElementById("smpModelSearch")?.value||"").toLowerCase();
+  document.querySelectorAll(".smp-model-tile").forEach(el=>el.hidden=!el.dataset.model.includes(q));
+ };
+ window.smpSelectPhoneModel=function(model){
+  const company=document.getElementById("company"),field=document.getElementById("model");
+  if(company){let opt=[...company.options].find(o=>o.text.trim().toLowerCase()===selectedBrand.toLowerCase());if(!opt){opt=document.createElement("option");opt.text=selectedBrand;company.add(opt);}company.value=opt.value||opt.text;}
+  if(field)field.value=model;window.showPage("sellPage");
+  setTimeout(()=>{const f=document.getElementById("name");if(f)f.focus({preventScroll:true});},100);
+ };
+ window.smpChooseManualModel=function(){
+  const field=document.getElementById("model"),company=document.getElementById("company");
+  if(company){let opt=[...company.options].find(o=>o.text.trim().toLowerCase()===selectedBrand.toLowerCase());if(!opt){opt=document.createElement("option");opt.text=selectedBrand;company.add(opt);}company.value=opt.value||opt.text;}
+  if(field)field.value="";window.showPage("sellPage");setTimeout(()=>field?.focus({preventScroll:true}),120);
+ };
+ document.addEventListener("DOMContentLoaded",window.smpRenderBrands);
 })();
 </script>
 </body>
