@@ -714,7 +714,7 @@ header{background:linear-gradient(115deg,#101b45 0%,#283b8f 55%,#087f8c 100%)!im
 
 <section id="tests" class="page hidden">
  <div class="test-page-head">
-  <div class="test-page-brand"><span class="test-page-logo">📱</span><div><strong>Mobile Feature Test</strong><small>अपने फोन के फीचर्स जाँचें</small></div></div>
+  <div class="test-page-brand"><span class="test-page-logo">📱</span><div><strong id="smpDetectedPhoneTitle">इस मोबाइल की जाँच</strong><small id="smpDetectedPhoneModel">इसी फोन के उपलब्ध फीचर्स जाँचें</small></div></div>
   <span class="test-live-pill">● TEST CENTER</span>
  </div>
  <button type="button" id="guidedTestLaunch" onclick="startGuidedTest()">▶ पूरी मोबाइल जाँच शुरू करें</button>
@@ -2619,5 +2619,63 @@ header{background:#087d43!important}
 }
 </style>
 
+<style id="smp-current-device-test-v1">
+#smpDetectedPhoneTitle{display:block;color:#17385e;font-size:17px;font-weight:850}
+#smpDetectedPhoneModel{display:block;color:#64748b;font-size:12px;margin-top:4px}
+#guidedTestLaunch{letter-spacing:.1px}
+</style>
+<script id="smp-current-device-detection-v1">
+(function(){
+ function cleanModel(v){return String(v||"").replace(/[<>]/g,"").replace(/\s+/g," ").trim().slice(0,70)}
+ function getModel(){
+  const ua=navigator.userAgent||"";
+  const ch=navigator.userAgentData;
+  let model=cleanModel(ch&&ch.model);
+  if(!model){
+   const android=ua.match(/Android[^;)]*;\s*([^;)]+?)(?:\s+Build\/[^;)]+)?\s*[;)]/i);
+   if(android){const candidate=cleanModel(android[1]);if(candidate&&!/^(k|wv|mobile|linux|android)$/i.test(candidate))model=candidate;}
+  }
+  const brand=cleanModel(ch&&ch.brands&&ch.brands.map(x=>x.brand).filter(x=>!/Chrom|Google/i.test(x)).join(" "));
+  if(model)return model;
+  if(/Android/i.test(ua))return "Android फोन (मॉडल ब्राउज़र ने छिपाया है)";
+  if(/iPhone/i.test(ua))return "Apple iPhone";
+  if(/iPad/i.test(ua))return "Apple iPad";
+  return cleanModel(navigator.platform)||"यह डिवाइस";
+ }
+ function update(){
+  const model=getModel();
+  const title=document.getElementById("smpDetectedPhoneTitle");
+  const sub=document.getElementById("smpDetectedPhoneModel");
+  if(title)title.textContent="इस मोबाइल की जाँच";
+  if(sub)sub.textContent=model+" • इसी डिवाइस पर उपलब्ध टेस्ट";
+  const info=document.getElementById("deviceInfoResult");
+  if(info&&!info.dataset.smpModelAdded){
+   const observer=new MutationObserver(()=>{
+    if(info.textContent&&info.textContent!=="अभी जाँच नहीं हुई।"){
+     info.textContent=info.textContent.replace(/डिवाइस: [^|]+/,"डिवाइस: "+model);
+    }
+   });
+   observer.observe(info,{childList:true,characterData:true,subtree:true});
+   info.dataset.smpModelAdded="1";
+  }
+ }
+ window.smpGetCurrentDeviceModel=getModel;
+ window.smpOpenCurrentPhoneTests=function(){
+  update();
+  if(typeof window.showPage==="function")window.showPage("tests");
+  else document.getElementById("tests")?.classList.remove("hidden");
+  setTimeout(update,100);
+ };
+ document.addEventListener("DOMContentLoaded",update);
+ document.addEventListener("click",function(e){
+  const b=e.target.closest(".instacash-resume");
+  if(!b)return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  window.smpOpenCurrentPhoneTests();
+ },true);
+ update();
+})();
+</script>
 </body>
 </html>
