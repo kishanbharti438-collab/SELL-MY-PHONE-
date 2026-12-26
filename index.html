@@ -471,7 +471,7 @@ header{background:linear-gradient(115deg,#101b45 0%,#283b8f 55%,#087f8c 100%)!im
   <div class="splash-brand">SELL <span>MY PHONE</span></div>
   <div class="splash-tagline">SMART • SIMPLE • SAFE</div>
   <div class="splash-loader"><span></span></div><small>ऐप शुरू हो रहा है…</small>
-  <div class="splash-credit">Created &amp; Managed by K.K. HINDUSTHANI</div>
+  <div class="splash-credit">Created &amp; Managed by Bhumi Pandit</div>
  </div>
 </div>
 <div id="welcomeScreen" role="dialog" aria-label="Sell My Phone welcome">
@@ -479,7 +479,7 @@ header{background:linear-gradient(115deg,#101b45 0%,#283b8f 55%,#087f8c 100%)!im
   <img class="welcome-logo" src="./icon.png.png" alt="Sell My Phone logo">
   <div class="welcome-eyebrow">WELCOME TO</div>
   <h1 class="welcome-title">SELL MY PHONE</h1>
-  <div class="welcome-creator">Create by K.K.HINDUSTHANI</div>
+  <div class="welcome-creator">Create by Bhumi Pandit</div>
   <p class="welcome-hindi">Sell my phone app में आपका स्वागत है</p>
   <p class="welcome-copy">पुराना मोबाइल बेचें, उसकी जाँच करें और आसान तरीके से अपनी रिक्वेस्ट भेजें।</p>
   <button class="welcome-enter" type="button" onclick="enterSellMyPhone()">आगे बढ़ें →</button>
@@ -492,7 +492,7 @@ header{background:linear-gradient(115deg,#101b45 0%,#283b8f 55%,#087f8c 100%)!im
 </div>
 
 <header>
-<div class="brand-wrap"><img src="./icon.png.png" alt="Sell My Phone लोगो"><div><h1>SELL MY PHONE</h1><p>पुराना मोबाइल बेचें • सही ऑफर पाएँ • आसान प्रक्रिया</p><small class="creator-credit">Created &amp; Managed by K.K. HINDUSTHANI</small></div></div>
+<div class="brand-wrap"><img src="./icon.png.png" alt="Sell My Phone लोगो"><div><h1>SELL MY PHONE</h1><p>पुराना मोबाइल बेचें • सही ऑफर पाएँ • आसान प्रक्रिया</p><small class="creator-credit">Created &amp; Managed by Bhumi Pandit</small></div></div>
 </header>
 
 <nav aria-label="मुख्य मेन्यू">
@@ -902,7 +902,7 @@ header{background:linear-gradient(115deg,#101b45 0%,#283b8f 55%,#087f8c 100%)!im
 
 <section id="marketplacePage" class="page hidden"><div class="card"><h2>मोबाइल खरीदें और बेचें</h2><button onclick="smpMarketTab('list')">मोबाइल लिस्ट करें</button> <button onclick="smpMarketTab('browse')">मोबाइल देखें</button> <button onclick="smpMarketTab('enquiries')">मेरी Enquiry</button></div><div id="smpMarketListTab" class="card"><h2>विक्रेता फॉर्म</h2><form id="smpSellerListingForm"><label>नाम</label><input id="smpSellerName" required maxlength="60"><label>शहर</label><input id="smpSellerCity" required maxlength="60"><label>कंपनी</label><select id="smpSellerBrand"><option>Samsung</option><option>Redmi</option><option>Realme</option><option>Vivo</option><option>Oppo</option><option>Apple</option><option>OnePlus</option><option>Motorola</option><option>अन्य</option></select><label>मॉडल</label><input id="smpSellerModel" required><label>RAM</label><select id="smpSellerRam"><option>4 GB</option><option>6 GB</option><option>8 GB</option><option>12 GB</option></select><label>Storage</label><select id="smpSellerStorage"><option>64 GB</option><option>128 GB</option><option>256 GB</option><option>512 GB</option></select><label>स्थिति</label><select id="smpSellerCondition"><option>अच्छी</option><option>बहुत अच्छी</option><option>सामान्य</option><option>खराब</option></select><label>कीमत ₹</label><input id="smpSellerPrice" type="number" min="1" max="1000000" required><label>जानकारी</label><textarea id="smpSellerDescription" maxlength="500"></textarea><label><input id="smpSellerOwnership" type="checkbox" required style="width:auto"> फोन बेचने का अधिकार मेरे पास है</label><button id="smpSellerSubmit">लिस्टिंग प्रकाशित करें</button></form><p id="smpSellerMessage"></p></div><div id="smpMarketBrowseTab" class="card hidden"><h2>बिक्री के मोबाइल</h2><button onclick="smpLoadListings()">रीफ्रेश</button><div id="smpListings"></div></div><div id="smpMarketEnquiriesTab" class="card hidden"><h2>Enquiry</h2><button onclick="smpLoadEnquiries()">रीफ्रेश</button><div id="smpEnquiries"></div></div></section></main>
 
-<footer>SELL MY PHONE • सुरक्षित और आसान मोबाइल बिक्री<br><span class="footer-creator">Created &amp; Managed by K.K. HINDUSTHANI</span><br><span class="footer-founder">Founder: Krishna Bihari Sharma</span><br><a href="./privacy-policy.html" style="color:#2563eb">गोपनीयता नीति (Privacy Policy)</a></footer>
+<footer>SELL MY PHONE • सुरक्षित और आसान मोबाइल बिक्री<br><span class="footer-creator">Created &amp; Managed by Bhumi Pandit</span><br><span class="footer-founder">Founder: Bhumi Pandit</span><br><a href="./privacy-policy.html" style="color:#2563eb">गोपनीयता नीति (Privacy Policy)</a></footer>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
@@ -2027,7 +2027,7 @@ window.searchHomePhone=function(event){
  function profile(){try{return JSON.parse(localStorage.getItem(profileKey)||"null")}catch(e){return null}}
  function showName(){const p=profile();const el=document.getElementById("customerWelcomeName");if(el)el.textContent=p&&p.name?"WELCOME, "+p.name.toUpperCase():"CUSTOMER ACCOUNT";}
  document.addEventListener("DOMContentLoaded",showName);window.addEventListener("storage",showName);
- window.smpAboutUs=function(){alert("SELL MY PHONE\\nपुराने मोबाइल बेचने और मोबाइल फीचर्स की जाँच करने का प्लेटफॉर्म।\\nCreated & Managed by K.K. HINDUSTHANI");};
+ window.smpAboutUs=function(){alert("SELL MY PHONE\\nपुराने मोबाइल बेचने और मोबाइल फीचर्स की जाँच करने का प्लेटफॉर्म।\\nCreated & Managed by Bhumi Pandit");};
  window.smpAboutDevice=function(){alert("ABOUT DEVICE\\nयहाँ मोबाइल मॉडल, RAM, Storage और उपलब्ध हार्डवेयर/सॉफ्टवेयर टेस्ट की जानकारी देखें। पूरी जाँच के लिए DIAGNOSIS MODE खोलें।");};
  window.smpShareApp=async function(){const data={title:"SELL MY PHONE",text:"SELL MY PHONE पर अपना पुराना मोबाइल बेचने की रिक्वेस्ट भेजें और फीचर्स जाँचें।",url:location.href};try{if(navigator.share)await navigator.share(data);else if(navigator.clipboard){await navigator.clipboard.writeText(data.url);alert("ऐप लिंक कॉपी हो गया।");}else alert(data.url);}catch(e){if(e.name!=="AbortError")alert("शेयर नहीं हो पाया। लिंक: "+data.url);}};
  window.smpMyAddress=function(){const p=profile()||{};const current=localStorage.getItem("smp_customer_address")||"";const value=prompt("अपना पूरा पिकअप पता लिखें:",current);if(value===null)return;if(!value.trim()){alert("पता खाली नहीं हो सकता।");return;}try{localStorage.setItem("smp_customer_address",value.trim());alert("पता इस डिवाइस में सेव हो गया।");}catch(e){alert("पता सेव नहीं हो पाया।");}};
