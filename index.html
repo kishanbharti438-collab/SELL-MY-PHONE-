@@ -463,6 +463,16 @@ header{background:linear-gradient(115deg,#101b45 0%,#283b8f 55%,#087f8c 100%)!im
 .smp-home-device-copy em{align-self:flex-start;margin-top:3px;padding:4px 9px;border-radius:20px;background:#e5f7ec;color:#16834a;font-size:10px;font-style:normal;font-weight:750}
 @media(max-width:370px){.smp-home-detected-device{gap:9px;padding:10px 7px}.smp-home-device-visual{transform:scale(.88);transform-origin:center;width:98px;flex-basis:98px}.smp-home-device-copy strong{font-size:15px}}
 </style>
+<style id="smp-address-test-gate-style">
+/* Test features stay hidden until the complete State-to-Village address is saved. */
+#tests.smp-address-locked .test-story-row,
+#tests.smp-address-locked .test-section-heading,
+#tests.smp-address-locked .test-grid,
+#tests.smp-address-locked .test-manual-card,
+#tests.smp-address-locked #manualTestCard,
+#tests.smp-address-locked .manual-check-row{display:none!important}
+#tests.smp-address-locked #smpTestLocation:after{content:"🔒 टेस्ट विकल्प खोलने के लिए पहले राज्य, जिला, तहसील, ब्लॉक और गाँव चुनकर ‘पता सेव करें’।";display:block;margin:10px 0 4px;padding:14px;border:1px dashed #d69e36;border-radius:12px;background:#fffbeb;color:#854d0e;font-size:13px;font-weight:750;line-height:1.6;text-align:center}
+</style>
 </head>
 <body>
 <div id="appSplash" aria-label="Sell My Phone ऐप शुरू हो रहा है">
@@ -2989,6 +2999,8 @@ const VILLAGE="https://api.dharun.dev/v1/lgd/";
 const $=id=>document.getElementById(id),cache=new Map();
 const ids=["smpState","smpDistrict","smpTehsil","smpBlock","smpVillage"];
 const manualIds=["smpStateManual","smpDistrictManual","smpTehsilManual","smpBlockManual","smpVillageManual"];
+function setTestOptionsLocked(locked){const page=$("tests");if(page)page.classList.toggle("smp-address-locked",!!locked);}
+setTestOptionsLocked(true);
 let addressSuccessTimer=null;function note(t){const n=$("smpAddressNote");if(!n)return;n.textContent=t;n.style.display="block";n.style.cssText="display:block;font-size:12px;color:#64748b;margin:0";}function showAddressSuccess(){const n=$("smpAddressSuccess");if(!n)return;if(addressSuccessTimer)clearTimeout(addressSuccessTimer);n.textContent="✓ आपका पूरा पता सफलतापूर्वक सेव हो गया है।";n.style.display="block";addressSuccessTimer=setTimeout(()=>{n.textContent="";n.style.display="none";addressSuccessTimer=null;},3500);}
 function reset(id,t){const e=$(id);if(e){e.replaceChildren(new Option(t,""));e.disabled=true;}}
 function toggleManual(id,mid){const e=$(id),m=$(mid);if(m)m.style.display=e&&e.value==="__manual__"?"block":"none";}
@@ -3028,15 +3040,15 @@ function init(){
  if(!state||!district||!tehsil||!block||!village||!save||state.dataset.lgdBound==="2")return;
  state.dataset.lgdBound="2";save.disabled=true;save.style.opacity=".55";save.style.cursor="not-allowed";save.textContent="पहले पाँचों विकल्प चुनें";
  ids.forEach(id=>$(id).addEventListener("change",updateSaveState));
- if(edit)edit.onclick=function(event){if(event){event.preventDefault();event.stopPropagation();}try{localStorage.removeItem("smp_selected_full_address");localStorage.removeItem("smp_selected_full_address_parts");}catch(_){}const label=$("smpSelectedCityLabel");if(label)label.textContent="राज्य से गाँव तक पता चुनें";lockAddress(false);save.textContent="पहले पाँचों विकल्प चुनें";save.style.background="#94a3b8";save.style.boxShadow="none";save.style.transform="none";note("पता एडिट करने के लिए पाँचों विकल्प दोबारा चुनें।",false);return false;};
+ if(edit)edit.onclick=function(event){if(event){event.preventDefault();event.stopPropagation();}try{localStorage.removeItem("smp_selected_full_address");localStorage.removeItem("smp_selected_full_address_parts");}catch(_){}const label=$("smpSelectedCityLabel");if(label)label.textContent="राज्य से गाँव तक पता चुनें";setTestOptionsLocked(true);lockAddress(false);save.textContent="पहले पाँचों विकल्प चुनें";save.style.background="#94a3b8";save.style.boxShadow="none";save.style.transform="none";note("पता एडिट करने के लिए पाँचों विकल्प दोबारा चुनें।",false);return false;};
  state.addEventListener("change",async()=>{clearAfter("smpState");toggleManual("smpState","smpStateManual");if(val("smpState")&&val("smpState")!=="__manual__"){await load("smpDistrict",LGD,"districts?state="+encodeURIComponent(val("smpState")),"district","जिला चुनें");}});
  district.addEventListener("change",async()=>{clearAfter("smpDistrict");toggleManual("smpDistrict","smpDistrictManual");if(val("smpDistrict")&&val("smpDistrict")!=="__manual__"){const d=encodeURIComponent(val("smpDistrict"));await Promise.all([load("smpTehsil",LGD,"subdistricts?district="+d,"tehsil","तहसील चुनें"),load("smpBlock",LGD,"blocks?district="+d,"block","ब्लॉक चुनें")]);}});
  tehsil.addEventListener("change",async()=>{clearAfter("smpTehsil");toggleManual("smpTehsil","smpTehsilManual");if(val("smpTehsil")&&val("smpTehsil")!=="__manual__")await load("smpVillage",VILLAGE,"villages?subdistrict="+encodeURIComponent(val("smpTehsil")),"village","गाँव चुनें");});
  block.addEventListener("change",()=>toggleManual("smpBlock","smpBlockManual"));
  village.addEventListener("change",()=>toggleManual("smpVillage","smpVillageManual"));
  manualIds.forEach((mid,i)=>{const e=$(mid);if(e)e.addEventListener("input",()=>{});});
- save.onclick=function(event){if(event){event.preventDefault();event.stopPropagation();}const names=["राज्य","जिला","तहसील","ब्लॉक","गाँव"];const parts=ids.map(id=>chosen(id));const missing=ids.map((id,i)=>validSelection(id)?null:names[i]).filter(Boolean);if(missing.length||parts.some(x=>!x)){save.disabled=true;save.setAttribute("aria-disabled","true");updateSaveState();note("रुकिए! पता सेव नहीं हुआ। पहले राज्य, जिला, तहसील, ब्लॉक और गाँव—पाँचों सूची से चुनें।",false);return false;}const address=parts.join(" • ");const label=$("smpSelectedCityLabel");if(label)label.textContent=address;const city=$("city");if(city){city.value=address;city.dispatchEvent(new Event("input",{bubbles:true}));city.dispatchEvent(new Event("change",{bubbles:true}));}try{localStorage.setItem("smp_selected_full_address",address);localStorage.setItem("smp_selected_full_address_parts",JSON.stringify(parts));}catch(err){note("इस फोन में पता सेव नहीं हो पाया: "+(err.message||"स्टोरेज अनुमति जाँचें"));return false;}showAddressSuccess();save.textContent="✓ पता सेव हो गया";save.style.background="#15803d";save.style.boxShadow="0 0 0 3px rgba(34,197,94,.22)";save.style.transform="scale(1.01)";save.disabled=true;save.style.opacity="1";lockAddress(true);return false;};
- try{const saved=localStorage.getItem("smp_selected_full_address");if(saved){if($("smpSelectedCityLabel"))$("smpSelectedCityLabel").textContent=saved;lockAddress(true);}}catch(_){}
+ save.onclick=function(event){if(event){event.preventDefault();event.stopPropagation();}const names=["राज्य","जिला","तहसील","ब्लॉक","गाँव"];const parts=ids.map(id=>chosen(id));const missing=ids.map((id,i)=>validSelection(id)?null:names[i]).filter(Boolean);if(missing.length||parts.some(x=>!x)){save.disabled=true;save.setAttribute("aria-disabled","true");updateSaveState();note("रुकिए! पता सेव नहीं हुआ। पहले राज्य, जिला, तहसील, ब्लॉक और गाँव—पाँचों सूची से चुनें।",false);return false;}const address=parts.join(" • ");const label=$("smpSelectedCityLabel");if(label)label.textContent=address;const city=$("city");if(city){city.value=address;city.dispatchEvent(new Event("input",{bubbles:true}));city.dispatchEvent(new Event("change",{bubbles:true}));}try{localStorage.setItem("smp_selected_full_address",address);localStorage.setItem("smp_selected_full_address_parts",JSON.stringify(parts));}catch(err){note("इस फोन में पता सेव नहीं हो पाया: "+(err.message||"स्टोरेज अनुमति जाँचें"));return false;}showAddressSuccess();save.textContent="✓ पता सेव हो गया";save.style.background="#15803d";save.style.boxShadow="0 0 0 3px rgba(34,197,94,.22)";save.style.transform="scale(1.01)";save.disabled=true;save.style.opacity="1";lockAddress(true);setTestOptionsLocked(false);return false;};
+ try{const saved=localStorage.getItem("smp_selected_full_address");let savedParts=[];try{savedParts=JSON.parse(localStorage.getItem("smp_selected_full_address_parts")||"[]");}catch(_){}if(saved&&Array.isArray(savedParts)&&savedParts.length===5&&savedParts.every(Boolean)){if($("smpSelectedCityLabel"))$("smpSelectedCityLabel").textContent=saved;lockAddress(true);setTestOptionsLocked(false);}else{setTestOptionsLocked(true);}}catch(_){}
  load("smpState",LGD,"states","state","राज्य / केंद्रशासित प्रदेश चुनें");
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
