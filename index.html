@@ -2452,5 +2452,27 @@ nav button,.mobile-bottom-nav button{touch-action:manipulation}
 .home-v2-copy{position:relative;z-index:2}.home-v2-copy h2{color:#fff!important;font-size:clamp(27px,5vw,42px)!important;line-height:1.12!important;margin:15px 0 10px!important}.home-v2-copy h2 em{color:#ffd36e!important;font-style:normal}.home-v2-copy p{color:#e2eaff!important;line-height:1.7!important}.home-v2-device{min-height:225px!important}.home-v2-phone{width:132px!important;height:225px!important}.home-v2-screen{height:100%!important}.home-v2-tile{cursor:pointer!important}.home-v2-tile:hover{transform:translateY(-2px);box-shadow:0 12px 25px #172b5b16}
 @media(max-width:620px){.home-v2-hero{grid-template-columns:minmax(0,1fr) 82px!important;padding:20px 14px!important;border-radius:21px!important}.home-v2-copy h2{font-size:25px!important}.home-v2-device{min-height:155px!important}.home-v2-phone{width:79px!important;height:143px!important}.home-v2-tiles{grid-template-columns:repeat(2,minmax(0,1fr))!important}.home-v2-tile{min-height:142px!important}.home-v2-trust{font-size:9px!important;gap:7px 9px!important}}
 </style>
+
+<style id="smp-mobile-fixed-layout-v45">
+/* Mobile stability: prevent accidental layout shifts while preserving intentional scrolling and test gestures. */
+html,body{width:100%;max-width:100%;overflow-x:clip;overscroll-behavior-x:none;scroll-behavior:auto!important}
+body{position:relative;min-height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-anchor:none}
+*,*::before,*::after{scroll-behavior:auto!important}
+.page,.page>*{animation:none!important;transition:none!important;scroll-margin-top:12px}
+.page,.home-v2,.home-v2-tiles,.insta-stories,.test-story-row{overflow-anchor:none}
+button,a,[role="button"]{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:active,.home-v2-tile:active,.insta-shortcut:active{transform:none!important}
+@media(max-width:680px){
+  main{width:100%;max-width:100%;min-width:0}
+  .mobile-bottom-nav{left:0!important;right:0!important;bottom:0!important;width:100%!important;transform:none!important}
+  .mobile-bottom-nav button{min-width:0;touch-action:manipulation}
+  header,main,footer{overflow-wrap:anywhere}
+}
+#testFullscreen{overscroll-behavior:contain}
+#testFullscreen .test-full-body{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#testFullscreen #smpTouchCoverage{touch-action:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+
 </body>
 </html>
