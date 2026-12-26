@@ -963,7 +963,8 @@ const $ = id => document.getElementById(id);
 const msg = (id,text) => $(id).textContent = text;
 
 window.showPage = function(id){
- // Profile setup is optional; allow direct navigation to app pages.\n document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
+ // Profile setup is optional; allow direct navigation to app pages.
+ document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
  const page=$(id);
  if(!page)return;
  page.classList.remove("hidden");
