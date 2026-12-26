@@ -862,7 +862,7 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 let smpRecaptchaVerifier=null, smpPhoneConfirmation=null;
 window.smpSendLoginOtp=async function(digits){
- if(!/^[6-9]\\d{9}$/.test(digits))throw new Error("सही 10 अंकों का मोबाइल नंबर लिखें।");
+ if(!/^[6-9]\d{9}$/.test(digits))throw new Error("सही 10 अंकों का मोबाइल नंबर लिखें।");
  if(!auth.currentUser)await ensureGuestSession();
  if(!smpRecaptchaVerifier)smpRecaptchaVerifier=new RecaptchaVerifier(auth,"smpRecaptcha",{size:"invisible"});
  const phoneNumber="+91"+digits;
@@ -871,7 +871,7 @@ window.smpSendLoginOtp=async function(digits){
 };
 window.smpVerifyLoginOtp=async function(code){
  if(!smpPhoneConfirmation)throw new Error("पहले OTP भेजें।");
- if(!/^\\d{6}$/.test(code))throw new Error("6 अंकों का OTP लिखें।");
+ if(!/^\d{6}$/.test(code))throw new Error("6 अंकों का OTP लिखें।");
  const result=await smpPhoneConfirmation.confirm(code);smpPhoneConfirmation=null;return result.user;
 };
 const supabaseConfigured = SUPABASE_URL.startsWith("https://") && SUPABASE_PUBLISHABLE_KEY.length > 20;
