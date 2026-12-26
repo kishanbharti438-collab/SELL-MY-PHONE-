@@ -446,6 +446,23 @@ header{background:linear-gradient(115deg,#101b45 0%,#283b8f 55%,#087f8c 100%)!im
 .smp-entry-profile .profile-gate-brand{margin-bottom:6px}
 .smp-entry-profile .profile-gate-note{line-height:1.5}
 </style>
+<style id="smp-home-detected-device-style-v1">
+.smp-home-detected-device{display:flex;align-items:center;justify-content:center;gap:17px;min-height:145px;margin:8px 0 17px;padding:14px 12px;border:1px solid #e8edf0;border-radius:15px;background:linear-gradient(115deg,#f6fbff,#f8fff9);text-align:left}
+.smp-home-device-visual{position:relative;width:112px;height:118px;flex:0 0 112px}
+.smp-home-device-back{position:absolute;left:5px;top:8px;width:57px;height:103px;border:2px solid #c7d2dc;border-radius:12px;background:linear-gradient(145deg,#dce9f0,#a9c4d4);box-shadow:0 4px 10px #172b4518}
+.smp-home-camera{position:absolute;left:7px;top:8px;width:15px;height:15px;border:3px solid #25384a;border-radius:50%;background:#111}
+.smp-home-camera.second{top:28px}
+.smp-home-device-back b{position:absolute;bottom:12px;left:0;right:0;text-align:center;font-size:7px;color:#41566a;letter-spacing:.5px}
+.smp-home-device-front{position:absolute;right:5px;top:1px;width:58px;height:113px;border:3px solid #263442;border-radius:13px;background:linear-gradient(155deg,#d9f6ef,#fff 48%,#d8e8ff);box-shadow:0 5px 12px #172b4526;display:grid;place-items:center}
+.smp-home-device-front>span{position:absolute;top:3px;width:16px;height:5px;border-radius:0 0 5px 5px;background:#263442}
+.smp-home-device-front i{font-style:normal;text-align:center;font-size:8px;line-height:1.5;font-weight:900;color:#087d70}
+.smp-home-device-copy{min-width:0;display:flex;flex-direction:column;gap:5px}
+.smp-home-device-copy small{font-size:11px;color:#77838e}
+.smp-home-device-copy strong{font-size:17px;line-height:1.3;color:#17385e;overflow-wrap:anywhere}
+.smp-home-device-copy span{font-size:12px;color:#596979;overflow-wrap:anywhere}
+.smp-home-device-copy em{align-self:flex-start;margin-top:3px;padding:4px 9px;border-radius:20px;background:#e5f7ec;color:#16834a;font-size:10px;font-style:normal;font-weight:750}
+@media(max-width:370px){.smp-home-detected-device{gap:9px;padding:10px 7px}.smp-home-device-visual{transform:scale(.88);transform-origin:center;width:98px;flex-basis:98px}.smp-home-device-copy strong{font-size:15px}}
+</style>
 </head>
 <body>
 <div id="appSplash" aria-label="Sell My Phone ऐप शुरू हो रहा है">
@@ -538,6 +555,10 @@ header{background:linear-gradient(115deg,#101b45 0%,#283b8f 55%,#087f8c 100%)!im
   <div class="instacash-device-art" aria-hidden="true"><div class="instacash-phone"><div class="instacash-phone-screen"><span>SELL</span><b>MY PHONE</b><i>✓</i></div></div></div>
   <h2>अपने मोबाइल की जाँच करें</h2>
   <p>टेस्ट पूरा करें, अपने फोन की जानकारी देखें और बेचने की रिक्वेस्ट आगे बढ़ाएँ।</p>
+  <div class="smp-home-detected-device" id="smpHomeDetectedDevice" aria-live="polite">
+   <div class="smp-home-device-visual" aria-hidden="true"><div class="smp-home-device-back"><span class="smp-home-camera"></span><span class="smp-home-camera second"></span><b id="smpHomeDeviceBrandMark">PHONE</b></div><div class="smp-home-device-front"><span></span><i>SELL<br>MY PHONE</i></div></div>
+   <div class="smp-home-device-copy"><small>आपका अभी इस्तेमाल हो रहा मोबाइल</small><strong id="smpHomeDeviceBrand">डिवाइस पहचान रहे हैं…</strong><span id="smpHomeDeviceModel">ब्राउज़र से उपलब्ध जानकारी पढ़ी जा रही है</span><em id="smpHomeDeviceStatus">डिवाइस स्कैन</em></div>
+  </div>
   <button type="button" class="instacash-resume" onclick="showPage('tests')">RESUME TEST</button>
   <button type="button" class="instacash-start" onclick="showPage('tests')">शुरू से टेस्ट करें</button>
  </section>
@@ -2881,6 +2902,81 @@ header{background:#087d43!important}
  }
  document.addEventListener("DOMContentLoaded",loadProfile);
  loadProfile();
+})();
+</script>
+<script id="smp-home-device-auto-detect-v1">
+(function(){
+ const codeNames={
+  "RMX3710":{brand:"realme",model:"realme C55"},
+  "RMX3830":{brand:"realme",model:"realme C53"},
+  "RMX3760":{brand:"realme",model:"realme C67"},
+  "RMX3890":{brand:"realme",model:"realme 12 Pro+"},
+  "RMX3840":{brand:"realme",model:"realme 12 Pro"},
+  "RMX3700":{brand:"realme",model:"realme 11 Pro"},
+  "RMX3771":{brand:"realme",model:"realme 11 Pro+"},
+  "SM-A155":{brand:"Samsung",model:"Samsung Galaxy A15"},
+  "SM-A156":{brand:"Samsung",model:"Samsung Galaxy A15 5G"},
+  "SM-A055":{brand:"Samsung",model:"Samsung Galaxy A05"},
+  "SM-A057":{brand:"Samsung",model:"Samsung Galaxy A05s"},
+  "SM-A256":{brand:"Samsung",model:"Samsung Galaxy A25 5G"},
+  "SM-A356":{brand:"Samsung",model:"Samsung Galaxy A35 5G"},
+  "SM-A556":{brand:"Samsung",model:"Samsung Galaxy A55 5G"},
+  "M2101K":{brand:"Xiaomi",model:"Xiaomi Redmi Note 10"},
+  "M2007J":{brand:"Xiaomi",model:"Xiaomi Redmi Note 9 Pro 5G"},
+  "2201117":{brand:"Xiaomi",model:"Xiaomi Redmi Note 11"},
+  "2210131":{brand:"Xiaomi",model:"Xiaomi Redmi Note 12"},
+  "23021RA":{brand:"Xiaomi",model:"Xiaomi Redmi Note 12 5G"},
+  "2312DRA":{brand:"Xiaomi",model:"Xiaomi Redmi Note 13"}
+ };
+ function clean(v){return String(v||"").replace(/[<>]/g,"").replace(/\s+/g," ").trim().slice(0,80)}
+ function identify(raw){
+  const ua=clean(raw||navigator.userAgent), upper=ua.toUpperCase();
+  for(const code of Object.keys(codeNames)){if(upper.includes(code))return {...codeNames[code],code};}
+  let brand="आपका मोबाइल",model="";
+  if(/REALME|RMX/i.test(ua))brand="realme";
+  else if(/SAMSUNG|SM-[A-Z0-9]+/i.test(ua))brand="Samsung";
+  else if(/REDMI|XIAOMI|MI [0-9]|POCO/i.test(ua))brand=/POCO/i.test(ua)?"POCO":"Xiaomi";
+  else if(/ONEPLUS|ONE PLUS/i.test(ua))brand="OnePlus";
+  else if(/OPPO|CPH[0-9]/i.test(ua))brand="OPPO";
+  else if(/VIVO|V[0-9]{4}/i.test(ua))brand="vivo";
+  else if(/MOTOROLA|MOTO/i.test(ua))brand="Motorola";
+  else if(/INFINIX|X[0-9]{3,}/i.test(ua))brand="Infinix";
+  else if(/TECNO/i.test(ua))brand="TECNO";
+  else if(/PIXEL/i.test(ua))brand="Google Pixel";
+  else if(/IPHONE/i.test(ua))brand="Apple iPhone";
+  else if(/IPAD/i.test(ua))brand="Apple iPad";
+  const match=ua.match(/(?:RMX\d{4,}|SM-[A-Z0-9]+|CPH\d{3,}|V\d{4}|I\d{4}|M\d{4}[A-Z0-9]*|\d{2,3}[A-Z]{2,3}\d{2,})/i);
+  if(match)model=match[0].toUpperCase();
+  if(!model&&/Android/i.test(ua))model="Android डिवाइस";
+  if(!model&&/iPhone/i.test(ua))model="iPhone";
+  return {brand,model,code:model};
+ }
+ async function getInfo(){
+  let info=identify(navigator.userAgent);
+  try{
+   if(navigator.userAgentData?.getHighEntropyValues){
+    const h=await navigator.userAgentData.getHighEntropyValues(["model","platformVersion"]);
+    const high=clean(h.model);
+    if(high)info=identify(high);
+   }
+  }catch(e){}
+  return info;
+ }
+ function render(info){
+  const brand=document.getElementById("smpHomeDeviceBrand"),model=document.getElementById("smpHomeDeviceModel");
+  const mark=document.getElementById("smpHomeDeviceBrandMark"),status=document.getElementById("smpHomeDeviceStatus");
+  if(!brand||!model)return;
+  brand.textContent=info.brand||"आपका मोबाइल";
+  model.textContent=info.model?("मॉडल: "+info.model):"सटीक मॉडल ब्राउज़र ने साझा नहीं किया";
+  if(mark)mark.textContent=(info.brand||"PHONE").toUpperCase().slice(0,12);
+  if(status)status.textContent=info.model?"डिवाइस पहचाना गया":"सीमित पहचान";
+  const testsModel=document.getElementById("smpDetectedPhoneModel");
+  if(testsModel)testsModel.textContent=(info.brand||"आपका मोबाइल")+" "+(info.model||"")+" • इसी डिवाइस पर उपलब्ध टेस्ट";
+ }
+ async function start(){render(await getInfo());}
+ window.smpGetHomeDeviceInfo=getInfo;
+ document.addEventListener("DOMContentLoaded",start);
+ start();
 })();
 </script>
 </body>
