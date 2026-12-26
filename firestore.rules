@@ -110,5 +110,41 @@ service cloud.firestore {
 
       allow delete: if false;
     }
+    match /SellerListings/{listingId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(["sellerUid","sellerName","city","brand","model","ram","storage","condition","price","description","status","createdAt"])
+        && request.resource.data.sellerUid == request.auth.uid
+        && request.resource.data.sellerName is string && request.resource.data.sellerName.size() >= 2 && request.resource.data.sellerName.size() <= 60
+        && request.resource.data.city is string && request.resource.data.city.size() >= 2 && request.resource.data.city.size() <= 60
+        && request.resource.data.model is string && request.resource.data.model.size() >= 2 && request.resource.data.model.size() <= 80
+        && request.resource.data.price is number && request.resource.data.price > 0 && request.resource.data.price <= 1000000
+        && request.resource.data.description is string && request.resource.data.description.size() <= 500
+        && request.resource.data.status == "available" && request.resource.data.createdAt == request.time;
+      allow update: if request.auth != null && resource.data.sellerUid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["status"])
+        && request.resource.data.status == "sold";
+      allow delete: if false;
+    }
+    match /BuyerEnquiries/{enquiryId} {
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(["listingId","sellerUid","buyerUid","buyerName","buyerMobile","message","sellerReply","status","createdAt"])
+        && request.resource.data.buyerUid == request.auth.uid
+        && request.resource.data.sellerUid is string && request.resource.data.sellerUid != request.auth.uid
+        && request.resource.data.listingId is string
+        && exists(/databases/$(database)/documents/SellerListings/$(request.resource.data.listingId))
+        && get(/databases/$(database)/documents/SellerListings/$(request.resource.data.listingId)).data.sellerUid == request.resource.data.sellerUid
+        && request.resource.data.buyerName is string && request.resource.data.buyerName.size() >= 2 && request.resource.data.buyerName.size() <= 60
+        && request.resource.data.buyerMobile is string && request.resource.data.buyerMobile.matches("^[6-9][0-9]{9}$")
+        && request.resource.data.message is string && request.resource.data.message.size() >= 2 && request.resource.data.message.size() <= 500
+        && request.resource.data.sellerReply == "" && request.resource.data.status == "नई Enquiry"
+        && request.resource.data.createdAt == request.time;
+      allow read: if request.auth != null && (resource.data.buyerUid == request.auth.uid || resource.data.sellerUid == request.auth.uid);
+      allow update: if request.auth != null && resource.data.sellerUid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["sellerReply","status"])
+        && request.resource.data.sellerReply is string && request.resource.data.sellerReply.size() <= 500
+        && request.resource.data.status == "जवाब दिया";
+      allow delete: if false;
+    }
   }
 }
