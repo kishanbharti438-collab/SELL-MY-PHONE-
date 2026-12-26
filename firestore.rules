@@ -56,7 +56,7 @@ service cloud.firestore {
         || (request.auth != null
           && resource.data.sellerUid == request.auth.uid
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["status","details","price","condition","updatedAt"])
-          && request.resource.data.status in ["active","paused","pending"]);
+          && request.resource.data.status in ["paused","pending"]);
       allow delete: if isAdmin()
         || (request.auth != null && resource.data.sellerUid == request.auth.uid && resource.data.status in ["pending","rejected","paused"]);
     }
@@ -77,14 +77,17 @@ service cloud.firestore {
         && request.resource.data.message is string
         && request.resource.data.message.size() <= 500
         && request.resource.data.status == "pending"
-        && request.resource.data.createdAt == request.time;
+        && request.resource.data.createdAt == request.time
+        && exists(/databases/$(database)/documents/MarketplaceListings/$(request.resource.data.listingId))
+        && get(/databases/$(database)/documents/MarketplaceListings/$(request.resource.data.listingId)).data.sellerUid == request.resource.data.sellerUid
+        && get(/databases/$(database)/documents/MarketplaceListings/$(request.resource.data.listingId)).data.status == "active";
       allow read: if isAdmin()
         || (request.auth != null && (resource.data.buyerUid == request.auth.uid || resource.data.sellerUid == request.auth.uid));
       allow update: if isAdmin()
         || (request.auth != null
           && resource.data.sellerUid == request.auth.uid
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["status","sellerMobile","sellerName","updatedAt"])
-          && request.resource.data.status in ["accepted","rejected","completed"]
+          && request.resource.data.status in ["accepted","rejected"]
           && (request.resource.data.status != "accepted" || (request.resource.data.sellerMobile is string && request.resource.data.sellerMobile.matches("^[0-9]{10}$"))));
       allow delete: if isAdmin();
     }
