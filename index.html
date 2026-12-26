@@ -1897,9 +1897,10 @@ window.nfcTest=function(){
    if(message)message.textContent="प्रोफाइल इस फोन में सेव है और लॉक है।";
   }else{
    unlockProfile();btn.textContent="सेव करें और ऐप खोलें";
-   btn.disabled=!(first.value.trim()&&last.value.trim()&&validDob(dob.value));
+   // Save button stays active; validation runs only after the user taps Save.
+   btn.disabled=false;
   }
-  btn.style.opacity=btn.disabled?".55":"1";
+  btn.style.opacity="1";
  }
  function launch(){
   const p=readProfile();
@@ -2951,7 +2952,7 @@ header{background:#087d43!important}
   const firstField=document.getElementById("smpFirstName"),lastField=document.getElementById("smpLastName"),dobField=document.getElementById("smpDob"),submitBtn=form.querySelector("button[type=submit]");
   form.noValidate=true;
   function validMainDob(value){if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;const d=new Date(value+"T00:00:00");return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===value&&d<=new Date();}
-  function updateMainButton(){const ok=!!(firstField.value.trim()&&lastField.value.trim()&&validMainDob(dobField.value));if(submitBtn){submitBtn.disabled=!ok;submitBtn.style.opacity=ok?"1":".55";}return ok;}
+  function updateMainButton(){const ok=!!(firstField.value.trim()&&lastField.value.trim()&&validMainDob(dobField.value));if(submitBtn){/* Keep Save tappable; submit handler validates all three fields. */submitBtn.disabled=false;submitBtn.style.opacity="1";}return ok;}
   [firstField,lastField,dobField].forEach(el=>el.addEventListener("input",updateMainButton));
   updateMainButton();
   form.addEventListener("submit",function(e){
