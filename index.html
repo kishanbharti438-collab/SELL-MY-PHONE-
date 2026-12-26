@@ -3066,7 +3066,7 @@ const observer=new MutationObserver(init);if(document.body)observer.observe(docu
  const KEY="smp_customer_profile_v1";
  const $=id=>document.getElementById(id);
  const validDate=value=>{
-  if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(value||""))return false;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(value||""))return false;
   const d=new Date(value+"T00:00:00"),today=new Date();today.setHours(23,59,59,999);
   return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===value&&d<=today;
  };
