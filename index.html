@@ -498,7 +498,7 @@ header{background:linear-gradient(115deg,#101b45 0%,#283b8f 55%,#087f8c 100%)!im
   <label for="entryDob">Date of Birth / जन्मतिथि</label>
   <input id="entryDob" type="date" autocomplete="bday" required>
   <div id="smpLoginMessage" class="profile-gate-note" aria-live="polite">आपकी प्रोफाइल इसी फोन में सेव होगी।</div>
-  <button type="submit" id="smpProfileContinueBtn" class="profile-gate-submit">सेव करें और ऐप खोलें</button>
+  <button type="button" id="smpProfileContinueBtn" class="profile-gate-submit" onclick="return window.smpSaveAndLaunch(event)">सेव करें और ऐप खोलें</button>
   <p class="smp-login-terms">नाम और जन्मतिथि OTP या पासवर्ड जैसी सुरक्षा-पुष्टि नहीं हैं। इन्हें किसी दूसरे फोन पर अकाउंट वापस पाने के लिए इस्तेमाल नहीं किया जा सकेगा।</p>
  </form>
 </div>
@@ -1917,6 +1917,20 @@ window.nfcTest=function(){
   });
   window.scrollTo(0,0);
  }
+ window.smpSaveAndLaunch=function(event){
+  if(event){event.preventDefault();event.stopPropagation();}
+  const firstName=first.value.trim(),lastName=last.value.trim(),birth=dob.value;
+  if(!firstName||!lastName||!validDob(birth)){
+   if(message)message.textContent="कृपया पहला नाम, उपनाम और सही जन्मतिथि भरें।";
+   if(!firstName)first.focus();else if(!lastName)last.focus();else dob.focus();
+   return false;
+  }
+  try{localStorage.setItem(KEY,JSON.stringify({firstName,lastName,dob:birth,savedAt:new Date().toISOString()}));}
+  catch(err){if(message)message.textContent="प्रोफाइल सेव नहीं हो सकी। फोन के ब्राउज़र में स्टोरेज की अनुमति दें।";return false;}
+  first.value=firstName;last.value=lastName;dob.value=birth;lockProfile();
+  if(message){message.style.color="#16834a";message.textContent="प्रोफाइल सेव हो गई और लॉक कर दी गई। ऐप खुल रहा है…";}
+  launch();return false;
+ };
  window.enterSellMyPhone=function(){
   const welcome=$("welcomeScreen");if(welcome)welcome.remove();
   refresh();gate.classList.remove("hidden");gate.setAttribute("aria-hidden","false");
