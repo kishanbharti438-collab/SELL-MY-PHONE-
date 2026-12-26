@@ -787,6 +787,16 @@ header{background:linear-gradient(115deg,#101b45 0%,#283b8f 55%,#087f8c 100%)!im
   <div class="test-welcome-copy"><span class="test-kicker">SELL MY PHONE • DEVICE CHECK</span><h2>आपके मोबाइल की पूरी जाँच</h2><p>एक-एक फीचर खोलें, टेस्ट करें और परिणाम देखें। कुछ जाँच फोन की अनुमति या आपकी पुष्टि माँगेंगी।</p></div>
   <div class="test-welcome-emoji">🔍</div>
  </div>
+ <section class="smp-test-location" id="smpTestLocation">
+  <div class="smp-location-top"><div><small>आपका शहर</small><strong id="smpSelectedCityLabel">शहर चुनें</strong><p>अपने शहर के अनुसार मोबाइल सर्विस और पिकअप जानकारी के लिए चुनें।</p></div><button type="button" id="smpOpenCityPicker" aria-expanded="false">📍 शहर चुनें</button></div>
+  <div id="smpCityPicker" hidden>
+   <label for="smpCitySearch">🔎 लोकप्रिय शहर खोजें</label>
+   <input id="smpCitySearch" type="search" placeholder="शहर का नाम लिखें…">
+   <div class="smp-popular-cities" id="smpPopularCities"></div>
+   <div class="smp-other-city"><label for="smpOtherCity">अन्य शहर</label><div><input id="smpOtherCity" type="text" maxlength="60" placeholder="अपना शहर लिखें"><button type="button" id="smpAddOtherCity">जोड़ें</button></div></div>
+   <p class="smp-city-note">शहर चुनते ही यह आपके मोबाइल बेचने वाले फॉर्म में भी अपने आप भर जाएगा।</p>
+  </div>
+ </section>
  <div class="test-story-row" aria-label="टेस्ट श्रेणियाँ">
   <a class="test-story" href="#testDisplay"><span class="test-story-ring"><i>🖥️</i></span><small>डिस्प्ले</small></a>
   <a class="test-story" href="#testCamera"><span class="test-story-ring"><i>📸</i></span><small>कैमरा</small></a>
@@ -2977,6 +2987,63 @@ header{background:#087d43!important}
  window.smpGetHomeDeviceInfo=getInfo;
  document.addEventListener("DOMContentLoaded",start);
  start();
+})();
+</script>
+<style id="smp-test-city-picker-style">
+.smp-test-location{margin:14px 0 18px;padding:15px;background:#fff;border:1px solid #dce7f3;border-radius:17px;box-shadow:0 5px 18px #102b4e0a}
+.smp-location-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.smp-location-top>div{min-width:0}.smp-location-top small{display:block;color:#64748b;font-size:11px;font-weight:800}.smp-location-top strong{display:block;color:#17385e;font-size:18px;margin:3px 0}.smp-location-top p{font-size:12px;color:#64748b;margin:0;line-height:1.45}
+.smp-location-top button,.smp-other-city button{background:#155eaa;color:#fff;border:0;border-radius:11px;padding:11px 13px;font-weight:800;white-space:nowrap}
+#smpCityPicker{padding-top:14px}#smpCityPicker[hidden]{display:none!important}
+#smpCityPicker>label,.smp-other-city label{display:block;font-size:13px;font-weight:800;color:#29445f;margin:7px 0}
+#smpCitySearch,#smpOtherCity{width:100%;min-width:0;border:1px solid #d4deea;border-radius:10px;padding:11px 12px;background:#fff;font-size:15px}
+.smp-popular-cities{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:11px 0}
+.smp-city-option{min-height:42px;padding:8px 5px!important;border:1px solid #dce7f3!important;border-radius:10px!important;background:#f5f8fc!important;color:#24415f!important;font-size:12px!important;font-weight:750!important}
+.smp-city-option.active{background:#e0f2fe!important;border-color:#2684c7!important;color:#075985!important}
+.smp-other-city>div{display:flex;gap:8px}.smp-other-city>div input{flex:1}.smp-city-note{font-size:11px;color:#64748b;margin:9px 0 0}
+@media(max-width:380px){.smp-popular-cities{grid-template-columns:repeat(2,minmax(0,1fr))}.smp-location-top{align-items:flex-start}.smp-location-top button{padding:10px}}
+</style>
+<script id="smp-test-city-picker-logic">
+(function(){
+ const popular=["जयपुर","कोटा","बूंदी","नैनवां","टोंक","सवाई माधोपुर","अजमेर","उदयपुर","जोधपुर","बीकानेर","अलवर","भीलवाड़ा","दिल्ली","गुरुग्राम","नोएडा","आगरा","इंदौर","भोपाल","अहमदाबाद","सूरत","मुंबई","पुणे","लखनऊ","कानपुर","वाराणसी","पटना","रायपुर","चंडीगढ़","देहरादून","हरिद्वार","हैदराबाद","बेंगलुरु","चेन्नई","कोलकाता"];
+ const $=id=>document.getElementById(id);
+ let selected="";
+ function applyCity(city){
+  city=(city||"").trim().replace(/\s+/g," ");
+  if(!city)return;
+  selected=city;
+  const label=$("smpSelectedCityLabel");if(label)label.textContent=city;
+  const field=$("city");if(field){field.value=city;field.dispatchEvent(new Event("input",{bubbles:true}));}
+  try{localStorage.setItem("smp_selected_city",city);}catch(e){}
+  $("smpCityPicker")?.setAttribute("hidden","");
+  const toggle=$("smpOpenCityPicker");if(toggle){toggle.setAttribute("aria-expanded","false");toggle.textContent="✓ शहर बदलें";}
+  render();
+ }
+ function render(){
+  const host=$("smpPopularCities");if(!host)return;
+  const q=($("smpCitySearch")?.value||"").trim().toLocaleLowerCase("hi");
+  host.innerHTML="";
+  const matches=popular.filter(city=>city.toLocaleLowerCase("hi").includes(q));
+  matches.forEach(city=>{
+   const b=document.createElement("button");b.type="button";b.className="smp-city-option"+(city===selected?" active":"");b.textContent=city;
+   b.setAttribute("aria-pressed",city===selected?"true":"false");b.addEventListener("click",()=>applyCity(city));host.appendChild(b);
+  });
+  if(!matches.length){const p=document.createElement("p");p.className="smp-city-note";p.textContent="यह शहर सूची में नहीं है। नीचे ‘अन्य शहर’ में नाम लिखें।";host.appendChild(p);}
+ }
+ function init(){
+  const toggle=$("smpOpenCityPicker"),picker=$("smpCityPicker");
+  if(!toggle||!picker||toggle.dataset.ready)return;toggle.dataset.ready="1";
+  toggle.addEventListener("click",()=>{const open=picker.hasAttribute("hidden");if(open)picker.removeAttribute("hidden");else picker.setAttribute("hidden","");toggle.setAttribute("aria-expanded",open?"true":"false");if(open)$("smpCitySearch")?.focus();});
+  $("smpCitySearch")?.addEventListener("input",render);
+  $("smpAddOtherCity")?.addEventListener("click",()=>{const value=$("smpOtherCity")?.value||"";if(!value.trim()){ $("smpOtherCity")?.focus();return;}applyCity(value);$("smpOtherCity").value="";});
+  $("smpOtherCity")?.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("smpAddOtherCity")?.click();}});
+  try{selected=localStorage.getItem("smp_selected_city")||"";}catch(e){}
+  if(selected){const label=$("smpSelectedCityLabel");if(label)label.textContent=selected;const field=$("city");if(field&&!field.value)field.value=selected;toggle.textContent="✓ शहर बदलें";}
+  render();
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
+ const observer=new MutationObserver(()=>{if($("smpTestLocation"))init();});
+ observer.observe(document.body,{childList:true,subtree:true});
 })();
 </script>
 </body>
