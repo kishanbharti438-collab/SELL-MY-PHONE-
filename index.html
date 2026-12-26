@@ -794,7 +794,7 @@ header{background:linear-gradient(115deg,#101b45 0%,#283b8f 55%,#087f8c 100%)!im
    <input id="smpCitySearch" type="search" placeholder="शहर का नाम लिखें…">
    <div class="smp-popular-cities" id="smpPopularCities"></div>
    <div class="smp-other-city"><label for="smpOtherCity">अन्य शहर जोड़ें</label><div><input id="smpOtherCity" type="text" maxlength="60" placeholder="अपना शहर लिखें"></div><div class="smp-pin-entry"><input id="smpOtherPin" type="text" inputmode="numeric" maxlength="6" placeholder="6 अंकों का PIN कोड"><button type="button" id="smpAddOtherCity">शहर जोड़ें</button></div></div>
-   <p class="smp-city-note">शहर चुनते ही उसका PIN कोड दिखेगा और शहर आपके मोबाइल बेचने वाले फॉर्म में अपने आप भर जाएगा। दूसरे शहर का नाम और PIN डालकर उसे अपनी सूची में जोड़ सकते हैं।</p>
+   <p class="smp-city-note">दिखाए गए PIN शहर के मुख्य डाकघर के हैं; अलग-अलग इलाकों के PIN अलग हो सकते हैं। दूसरे शहर का नाम और सही PIN डालकर उसे अपनी सूची में जोड़ सकते हैं।</p>
   </div>
  </section>
  <div class="test-story-row" aria-label="टेस्ट श्रेणियाँ">
@@ -3010,9 +3010,9 @@ header{background:#087d43!important}
  ];
  const $=id=>document.getElementById(id), CITY_KEY="smp_selected_city", PIN_KEY="smp_selected_pin", CUSTOM_KEY="smp_custom_cities_v1";
  let selected="", selectedPin="", custom=[];
- function loadCustom(){try{const v=JSON.parse(localStorage.getItem(CUSTOM_KEY)||"[]");custom=Array.isArray(v)?v.filter(x=>x&&x.name&&/^\\d{6}$/.test(x.pin)):[]}catch(e){custom=[]}}
+ function loadCustom(){try{const v=JSON.parse(localStorage.getItem(CUSTOM_KEY)||"[]");custom=Array.isArray(v)?v.filter(x=>x&&x.name&&/^\d{6}$/.test(x.pin)):[]}catch(e){custom=[]}}
  function applyCity(city,pin){
-  city=(city||"").trim().replace(/\\s+/g," ");pin=String(pin||"").trim();
+  city=(city||"").trim().replace(/\s+/g," ");pin=String(pin||"").trim();
   if(!city)return;
   selected=city;selectedPin=pin;
   const label=$("smpSelectedCityLabel");if(label)label.textContent=city+(pin?" • PIN "+pin:" • PIN उपलब्ध नहीं");
@@ -3043,9 +3043,9 @@ header{background:#087d43!important}
   toggle.addEventListener("click",()=>{const open=picker.hasAttribute("hidden");if(open)picker.removeAttribute("hidden");else picker.setAttribute("hidden","");toggle.setAttribute("aria-expanded",open?"true":"false");if(open)$("smpCitySearch")?.focus();});
   $("smpCitySearch")?.addEventListener("input",render);
   $("smpAddOtherCity")?.addEventListener("click",()=>{
-   const name=($("smpOtherCity")?.value||"").trim().replace(/\\s+/g," "),pin=($("smpOtherPin")?.value||"").trim();
+   const name=($("smpOtherCity")?.value||"").trim().replace(/\s+/g," "),pin=($("smpOtherPin")?.value||"").trim();
    if(!name){$("smpOtherCity")?.focus();return;}
-   if(!/^\\d{6}$/.test(pin)){alert("कृपया 6 अंकों का सही PIN कोड डालें।");$("smpOtherPin")?.focus();return;}
+   if(!/^\d{6}$/.test(pin)){alert("कृपया 6 अंकों का सही PIN कोड डालें।");$("smpOtherPin")?.focus();return;}
    const known=custom.findIndex(x=>x.name.toLocaleLowerCase("hi")===name.toLocaleLowerCase("hi"));
    if(known>=0)custom[known]={name,pin};else custom.push({name,pin});
    try{localStorage.setItem(CUSTOM_KEY,JSON.stringify(custom));}catch(e){}
