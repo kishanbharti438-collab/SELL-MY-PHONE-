@@ -2946,7 +2946,7 @@ header{background:#087d43!important}
   updateMainButton();
   form.addEventListener("submit",function(e){
    e.preventDefault();
-   if(getProfile()){const msg=document.getElementById("smpProfileMessage");msg.textContent="प्रोफाइल पहले से सेव और लॉक है।";return;}
+   if(getProfile()){const msg=document.getElementById("smpProfileMessage");if(msg)msg.textContent="प्रोफाइल पहले से सेव है। ऐप खुल रहा है...";if(typeof window.showPage==="function"){window.showPage("customer");}return;}
    const firstName=document.getElementById("smpFirstName").value.trim();
    const lastName=document.getElementById("smpLastName").value.trim();
    const dob=document.getElementById("smpDob").value;
