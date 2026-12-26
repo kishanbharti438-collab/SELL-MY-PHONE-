@@ -96,6 +96,15 @@ footer{background:#0b1730;color:#cbd5e1;margin-top:30px;padding:24px 14px;line-h
 .profile-gate-card input{width:100%;padding:13px;border:1px solid #ccd8e6;border-radius:11px;font-size:16px}
 .profile-gate-note{font-size:11px!important;background:#fff8e7;border-radius:9px;padding:10px;color:#805b16!important}
 .profile-gate-submit{width:100%;margin-top:8px;padding:14px;border-radius:12px;background:linear-gradient(110deg,#1455a3,#087e8b)}
+.profile-gate-brand{display:flex;align-items:center;justify-content:center;gap:10px;font-weight:900;letter-spacing:1px;color:#087f70;font-size:20px;margin-bottom:22px}
+.profile-gate-brand img{width:52px;height:52px;object-fit:contain;border-radius:12px}
+.profile-gate-icon{text-align:center;font-size:34px}.profile-gate-card h2{text-align:center;font-size:23px}.profile-gate-card>p{text-align:center}
+.smp-phone-field{display:flex;align-items:center;border:1px solid #ccd8e6;border-radius:11px;overflow:hidden}
+.smp-phone-field>span{padding:13px;color:#475569;background:#f8fafc;border-right:1px solid #e2e8f0}
+.smp-phone-field input{border:0!important;border-radius:0!important;min-width:0}
+.smp-login-link{display:block;width:100%;padding:12px;background:transparent;color:#1455a3}
+.smp-login-terms{text-align:center;font-size:12px!important;color:#94a3b8!important;margin-top:20px}
+#smpVerifyOtpBtn[hidden],#smpSendOtpBtn[hidden],#smpResendOtpBtn[hidden],#smpOtpSection[hidden]{display:none!important}
 
 /* Welcome / launch screen */
 #welcomeScreen{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:24px 18px;background:radial-gradient(circle at 50% 18%,#24558a 0,#142c4d 34%,#081426 78%);color:#fff;text-align:center;overflow:auto}
@@ -453,15 +462,17 @@ header{background:linear-gradient(115deg,#101b45 0%,#283b8f 55%,#087f8c 100%)!im
  </div>
 </div>
 <div id="customerProfileGate" class="profile-gate hidden" role="dialog" aria-modal="true" aria-labelledby="profileGateTitle">
- <form class="profile-gate-card" id="customerProfileForm">
-  <div class="profile-gate-icon">👤</div>
-  <h2 id="profileGateTitle">ग्राहक पहचान जानकारी</h2>
-  <p>ऐप में आगे बढ़ने के लिए अपना नाम, मोबाइल नंबर और शहर भरें। OTP या आधार की जरूरत नहीं है।</p>
-  <label for="entryName">पूरा नाम</label><input id="entryName" name="name" type="text" maxlength="70" autocomplete="name" placeholder="अपना नाम लिखें" required>
-  <label for="entryMobile">10 अंकों का मोबाइल नंबर</label><input id="entryMobile" name="mobile" type="tel" inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" autocomplete="tel-national" placeholder="मोबाइल नंबर" required>
-  <label for="entryCity">शहर / जिला</label><input id="entryCity" name="city" type="text" maxlength="70" autocomplete="address-level2" placeholder="अपना शहर या जिला लिखें" required>
-  <p class="profile-gate-note">नोट: OTP नहीं होने के कारण मोबाइल नंबर की पुष्टि नहीं होगी। यह जानकारी इस डिवाइस के ब्राउज़र में सेव रहेगी।</p>
-  <button type="submit" class="profile-gate-submit">जानकारी सेव करें और ऐप खोलें</button>
+ <form class="profile-gate-card" id="customerProfileForm" onsubmit="return false">
+  <div class="profile-gate-brand"><img src="./icon.png.png" alt="Sell My Phone"><span>SELL MY PHONE</span></div>
+  <div class="profile-gate-icon">📱</div><h2 id="profileGateTitle">मोबाइल नंबर से लॉगिन करें</h2>
+  <p>आपके मोबाइल पर OTP भेजकर नंबर की पुष्टि की जाएगी।</p>
+  <label for="entryMobile">मोबाइल नंबर</label><div class="smp-phone-field"><span>+91</span><input id="entryMobile" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="10 अंकों का मोबाइल नंबर" required></div>
+  <div id="smpOtpSection" hidden><label for="entryOtp">OTP दर्ज करें</label><input id="entryOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 अंकों का OTP"></div>
+  <div id="smpLoginMessage" class="profile-gate-note" aria-live="polite">लॉगिन के लिए Send OTP दबाएँ।</div><div id="smpRecaptcha"></div>
+  <button type="button" id="smpSendOtpBtn" class="profile-gate-submit">Send OTP</button>
+  <button type="button" id="smpVerifyOtpBtn" class="profile-gate-submit" hidden>OTP सत्यापित करें और ऐप खोलें</button>
+  <button type="button" id="smpResendOtpBtn" class="smp-login-link" hidden>OTP दोबारा भेजें</button>
+  <p class="smp-login-terms">आगे बढ़ने पर आप हमारी <a href="./privacy-policy.html">Privacy Policy</a> से सहमत हैं।</p>
  </form>
 </div>
 <div id="testFullscreen" aria-hidden="true">
@@ -827,7 +838,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config.js";
 import {
  getAuth, signInWithEmailAndPassword, signInAnonymously,
- signOut, onAuthStateChanged
+ signOut, onAuthStateChanged, RecaptchaVerifier, linkWithPhoneNumber,
+ signInWithPhoneNumber
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 import {
  getFirestore, collection, addDoc, getDocs, query, where,
@@ -848,6 +860,20 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
+let smpRecaptchaVerifier=null, smpPhoneConfirmation=null;
+window.smpSendLoginOtp=async function(digits){
+ if(!/^[6-9]\\d{9}$/.test(digits))throw new Error("सही 10 अंकों का मोबाइल नंबर लिखें।");
+ if(!auth.currentUser)await ensureGuestSession();
+ if(!smpRecaptchaVerifier)smpRecaptchaVerifier=new RecaptchaVerifier(auth,"smpRecaptcha",{size:"invisible"});
+ const phoneNumber="+91"+digits;
+ try{smpPhoneConfirmation=await linkWithPhoneNumber(auth.currentUser,phoneNumber,smpRecaptchaVerifier);}
+ catch(e){if(e.code==="auth/credential-already-in-use")smpPhoneConfirmation=await signInWithPhoneNumber(auth,phoneNumber,smpRecaptchaVerifier);else throw e;}
+};
+window.smpVerifyLoginOtp=async function(code){
+ if(!smpPhoneConfirmation)throw new Error("पहले OTP भेजें।");
+ if(!/^\\d{6}$/.test(code))throw new Error("6 अंकों का OTP लिखें।");
+ const result=await smpPhoneConfirmation.confirm(code);smpPhoneConfirmation=null;return result.user;
+};
 const supabaseConfigured = SUPABASE_URL.startsWith("https://") && SUPABASE_PUBLISHABLE_KEY.length > 20;
 const supabase = supabaseConfigured ? createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY) : null;
 async function ensureSupabaseAnonymousUser(){
@@ -1743,44 +1769,31 @@ window.nfcTest=function(){
 
 
 <script>
-/* Welcome -> customer identity form -> app. No OTP/billing required. */
+/* Welcome -> verified Firebase mobile OTP -> app. */
 (function(){
- const profileKey="smp_customer_profile_v1";
- const gate=document.getElementById("customerProfileGate");
- const form=document.getElementById("customerProfileForm");
- function readProfile(){try{return JSON.parse(localStorage.getItem(profileKey)||"null")}catch(e){return null}}
- function applyProfile(p){
-  if(!p)return;
-  const name=document.getElementById("name"),mobile=document.getElementById("mobile"),city=document.getElementById("city");
-  if(name)name.value=p.name||"";
-  if(mobile)mobile.value=p.mobile||"";
-  if(city)city.value=p.city||"";
+ const gate=document.getElementById("customerProfileGate"),phone=document.getElementById("entryMobile"),otp=document.getElementById("entryOtp");
+ const otpSection=document.getElementById("smpOtpSection"),sendBtn=document.getElementById("smpSendOtpBtn"),verifyBtn=document.getElementById("smpVerifyOtpBtn"),resendBtn=document.getElementById("smpResendOtpBtn"),message=document.getElementById("smpLoginMessage");
+ let pendingPhone="";
+ function showGate(){gate.classList.remove("hidden");gate.setAttribute("aria-hidden","false");}
+ window.smpOpenLoginGate=showGate;
+ window.enterSellMyPhone=function(){const welcome=document.getElementById("welcomeScreen");if(welcome){welcome.classList.add("welcome-hide");window.setTimeout(()=>welcome.remove(),380);}showGate();};
+ async function sendOtp(){
+  const digits=(phone.value||"").replace(/\D/g,"");
+  if(!/^[6-9]\d{9}$/.test(digits)){message.textContent="कृपया सही 10 अंकों का मोबाइल नंबर लिखें।";phone.focus();return;}
+  sendBtn.disabled=true;message.textContent="OTP भेजा जा रहा है...";
+  try{await window.smpSendLoginOtp(digits);pendingPhone=digits;otpSection.hidden=false;verifyBtn.hidden=false;resendBtn.hidden=false;sendBtn.textContent="OTP दोबारा भेजें";message.textContent="+91 "+digits+" पर OTP भेज दिया गया है। SMS में आया 6 अंकों का OTP लिखें।";otp.focus();}
+  catch(error){console.error("Phone OTP error:",error);message.textContent="OTP नहीं भेजा जा सका: "+(error.code==="auth/operation-not-allowed"?"Firebase में Phone sign-in चालू करना बाकी है।":error.message||"कृपया फिर कोशिश करें।");}
+  finally{sendBtn.disabled=false;}
  }
- window.enterSellMyPhone = function(){
-  const welcome=document.getElementById("welcomeScreen");
-  if(welcome){welcome.classList.add("welcome-hide");window.setTimeout(()=>welcome.remove(),380);}
-  const saved=readProfile();
-  if(saved&&saved.name&&saved.mobile&&saved.city)applyProfile(saved);
-  gate.classList.add("hidden");
-  if(typeof window.showPage==="function")window.showPage("customer");
- };
- form.addEventListener("submit",function(e){
-  e.preventDefault();
-  const name=document.getElementById("entryName").value.trim();
-  const mobile=document.getElementById("entryMobile").value.replace(/\D/g,"");
-  const city=document.getElementById("entryCity").value.trim();
-  if(name.length<2){alert("कृपया सही नाम लिखें।");return;}
-  if(!/^[6-9]\d{9}$/.test(mobile)){alert("कृपया सही 10 अंकों का मोबाइल नंबर लिखें।");return;}
-  if(city.length<2){alert("कृपया शहर या जिला लिखें।");return;}
-  const profile={name,mobile,city,savedAt:new Date().toISOString()};
-  try{localStorage.setItem(profileKey,JSON.stringify(profile));}
-  catch(err){alert("इस ब्राउज़र में जानकारी सेव नहीं हो पाई। कृपया ब्राउज़र की सेटिंग जाँचें।");return;}
-  applyProfile(profile);gate.classList.add("hidden");
-  if(typeof window.showPage==="function")window.showPage("customer");
+ sendBtn.addEventListener("click",sendOtp);resendBtn.addEventListener("click",sendOtp);
+ verifyBtn.addEventListener("click",async()=>{
+  if(!pendingPhone){message.textContent="पहले OTP भेजें।";return;}
+  verifyBtn.disabled=true;message.textContent="OTP सत्यापित किया जा रहा है...";
+  try{await window.smpVerifyLoginOtp((otp.value||"").trim());const mobile=document.getElementById("mobile");if(mobile)mobile.value=pendingPhone;gate.classList.add("hidden");gate.setAttribute("aria-hidden","true");if(typeof window.showPage==="function")window.showPage("customer");}
+  catch(error){console.error("OTP verification error:",error);message.textContent=error.code==="auth/invalid-verification-code"?"OTP गलत है। सही OTP लिखें।":(error.message||"OTP सत्यापित नहीं हुआ।");}
+  finally{verifyBtn.disabled=false;}
  });
- document.addEventListener("DOMContentLoaded",function(){
-  if(typeof window.showPage==="function")window.showPage("customer");
- });
+ document.addEventListener("DOMContentLoaded",()=>{if(typeof window.showPage==="function")window.showPage("customer");});
 })();
 </script>
 
@@ -2192,8 +2205,9 @@ window.searchHomePhone=function(event){
   const bad=results.filter(x=>x==="खराब").length;
   const skip=results.filter(x=>x!=="सही"&&x!=="खराब").length;
   const modal=$("testFullscreen"),body=$("testFullscreenBody");
-  body.innerHTML='<div class="result smp-test-finish" style="min-height:65vh;display:flex;flex-direction:column;gap:14px;padding:12px 2px"><div style="font-size:44px;text-align:center">📋</div><h2 style="text-align:center;margin:0">मोबाइल की जाँच पूरी हुई</h2><p style="text-align:center;margin:0;color:#64748b">कुल '+testSteps.length+' टेस्ट पूरे किए गए</p><div class="smp-finish-stats"><div><b>'+good+'</b><small>सही</small></div><div><b>'+bad+'</b><small>खराब</small></div><div><b>'+skip+'</b><small>स्किप / बाकी</small></div></div><p class="small" style="text-align:center">अब आप अनुमानित कीमत देख सकते हैं या पूरी जाँच रिपोर्ट खोल सकते हैं। कीमत केवल शुरुआती अनुमान है; अंतिम ऑफर फोन की वास्तविक जाँच और बाजार भाव के बाद तय होगा।</p><div class="smp-finish-actions"><button type="button" class="green" id="smpShowPriceBtn">₹ मोबाइल की कीमत देखें</button><button type="button" class="secondary" id="smpShowRecordBtn">☷ टेस्ट रिकॉर्ड देखें</button></div><section id="smpFinishPricePanel" hidden class="smp-finish-panel"><h3>अनुमानित मोबाइल कीमत</h3><label for="smpFinishPurchasePrice">फोन खरीदते समय की कीमत (₹)</label><input id="smpFinishPurchasePrice" type="number" min="1" max="1000000" inputmode="numeric" placeholder="जैसे 18000"><p class="small">फोन की उम्र और स्थिति के आधार पर शुरुआती रेंज निकलेगी।</p><button type="button" class="green" id="smpCalculateFinishPrice">कीमत का अनुमान निकालें</button><div id="smpFinishPriceResult" class="smp-finish-price-result" aria-live="polite">अभी अनुमान नहीं निकाला गया।</div><button type="button" class="secondary" id="smpUseFinishPrice" hidden>यह औसत कीमत फॉर्म में भरें</button></section><section id="smpFinishRecordPanel" hidden class="smp-finish-panel"><h3>पूरी टेस्ट रिपोर्ट</h3><p class="small">यह रिपोर्ट इस जाँच सत्र के परिणाम दिखाती है। ब्राउज़र जिन हार्डवेयर को अपने आप नहीं जाँच सकता, उन्हें मैनुअल पुष्टि की जरूरत होती है।</p><div id="smpSequenceResultList"></div><button type="button" class="secondary" id="smpDownloadTestRecord">रिपोर्ट डाउनलोड करें</button></section></div>';
+  body.innerHTML='<div class="result smp-test-finish" style="min-height:65vh;display:flex;flex-direction:column;gap:14px;padding:12px 2px"><div style="font-size:44px;text-align:center">📋</div><h2 style="text-align:center;margin:0">मोबाइल की जाँच पूरी हुई</h2><p style="text-align:center;margin:0;color:#64748b">कुल '+testSteps.length+' टेस्ट पूरे किए गए</p><div class="smp-finish-stats"><div><b>'+good+'</b><small>सही</small></div><div><b>'+bad+'</b><small>खराब</small></div><div><b>'+skip+'</b><small>स्किप / बाकी</small></div></div><p class="small" style="text-align:center">अब आप अनुमानित कीमत देख सकते हैं या पूरी जाँच रिपोर्ट खोल सकते हैं। कीमत केवल शुरुआती अनुमान है; अंतिम ऑफर फोन की वास्तविक जाँच और बाजार भाव के बाद तय होगा।</p><div class="smp-finish-actions"><button type="button" class="green" id="smpShowPriceBtn">₹ मोबाइल की कीमत देखें</button><button type="button" class="secondary" id="smpShowRecordBtn">☷ टेस्ट रिकॉर्ड देखें</button></div><button type="button" id="smpContinueLoginBtn" class="green" style="width:100%;min-height:54px;border-radius:13px;font-weight:850">लॉगिन करके आगे बढ़ें →</button><section id="smpFinishPricePanel" hidden class="smp-finish-panel"><h3>अनुमानित मोबाइल कीमत</h3><label for="smpFinishPurchasePrice">फोन खरीदते समय की कीमत (₹)</label><input id="smpFinishPurchasePrice" type="number" min="1" max="1000000" inputmode="numeric" placeholder="जैसे 18000"><p class="small">फोन की उम्र और स्थिति के आधार पर शुरुआती रेंज निकलेगी।</p><button type="button" class="green" id="smpCalculateFinishPrice">कीमत का अनुमान निकालें</button><div id="smpFinishPriceResult" class="smp-finish-price-result" aria-live="polite">अभी अनुमान नहीं निकाला गया।</div><button type="button" class="secondary" id="smpUseFinishPrice" hidden>यह औसत कीमत फॉर्म में भरें</button></section><section id="smpFinishRecordPanel" hidden class="smp-finish-panel"><h3>पूरी टेस्ट रिपोर्ट</h3><p class="small">यह रिपोर्ट इस जाँच सत्र के परिणाम दिखाती है। ब्राउज़र जिन हार्डवेयर को अपने आप नहीं जाँच सकता, उन्हें मैनुअल पुष्टि की जरूरत होती है।</p><div id="smpSequenceResultList"></div><button type="button" class="secondary" id="smpDownloadTestRecord">रिपोर्ट डाउनलोड करें</button></section></div>';
   const pricePanel=$("smpFinishPricePanel"),recordPanel=$("smpFinishRecordPanel");
+  $("smpContinueLoginBtn").onclick=()=>{modal.classList.remove("active");modal.setAttribute("aria-hidden","true");document.body.classList.remove("test-modal-open");window.smpOpenLoginGate?.();};
   $("smpShowPriceBtn").onclick=()=>{pricePanel.hidden=false;recordPanel.hidden=true;pricePanel.scrollIntoView({behavior:"smooth",block:"nearest"});};
   $("smpShowRecordBtn").onclick=()=>{recordPanel.hidden=false;pricePanel.hidden=true;recordPanel.scrollIntoView({behavior:"smooth",block:"nearest"});};
   const purchaseInput=$("smpFinishPurchasePrice");
