@@ -3152,56 +3152,70 @@ const observer=new MutationObserver(init);if(document.body)observer.observe(docu
 <script id="smp-final-entry-button-fix">
 (function(){
  "use strict";
- const KEY="smp_customer_profile_v1", byId=id=>document.getElementById(id);
+ const KEY="smp_customer_profile_v1", $=id=>document.getElementById(id);
  function validDate(v){
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(v||""))return false;
+  if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(v||""))return false;
   const d=new Date(v+"T00:00:00"),today=new Date();today.setHours(23,59,59,999);
   return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===v&&d<=today;
  }
- function getSaved(){
+ function saved(){
   try{const p=JSON.parse(localStorage.getItem(KEY)||"null");return p&&String(p.firstName||"").trim()&&String(p.lastName||"").trim()&&validDate(p.dob)?p:null;}catch(e){return null;}
  }
  function showGate(){
-  const w=byId("welcomeScreen"),g=byId("customerProfileGate");
-  if(w)w.remove();
-  if(g){g.classList.remove("hidden");g.setAttribute("aria-hidden","false");}
-  const p=getSaved(),f=byId("entryFirstName"),l=byId("entryLastName"),d=byId("entryDob"),m=byId("smpLoginMessage"),b=byId("smpProfileContinueBtn");
+  const w=$("welcomeScreen"),g=$("customerProfileGate");
+  if(w)w.style.setProperty("display","none","important");
+  if(g){g.classList.remove("hidden");g.style.setProperty("display","flex","important");g.setAttribute("aria-hidden","false");}
+  const p=saved(),f=$("entryFirstName"),l=$("entryLastName"),d=$("entryDob"),m=$("smpLoginMessage"),b=$("smpProfileContinueBtn");
   if(p){if(f){f.value=p.firstName;f.readOnly=true;}if(l){l.value=p.lastName;l.readOnly=true;}if(d){d.value=p.dob;d.disabled=true;}if(m)m.textContent="प्रोफाइल इस फोन में सेव और लॉक है।";if(b)b.textContent="ऐप खोलें →";}
-  else{[f,l].forEach(x=>{if(x)x.readOnly=false;});if(d)d.disabled=false;if(b)b.textContent="सेव करें और ऐप खोलें";}
+  else{if(f)f.readOnly=false;if(l)l.readOnly=false;if(d)d.disabled=false;if(b)b.textContent="सेव करें और ऐप खोलें";}
   window.scrollTo(0,0);
  }
  function openApp(p){
-  const n=byId("name");if(n)n.value=[p.firstName,p.lastName].join(" ");
-  const w=byId("welcomeScreen"),g=byId("customerProfileGate");
-  if(w)w.remove();if(g){g.classList.add("hidden");g.setAttribute("aria-hidden","true");}
-  document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));
-  const c=byId("customer");if(c)c.classList.remove("hidden");
+  const n=$("name");if(n)n.value=[p.firstName,p.lastName].join(" ");
+  const w=$("welcomeScreen"),g=$("customerProfileGate");
+  if(w)w.style.setProperty("display","none","important");
+  if(g){g.classList.add("hidden");g.style.setProperty("display","none","important");g.setAttribute("aria-hidden","true");}
+  document.querySelectorAll(".page").forEach(x=>{x.classList.add("hidden");x.style.setProperty("display","none","important");});
+  const c=$("customer");if(c){c.classList.remove("hidden");c.style.removeProperty("display");}
   document.querySelectorAll("[data-mobile-page]").forEach(x=>{const a=x.getAttribute("data-mobile-page")==="customer";x.classList.toggle("active",a);if(a)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current");});
   window.scrollTo(0,0);
  }
  function saveAndOpen(e){
   if(e){e.preventDefault();e.stopPropagation();}
-  const f=byId("entryFirstName"),l=byId("entryLastName"),d=byId("entryDob"),m=byId("smpLoginMessage");
-  const saved=getSaved();if(saved){openApp(saved);return false;}
+  const f=$("entryFirstName"),l=$("entryLastName"),d=$("entryDob"),m=$("smpLoginMessage"),b=$("smpProfileContinueBtn");
+  const p=saved();
+  if(p){openApp(p);return false;}
   const firstName=(f?.value||"").trim(),lastName=(l?.value||"").trim(),birth=d?.value||"";
   if(!firstName||!lastName||!validDate(birth)){
    if(m){m.style.color="#b91c1c";m.textContent="कृपया पहला नाम, उपनाम और सही जन्मतिथि भरें।";}
-   if(!firstName)f?.focus();else if(!lastName)l?.focus();else d?.focus();return false;
+   if(!firstName)f?.focus();else if(!lastName)l?.focus();else d?.focus();
+   return false;
   }
-  const p={firstName,lastName,dob:birth,savedAt:new Date().toISOString()};
-  try{localStorage.setItem(KEY,JSON.stringify(p));}catch(err){if(m)m.textContent="इस फोन में सेव नहीं हुआ। ब्राउज़र स्टोरेज की अनुमति दें।";return false;}
-  [f,l].forEach(x=>{if(x)x.readOnly=true;});if(d)d.disabled=true;
+  const profile={firstName,lastName,dob:birth,savedAt:new Date().toISOString()};
+  try{localStorage.setItem(KEY,JSON.stringify(profile));}
+  catch(err){if(m)m.textContent="इस फोन में सेव नहीं हुआ। ब्राउज़र स्टोरेज की अनुमति दें।";return false;}
+  if(f)f.readOnly=true;if(l)l.readOnly=true;if(d)d.disabled=true;
   if(m){m.style.color="#16834a";m.textContent="प्रोफाइल सफलतापूर्वक सेव हो गई। ऐप खुल रहा है…";}
-  openApp(p);return false;
+  if(b)b.textContent="ऐप खुल रहा है…";
+  openApp(profile);return false;
  }
- window.enterSellMyPhone=showGate;window.smpOpenLoginGate=showGate;window.smpSaveAndLaunch=saveAndOpen;
- function bind(){
-  const w=document.querySelector("#welcomeScreen .welcome-enter"),b=byId("smpProfileContinueBtn"),form=byId("customerProfileForm");
-  if(w)w.onclick=e=>{if(e)e.preventDefault();showGate();return false;};
-  if(b){b.disabled=false;b.onclick=saveAndOpen;}
-  if(form)form.onsubmit=saveAndOpen;
+ window.enterSellMyPhone=showGate;
+ window.smpOpenLoginGate=showGate;
+ window.smpSaveAndLaunch=saveAndOpen;
+ document.addEventListener("click",function(e){
+  const target=e.target;
+  if(!(target instanceof Element))return;
+  if(target.closest("#welcomeScreen .welcome-enter")){e.preventDefault();e.stopImmediatePropagation();showGate();return;}
+  if(target.closest("#smpProfileContinueBtn")){e.preventDefault();e.stopImmediatePropagation();saveAndOpen(e);return;}
+ },true);
+ document.addEventListener("submit",function(e){if(e.target&&e.target.id==="customerProfileForm"){e.preventDefault();e.stopImmediatePropagation();saveAndOpen(e);}},true);
+ function init(){
+  const form=$("customerProfileForm"),b=$("smpProfileContinueBtn");
+  if(form)form.noValidate=true;
+  if(b){b.disabled=false;b.removeAttribute("disabled");b.style.pointerEvents="auto";b.style.position="relative";b.style.zIndex="2";}
+  if(saved())showGate();
  }
- if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bind,{once:true});else bind();
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 })();
 </script>
 
