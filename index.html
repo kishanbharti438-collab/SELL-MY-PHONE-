@@ -980,7 +980,18 @@ const $ = id => document.getElementById(id);
 const msg = (id,text) => $(id).textContent = text;
 
 window.showPage = function(id){
- // Customer pages are open to guest sessions; Firebase anonymous auth supplies a private session ID.
+ // Require a complete local customer profile before opening any app page.
+ if(id!=="phoneLogin"){
+  let profile=null;
+  try{profile=JSON.parse(localStorage.getItem("smp_customer_profile_v1")||"null");}catch(e){}
+  const validProfile=profile&&typeof profile.firstName==="string"&&profile.firstName.trim()&&typeof profile.lastName==="string"&&profile.lastName.trim()&&typeof profile.dob==="string"&&/^\\d{4}-\\d{2}-\\d{2}$/.test(profile.dob)&&!Number.isNaN(new Date(profile.dob+"T00:00:00").getTime())&&new Date(profile.dob+"T00:00:00")<=new Date();
+  if(!validProfile){
+   document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
+   const gate=document.getElementById("customerProfileGate");
+   if(gate){gate.classList.remove("hidden");gate.setAttribute("aria-hidden","false");}
+   return;
+  }
+ }
  document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
  const page=$(id);
  if(!page)return;
