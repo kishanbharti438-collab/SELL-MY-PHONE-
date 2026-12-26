@@ -852,7 +852,7 @@ header{background:linear-gradient(115deg,#101b45 0%,#283b8f 55%,#087f8c 100%)!im
 <label>Admin Email</label>
 <input id="adminEmail" type="email" value="kishanbharti438@gmail.com">
 <label>Password</label>
-<input id="adminPassword" type="password" placeholder="Admin password">
+<div class="smp-admin-password-wrap" style="display:flex;gap:8px;align-items:center"><input id="adminPassword" type="password" placeholder="Admin password" autocomplete="current-password" style="flex:1;min-width:0"><button type="button" class="secondary" id="toggleAdminPassword" aria-label="पासवर्ड दिखाएँ" aria-pressed="false" onclick="(function(b){const p=document.getElementById('adminPassword');const show=p.type==='password';p.type=show?'text':'password';b.textContent=show?'🙈':'👁️';b.setAttribute('aria-label',show?'पासवर्ड छिपाएँ':'पासवर्ड दिखाएँ');b.setAttribute('aria-pressed',String(show));})(this)">👁️</button></div>
 <br><br>
 <button onclick="adminLogin()">Login</button>
 </div>
