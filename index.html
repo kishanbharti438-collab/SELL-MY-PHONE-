@@ -541,7 +541,7 @@ header{background:linear-gradient(115deg,#101b45 0%,#283b8f 55%,#087f8c 100%)!im
    <p id="smpProfileMessage" role="status" class="smp-profile-message"></p>
    <button type="submit" class="smp-profile-submit">प्रोफाइल सेव करें और आगे बढ़ें</button>
   </form>
-  <button type="button" class="smp-profile-edit" onclick="smpEditProfile()">प्रोफाइल बदलें</button>
+ 
  </div>
 </section>
 
@@ -1902,7 +1902,7 @@ window.nfcTest=function(){
  if(continueBtn){continueBtn.disabled=true;continueBtn.setAttribute("aria-disabled","true");continueBtn.style.opacity=".55";continueBtn.style.cursor="not-allowed";}
 
  function getProfile(){try{return JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){return null}}
- function fillProfile(){const p=getProfile();if(p){first.value=p.firstName||"";last.value=p.lastName||"";dob.value=p.dob||"";}}
+ function fillProfile(){const p=getProfile();if(p){first.value=p.firstName||"";last.value=p.lastName||"";dob.value=p.dob||"";[first,last,dob].forEach(el=>{el.readOnly=true;el.disabled=true;});message.textContent="प्रोफाइल इसी डिवाइस में सेव है और लॉक है।";if(continueBtn)continueBtn.textContent="ऐप खोलें";}}
  function showGate(){fillProfile();updateGateButton();gate.classList.remove("hidden");gate.setAttribute("aria-hidden","false");}
  window.smpOpenLoginGate=showGate;
  window.enterSellMyPhone=function(){
@@ -1912,11 +1912,10 @@ window.nfcTest=function(){
  };
  form.addEventListener("submit",function(e){
   e.preventDefault();
-  const firstName=first.value.trim(),lastName=last.value.trim(),birth=dob.value;
-  if(!firstName||!lastName||!validDob(birth)){message.textContent="कृपया पहला नाम, उपनाम और सही जन्मतिथि भरें।";updateGateButton();return;}
-  const date=new Date(birth+"T00:00:00");
-  try{localStorage.setItem(KEY,JSON.stringify({firstName,lastName,dob:birth,savedAt:new Date().toISOString()}));}
-  catch(err){message.textContent="प्रोफाइल सेव नहीं हो सकी। ब्राउज़र स्टोरेज की अनुमति दें।";return;}
+  let firstName,lastName,birth;
+  const existing=getProfile();
+  if(existing){firstName=existing.firstName;lastName=existing.lastName;birth=existing.dob;if(!firstName||!lastName||!validDob(birth)){message.textContent="सेव प्रोफाइल का डेटा सही नहीं है।";return;}}
+  else{firstName=first.value.trim();lastName=last.value.trim();birth=dob.value;if(!firstName||!lastName||!validDob(birth)){message.textContent="कृपया पहला नाम, उपनाम और सही जन्मतिथि भरें।";updateGateButton();return;}try{localStorage.setItem(KEY,JSON.stringify({firstName,lastName,dob:birth,savedAt:new Date().toISOString()}));}catch(err){message.textContent="प्रोफाइल सेव नहीं हो सकी।";return;}}
   const fullName=firstName+" "+lastName;
   const sellName=document.getElementById("name");if(sellName)sellName.value=fullName;
   const gateName=document.getElementById("profileName");if(gateName)gateName.textContent=fullName;
@@ -2931,10 +2930,13 @@ header{background:#087d43!important}
  function loadProfile(){
   const p=getProfile();if(!p)return;
   const f=document.getElementById("smpFirstName"),l=document.getElementById("smpLastName"),d=document.getElementById("smpDob");
-  if(f)f.value=p.firstName||"";if(l)l.value=p.lastName||"";if(d)d.value=p.dob||"";
+  if(f){f.value=p.firstName||"";f.readOnly=true;}
+  if(l){l.value=p.lastName||"";l.readOnly=true;}
+  if(d){d.value=p.dob||"";d.disabled=true;}
+  const submit=form?.querySelector("button[type=submit]");if(submit){submit.disabled=true;submit.textContent="प्रोफाइल पहले से सेव है";submit.style.opacity=".55";}
   const sellName=document.getElementById("name");if(sellName&&!sellName.value)sellName.value=[p.firstName,p.lastName].filter(Boolean).join(" ");
  }
- window.smpEditProfile=function(){document.getElementById("smpProfileMessage").textContent="अपनी जानकारी बदलकर फिर सेव करें।";window.showPage("phoneLogin")};
+ window.smpEditProfile=function(){return false;};
  const form=document.getElementById("smpProfileForm");
  if(form){
   const firstField=document.getElementById("smpFirstName"),lastField=document.getElementById("smpLastName"),dobField=document.getElementById("smpDob"),submitBtn=form.querySelector("button[type=submit]");
@@ -2945,6 +2947,7 @@ header{background:#087d43!important}
   updateMainButton();
   form.addEventListener("submit",function(e){
    e.preventDefault();
+   if(getProfile()){const msg=document.getElementById("smpProfileMessage");msg.textContent="प्रोफाइल पहले से सेव और लॉक है।";return;}
    const firstName=document.getElementById("smpFirstName").value.trim();
    const lastName=document.getElementById("smpLastName").value.trim();
    const dob=document.getElementById("smpDob").value;
