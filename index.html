@@ -3016,6 +3016,12 @@ header{background:#087d43!important}
 .smp-city-section-title{font-size:13px;color:#1d4267;margin:15px 0 8px;font-weight:900}.smp-popular-cities{grid-template-columns:repeat(2,minmax(0,1fr));max-height:340px;overflow-y:auto;padding:2px}.smp-landmark-card{display:flex;align-items:center;gap:9px;text-align:left!important;min-height:78px!important;padding:9px!important}.smp-landmark-art{width:58px;height:58px;flex:0 0 58px;border-radius:10px;background:linear-gradient(145deg,#fce7c5,#d9eafe);display:flex;align-items:center;justify-content:center;font-size:28px}.smp-landmark-text strong{display:block;font-size:13px}.smp-landmark-text small{display:block;font-size:10px;color:#52677d;margin-top:3px}.smp-district-groups{max-height:420px;overflow-y:auto;overscroll-behavior:contain;border:1px solid #e1e8f0;border-radius:12px;padding:8px}.smp-state-group{margin-bottom:12px}.smp-state-heading{font-size:12px;font-weight:900;color:#17446e;background:#edf5fc;padding:8px 10px;border-radius:8px;margin-bottom:7px}.smp-district-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.smp-district-btn{border:1px solid #e0e7ef;background:#fff;color:#29445f;border-radius:8px;padding:8px 6px;font-size:11px;font-weight:700;text-align:left}.smp-district-btn.active{background:#e0f2fe;border-color:#2684c7;color:#075985}.smp-city-option{min-height:68px!important}.smp-city-option small{color:#52677d;font-size:10px}.smp-pin-entry{display:flex;gap:8px;margin-top:8px}.smp-pin-entry input{flex:1;min-width:0}@media(max-width:380px){.smp-popular-cities{grid-template-columns:1fr}.smp-district-list{grid-template-columns:1fr 1fr}}.smp-other-city>div{display:flex;gap:8px;margin-top:8px}.smp-other-city>div input{flex:1}.smp-pin-entry input{width:100%;box-sizing:border-box;border:1px solid #d4deea;border-radius:10px;padding:11px 12px;background:#fff;font-size:15px}.smp-pin-entry button{flex-shrink:0}.smp-city-note{font-size:11px;color:#64748b;margin:9px 0 0}
 @media(max-width:380px){.smp-popular-cities{grid-template-columns:repeat(2,minmax(0,1fr))}.smp-location-top{align-items:flex-start}.smp-location-top button{padding:10px}}
 </style>
+<style id="smp-india-address-final-style">
+#smpIndiaAddress label{display:grid;gap:6px;font-weight:600;color:#243247}
+#smpIndiaAddress select,#smpIndiaAddress input{box-sizing:border-box;width:100%;min-height:46px;padding:11px 12px;border:1px solid #b9c7d8;border-radius:10px;background:#fff;color:#182334;font-size:15px}
+#smpIndiaAddress select:disabled{background:#eef2f7;color:#64748b;opacity:1}
+#smpIndiaAddress input{display:none}
+</style>
 <script id="smp-test-city-picker-logic">
 (function(){
 "use strict";
@@ -3053,7 +3059,7 @@ function mapRows(list,level){
 function fill(id,list,label){const e=$(id);if(!e)return;e.replaceChildren(new Option(label,""));const seen=new Set();list.forEach(x=>{const code=String(x.code);if(seen.has(code))return;seen.add(code);e.add(new Option(String(x.name).trim(),code));});e.add(new Option("सूची में नहीं है — नाम खुद लिखें","__manual__"));e.disabled=false;}
 function val(id){return $(id)?.value||"";}
 function chosen(id,mid){const e=$(id);return val(id)==="__manual__"?($(mid)?.value||"").trim():(e?.selectedOptions?.[0]?.textContent||"").trim();}
-function clearAfter(id){const i=ids.indexOf(id);ids.slice(i+1).forEach(x=>reset(x,"पहले ऊपर का विकल्प चुनें"));manualIds.slice(i+1).forEach(x=>{if($(x))$(x).style.display="none"});}
+function clearAfter(id){if(id==="smpTehsil"){reset("smpVillage","पहले तहसील चुनें");$("smpVillageManual").style.display="none";return;}const i=ids.indexOf(id);ids.slice(i+1).forEach(x=>reset(x,"पहले ऊपर का विकल्प चुनें"));manualIds.slice(i+1).forEach(x=>{if($(x))$(x).style.display="none"});}
 async function load(id,base,path,level,label){reset(id,label+" लोड हो रहा है…");note(label+" की सरकारी सूची लोड हो रही है…");try{const list=mapRows(extract(await get(base,path)),level);fill(id,list,label);note(list.length?label+" के "+list.length+" विकल्प लोड हुए।":"रिकॉर्ड नहीं मिले; ‘नाम खुद लिखें’ विकल्प चुन सकते हैं।");}catch(e){fill(id,[],label);note(label+" की सूची नहीं आई: "+e.message+"। नीचे नाम खुद लिखने का विकल्प है।");}}
 function init(){
  const state=$("smpState"),district=$("smpDistrict"),tehsil=$("smpTehsil"),block=$("smpBlock"),village=$("smpVillage"),save=$("smpSaveAddress");
