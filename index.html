@@ -788,16 +788,18 @@ header{background:linear-gradient(115deg,#101b45 0%,#283b8f 55%,#087f8c 100%)!im
   <div class="test-welcome-emoji">🔍</div>
  </div>
  <section class="smp-test-location" id="smpTestLocation">
-  <div class="smp-location-top"><div><small>आपका शहर</small><strong id="smpSelectedCityLabel">शहर चुनें</strong><p>अपने शहर के अनुसार मोबाइल सर्विस और पिकअप जानकारी के लिए चुनें।</p></div><button type="button" id="smpOpenCityPicker" aria-expanded="true">📍 शहर चुनें</button></div>
-  <div id="smpCityPicker">
-   <label for="smpCitySearch">🔎 शहर या जिला खोजें</label>
-   <input id="smpCitySearch" type="search" placeholder="शहर या जिले का नाम लिखें…">
-   <h4 class="smp-city-section-title">⭐ Popular Cities</h4>
-   <div class="smp-popular-cities" id="smpPopularCities"></div>
-   <h4 class="smp-city-section-title">📍 Other Cities — राज्य के जिले</h4>
-   <div id="smpDistrictGroups" class="smp-district-groups"></div>
-   <div class="smp-other-city"><label for="smpOtherCity">अपना शहर / जिला जोड़ें</label><div><input id="smpOtherCity" type="text" maxlength="60" placeholder="शहर या जिले का नाम लिखें"></div><div class="smp-pin-entry"><input id="smpOtherPin" type="text" inputmode="numeric" maxlength="6" placeholder="6 अंकों का PIN कोड"><button type="button" id="smpAddOtherCity">शहर जोड़ें</button></div></div>
-   <p class="smp-city-note">शहरों के साथ मुख्य डाकघर का PIN दिया है। जिलों के कई PIN होते हैं, इसलिए जिला चुनने पर PIN अलग से भरें।</p>
+  <div class="smp-location-top"><div><small>आपका पता</small><strong id="smpSelectedCityLabel">राज्य से गाँव तक पता चुनें</strong><p>एक-एक करके अपना पता चुनें। जहाँ सूची उपलब्ध नहीं होगी, वहाँ नाम खुद लिख सकेंगे।</p></div></div>
+  <div id="smpIndiaAddress" style="display:grid;gap:10px;padding:12px 0">
+   <label>1. राज्य चुनें<select id="smpState" style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px"><option value="">राज्य / केंद्रशासित प्रदेश चुनें</option></select></label>
+   <label>2. जिला चुनें<select id="smpDistrict" disabled style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px"><option value="">पहले राज्य चुनें</option></select></label>
+   <label>3. तहसील / उप-जिला चुनें<select id="smpTehsil" disabled style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px"><option value="">पहले जिला चुनें</option></select></label>
+   <input id="smpTehsilManual" type="text" placeholder="तहसील का नाम लिखें (यदि सूची न मिले)" style="display:none;width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px">
+   <label>4. ग्राम पंचायत चुनें<select id="smpPanchayat" disabled style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px"><option value="">पहले तहसील चुनें</option></select></label>
+   <input id="smpPanchayatManual" type="text" placeholder="ग्राम पंचायत का नाम लिखें" style="display:none;width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px">
+   <label>5. गाँव चुनें<select id="smpVillage" disabled style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px"><option value="">पहले ग्राम पंचायत चुनें</option></select></label>
+   <input id="smpVillageManual" type="text" placeholder="गाँव का नाम लिखें" style="display:none;width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px">
+   <button type="button" id="smpSaveAddress" style="padding:13px;border:0;border-radius:10px;background:#0f766e;color:white;font-weight:700">✓ पता सेव करें</button>
+   <p id="smpAddressNote" style="font-size:12px;color:#64748b;margin:0">नोट: अभी उपलब्ध स्थानीय जिला सूची से चयन होगा। अन्य स्थानों के लिए नाम खुद भरें। ग्राम पंचायत और गाँव की पूरी सूची इस संस्करण में स्वतः उपलब्ध नहीं है।</p>
   </div>
  </section>
  <div class="test-story-row" aria-label="टेस्ट श्रेणियाँ">
@@ -3008,76 +3010,41 @@ header{background:#087d43!important}
 </style>
 <script id="smp-test-city-picker-logic">
 (function(){
- const popular=[
-  ["दिल्ली","110001","लाल किला • कुतुब मीनार","🏰"],["मुंबई","400001","गेटवे ऑफ इंडिया","🏛️"],["हैदराबाद","500001","चारमीनार","🕌"],["जयपुर","302001","हवा महल • आमेर किला","🏯"],["रायपुर, छत्तीसगढ़","492001","सिरपुर के प्राचीन मंदिर","🛕"],["चित्तौड़गढ़","312001","विजय स्तंभ • चित्तौड़गढ़ दुर्ग","🏰"]
- ];
- const states=[
-  ["राजस्थान",["अजमेर","अलवर","बालोतरा","बांसवाड़ा","बारां","बाड़मेर","ब्यावर","भरतपुर","भीलवाड़ा","बीकानेर","बूंदी","चित्तौड़गढ़","चूरू","दौसा","डीग","धौलपुर","डीडवाना-कुचामन","डूंगरपुर","हनुमानगढ़","जयपुर","जैसलमेर","जालौर","झालावाड़","झुंझुनूं","जोधपुर","करौली","खैरथल-तिजारा","कोटा","कोटपूतली-बहरोड़","नागौर","पाली","फलोदी","प्रतापगढ़","राजसमंद","सलूम्बर","सवाई माधोपुर","सीकर","सिरोही","श्रीगंगानगर","टोंक","उदयपुर"]],
-  ["महाराष्ट्र",["अहिल्यानगर","अकोला","अमरावती","बीड","भंडारा","बुलढाणा","चंद्रपुर","छत्रपति संभाजीनगर","धाराशिव","धुले","गडचिरोली","गोंदिया","हिंगोली","जलगांव","जालना","कोल्हापुर","लातूर","मुंबई शहर","मुंबई उपनगर","नागपुर","नांदेड़","नंदुरबार","नाशिक","पालघर","परभणी","पुणे","रायगढ़","रत्नागिरी","सांगली","सातारा","सिंधुदुर्ग","सोलापुर","ठाणे","वर्धा","वाशिम","यवतमाल"]],
-  ["तेलंगाना",["आदिलाबाद","भद्राद्री कोठागुडेम","हनमकोंडा","हैदराबाद","जगतियाल","जंगांव","जयशंकर भूपालपल्ली","जोगुलाम्बा गडवाल","कामारेड्डी","करीमनगर","खम्मम","कुमारम भीम आसिफाबाद","महबूबाबाद","महबूबनगर","मंचेरियल","मेडक","मेडचल-मलकाजगिरी","मुलुगु","नागरकर्नूल","नलगोंडा","नारायणपेट","निर्मल","निजामाबाद","पेद्दापल्ली","राजन्ना सिरसिल्ला","रंगारेड्डी","संगारेड्डी","सिद्दीपेट","सूर्यापेट","विकाराबाद","वानापर्थी","वारंगल","यादाद्री भुवनगिरी"]],
-  ["दिल्ली (NCT)",["मध्य दिल्ली","पूर्वी दिल्ली","नई दिल्ली","उत्तरी दिल्ली","उत्तर-पूर्वी दिल्ली","उत्तर-पश्चिमी दिल्ली","शाहदरा","दक्षिणी दिल्ली","दक्षिण-पूर्वी दिल्ली","दक्षिण-पश्चिमी दिल्ली","पश्चिमी दिल्ली"]],
-  ["छत्तीसगढ़",["बालोद","बलौदाबाजार-भाटापारा","बलरामपुर-रामानुजगंज","बस्तर","बेमेतरा","बीजापुर","बिलासपुर","दंतेवाड़ा","धमतरी","दुर्ग","गरियाबंद","गौरेला-पेण्ड्रा-मरवाही","जांजगीर-चांपा","जशपुर","कबीरधाम","कांकेर","खैरागढ़-छुईखदान-गंडई","कोंडागांव","कोरबा","कोरिया","महासमुंद","मनेन्द्रगढ़-चिरमिरी-भरतपुर","मोहला-मानपुर-अंबागढ़ चौकी","मुंगेली","नारायणपुर","रायगढ़","रायपुर","राजनांदगांव","सक्ती","सारंगढ़-बिलाईगढ़","सुकमा","सूरजपुर","सरगुजा"]]
- ];
- const $=id=>document.getElementById(id), CITY_KEY="smp_selected_city", PIN_KEY="smp_selected_pin", CUSTOM_KEY="smp_custom_cities_v1";
- let selected="",selectedPin="",custom=[];
- function loadCustom(){try{const v=JSON.parse(localStorage.getItem(CUSTOM_KEY)||"[]");custom=Array.isArray(v)?v.filter(x=>x&&x.name&&/^\\d{6}$/.test(x.pin)):[]}catch(e){custom=[]}}
- function applyCity(city,pin){
-  city=(city||"").trim().replace(/\\s+/g," ");pin=String(pin||"").trim();if(!city)return;
-  selected=city;selectedPin=pin;
-  const label=$("smpSelectedCityLabel");if(label)label.textContent=city+(pin?" • PIN "+pin:" • जिला चुना");
-  const field=$("city");if(field){field.value=city;field.dispatchEvent(new Event("input",{bubbles:true}));}
-  try{localStorage.setItem(CITY_KEY,city);localStorage.setItem(PIN_KEY,pin);}catch(e){}
-  $("smpCityPicker")?.setAttribute("hidden","");
-  const toggle=$("smpOpenCityPicker");if(toggle){toggle.setAttribute("aria-expanded","false");toggle.textContent="✓ शहर बदलें";}
-  render();
- }
- function render(){
-  const q=($("smpCitySearch")?.value||"").trim().toLocaleLowerCase("hi");
-  const host=$("smpPopularCities");if(host){host.innerHTML="";
-   popular.filter(x=>x[0].toLocaleLowerCase("hi").includes(q)).forEach(([city,pin,landmark,emoji])=>{
-    const b=document.createElement("button");b.type="button";b.className="smp-city-option smp-landmark-card"+(city===selected?" active":"");
-    const art=document.createElement("span");art.className="smp-landmark-art";art.textContent=emoji;
-    const info=document.createElement("span");info.className="smp-landmark-text";
-    const name=document.createElement("strong");name.textContent=city;
-    const lm=document.createElement("small");lm.textContent=landmark;
-    const code=document.createElement("small");code.textContent="PIN: "+pin;
-    info.append(name,lm,code);b.append(art,info);b.addEventListener("click",()=>applyCity(city,pin));host.appendChild(b);
-   });
-  }
-  const groups=$("smpDistrictGroups");if(groups){groups.innerHTML="";
-   states.forEach(([state,districts])=>{
-    const found=districts.filter(d=>d.toLocaleLowerCase("hi").includes(q));
-    if(!found.length&&!state.toLocaleLowerCase("hi").includes(q))return;
-    const section=document.createElement("section");section.className="smp-state-group";
-    const heading=document.createElement("div");heading.className="smp-state-heading";heading.textContent=state+" • "+districts.length+" जिले";
-    const list=document.createElement("div");list.className="smp-district-list";
-    (state.toLocaleLowerCase("hi").includes(q)?districts:found).forEach(d=>{
-     const btn=document.createElement("button");btn.type="button";btn.className="smp-district-btn"+(d===selected?" active":"");btn.textContent=d;
-     btn.addEventListener("click",()=>applyCity(d,""));list.appendChild(btn);
-    });
-    section.append(heading,list);groups.appendChild(section);
-   });
-  }
- }
+ const stateNames=["आंध्र प्रदेश","अरुणाचल प्रदेश","असम","बिहार","छत्तीसगढ़","गोवा","गुजरात","हरियाणा","हिमाचल प्रदेश","झारखंड","कर्नाटक","केरल","मध्य प्रदेश","महाराष्ट्र","मणिपुर","मेघालय","मिजोरम","नागालैंड","ओडिशा","पंजाब","राजस्थान","सिक्किम","तमिलनाडु","तेलंगाना","त्रिपुरा","उत्तर प्रदेश","उत्तराखंड","पश्चिम बंगाल","अंडमान और निकोबार द्वीपसमूह","चंडीगढ़","दादरा और नगर हवेली और दमन और दीव","दिल्ली","जम्मू और कश्मीर","लद्दाख","लक्षद्वीप","पुडुचेरी"];
+ const knownDistricts={
+ "राजस्थान":["अजमेर","अलवर","बालोतरा","बांसवाड़ा","बारां","बाड़मेर","ब्यावर","भरतपुर","भीलवाड़ा","बीकानेर","बूंदी","चित्तौड़गढ़","चूरू","दौसा","डीग","धौलपुर","डीडवाना-कुचामन","डूंगरपुर","हनुमानगढ़","जयपुर","जैसलमेर","जालौर","झालावाड़","झुंझुनूं","जोधपुर","करौली","खैरथल-तिजारा","कोटा","कोटपूतली-बहरोड़","नागौर","पाली","फलोदी","प्रतापगढ़","राजसमंद","सलूम्बर","सवाई माधोपुर","सीकर","सिरोही","श्रीगंगानगर","टोंक","उदयपुर"],
+ "महाराष्ट्र":["अहिल्यानगर","अकोला","अमरावती","बीड","भंडारा","बुलढाणा","चंद्रपुर","छत्रपति संभाजीनगर","धाराशिव","धुले","गडचिरोली","गोंदिया","हिंगोली","जलगांव","जालना","कोल्हापुर","लातूर","मुंबई शहर","मुंबई उपनगर","नागपुर","नांदेड़","नंदुरबार","नाशिक","पालघर","परभणी","पुणे","रायगढ़","रत्नागिरी","सांगली","सातारा","सिंधुदुर्ग","सोलापुर","ठाणे","वर्धा","वाशिम","यवतमाल"],
+ "तेलंगाना":["आदिलाबाद","भद्राद्री कोठागुडेम","हनमकोंडा","हैदराबाद","जगतियाल","जंगांव","जयशंकर भूपालपल्ली","जोगुलाम्बा गडवाल","कामारेड्डी","करीमनगर","खम्मम","कुमारम भीम आसिफाबाद","महबूबाबाद","महबूबनगर","मंचेरियल","मेडक","मेडचल-मलकाजगिरी","मुलुगु","नागरकर्नूल","नलगोंडा","नारायणपेट","निर्मल","निजामाबाद","पेद्दापल्ली","राजन्ना सिरसिल्ला","रंगारेड्डी","संगारेड्डी","सिद्दीपेट","सूर्यापेट","विकाराबाद","वानापर्थी","वारंगल","यादाद्री भुवनगिरी"],
+ "दिल्ली":["मध्य दिल्ली","पूर्वी दिल्ली","नई दिल्ली","उत्तरी दिल्ली","उत्तर-पूर्वी दिल्ली","उत्तर-पश्चिमी दिल्ली","शाहदरा","दक्षिणी दिल्ली","दक्षिण-पूर्वी दिल्ली","दक्षिण-पश्चिमी दिल्ली","पश्चिमी दिल्ली"],
+ "छत्तीसगढ़":["बालोद","बलौदाबाजार-भाटापारा","बलरामपुर-रामानुजगंज","बस्तर","बेमेतरा","बीजापुर","बिलासपुर","दंतेवाड़ा","धमतरी","दुर्ग","गरियाबंद","गौरेला-पेण्ड्रा-मरवाही","जांजगीर-चांपा","जशपुर","कबीरधाम","कांकेर","खैरागढ़-छुईखदान-गंडई","कोंडागांव","कोरबा","कोरिया","महासमुंद","मनेन्द्रगढ़-चिरमिरी-भरतपुर","मोहला-मानपुर-अंबागढ़ चौकी","मुंगेली","नारायणपुर","रायगढ़","रायपुर","राजनांदगांव","सक्ती","सारंगढ़-बिलाईगढ़","सुकमा","सूरजपुर","सरगुजा"]
+ };
+ const $=id=>document.getElementById(id);
+ const ids=["smpState","smpDistrict","smpTehsil","smpPanchayat","smpVillage"];
+ function reset(id,placeholder){const e=$(id);e.innerHTML="";const o=document.createElement("option");o.value="";o.textContent=placeholder;e.appendChild(o);e.disabled=true;}
+ function fill(id,items,placeholder){const e=$(id);reset(id,placeholder);items.forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v;e.appendChild(o)});const other=document.createElement("option");other.value="__manual__";other.textContent="सूची में नहीं है — नाम खुद लिखें";e.appendChild(other);e.disabled=false;}
+ function manual(selectId,inputId){const is=$ (selectId).value==="__manual__";$(inputId).style.display=is?"block":"none";}
  function init(){
-  const toggle=$("smpOpenCityPicker"),picker=$("smpCityPicker");if(!toggle||!picker||toggle.dataset.ready)return;toggle.dataset.ready="1";
-  toggle.addEventListener("click",()=>{const open=picker.hasAttribute("hidden");if(open)picker.removeAttribute("hidden");else picker.setAttribute("hidden","");toggle.setAttribute("aria-expanded",open?"true":"false");if(open)$("smpCitySearch")?.focus();});
-  $("smpCitySearch")?.addEventListener("input",render);
-  $("smpAddOtherCity")?.addEventListener("click",()=>{
-   const name=($("smpOtherCity")?.value||"").trim().replace(/\\s+/g," "),pin=($("smpOtherPin")?.value||"").trim();
-   if(!name){$("smpOtherCity")?.focus();return;}if(!/^\\d{6}$/.test(pin)){alert("कृपया 6 अंकों का सही PIN कोड डालें।");$("smpOtherPin")?.focus();return;}
-   const n=custom.findIndex(x=>x.name.toLocaleLowerCase("hi")===name.toLocaleLowerCase("hi"));if(n>=0)custom[n]={name,pin};else custom.push({name,pin});
-   try{localStorage.setItem(CUSTOM_KEY,JSON.stringify(custom));}catch(e){}
-   $("smpOtherCity").value="";$("smpOtherPin").value="";applyCity(name,pin);
+  if(!$("smpState")||$("smpState").dataset.ready)return;
+  $("smpState").dataset.ready="1";
+  stateNames.forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v;$("smpState").appendChild(o)});
+  $("smpState").addEventListener("change",()=>{reset("smpDistrict","जिला चुनें");reset("smpTehsil","पहले जिला चुनें");reset("smpPanchayat","पहले तहसील चुनें");reset("smpVillage","पहले ग्राम पंचायत चुनें");$("smpTehsilManual").style.display=$("smpPanchayatManual").style.display=$("smpVillageManual").style.display="none";const list=knownDistricts[$("smpState").value];if(list)fill("smpDistrict",list,"जिला चुनें");else fill("smpDistrict",[],"जिले का नाम खुद चुनें / लिखें");});
+  $("smpDistrict").addEventListener("change",()=>{reset("smpTehsil","तहसील / उप-जिला चुनें");reset("smpPanchayat","पहले तहसील चुनें");reset("smpVillage","पहले ग्राम पंचायत चुनें");if($("smpDistrict").value==="__manual__"){ $("smpTehsilManual").style.display="block";fill("smpTehsil",[],"तहसील का नाम खुद लिखें");}else fill("smpTehsil",[],"तहसील सूची उपलब्ध नहीं — नाम खुद लिखें");});
+  $("smpTehsil").addEventListener("change",()=>{manual("smpTehsil","smpTehsilManual");reset("smpPanchayat","ग्राम पंचायत चुनें");reset("smpVillage","पहले ग्राम पंचायत चुनें");fill("smpPanchayat",[],"पंचायत सूची उपलब्ध नहीं — नाम खुद लिखें");});
+  $("smpPanchayat").addEventListener("change",()=>{manual("smpPanchayat","smpPanchayatManual");reset("smpVillage","गाँव चुनें");fill("smpVillage",[],"गाँव सूची उपलब्ध नहीं — नाम खुद लिखें");});
+  $("smpVillage").addEventListener("change",()=>manual("smpVillage","smpVillageManual"));
+  $("smpSaveAddress").addEventListener("click",()=>{
+   const get=(sel,inp)=>$(sel).value==="__manual__"?$(inp).value.trim():$(sel).value;
+   const vals=[$("smpState").value,get("smpDistrict","smpDistrictManual"),get("smpTehsil","smpTehsilManual"),get("smpPanchayat","smpPanchayatManual"),get("smpVillage","smpVillageManual")];
+   if(vals.some(v=>!v||v==="__manual__")){alert("भाई, कृपया पाँचों जगह पता चुनें या नाम लिखें।");return;}
+   const address=vals.join(" • ");const label=$("smpSelectedCityLabel");if(label)label.textContent=address;
+   const field=$("city");if(field){field.value=address;field.dispatchEvent(new Event("input",{bubbles:true}));}
+   try{localStorage.setItem("smp_selected_full_address",address);}catch(e){}
+   $("smpAddressNote").textContent="पता सेव हो गया। ध्यान दें: जिन सूचियों में विकल्प उपलब्ध नहीं थे, वे आपके द्वारा भरे गए नाम हैं।";
   });
-  $("smpOtherCity")?.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("smpOtherPin")?.focus();}});
-  $("smpOtherPin")?.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("smpAddOtherCity")?.click();}});
-  loadCustom();try{selected=localStorage.getItem(CITY_KEY)||"";selectedPin=localStorage.getItem(PIN_KEY)||"";}catch(e){}
-  if(selected){const label=$("smpSelectedCityLabel");if(label)label.textContent=selected+(selectedPin?" • PIN "+selectedPin:" • जिला चुना");const field=$("city");if(field&&!field.value)field.value=selected;toggle.textContent="✓ शहर बदलें";}
-  render();
+  try{const saved=localStorage.getItem("smp_selected_full_address");if(saved)$("smpSelectedCityLabel").textContent=saved;}catch(e){}
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
- const observer=new MutationObserver(()=>{if($("smpTestLocation"))init();});observer.observe(document.body,{childList:true,subtree:true});
+ const observer=new MutationObserver(init);if(document.body)observer.observe(document.body,{childList:true,subtree:true});
 })();
 </script>
 </body>
