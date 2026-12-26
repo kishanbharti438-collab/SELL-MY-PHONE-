@@ -983,7 +983,7 @@ window.showPage = function(id){
  {
   let profile=null;
   try{profile=JSON.parse(localStorage.getItem("smp_customer_profile_v1")||"null");}catch(e){}
-  const validProfile=profile&&typeof profile.firstName==="string"&&profile.firstName.trim()&&typeof profile.lastName==="string"&&profile.lastName.trim()&&typeof profile.dob==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(profile.dob)&&!Number.isNaN(new Date(profile.dob+"T00:00:00").getTime())&&new Date(profile.dob+"T00:00:00")<=new Date();
+  const validProfile=profile&&typeof profile.firstName==="string"&&profile.firstName.trim()&&typeof profile.lastName==="string"&&profile.lastName.trim()&&typeof profile.dob==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(profile.dob)&&!Number.isNaN(new Date(profile.dob+"T00:00:00").getTime())&&new Date(profile.dob+"T00:00:00").toISOString().slice(0,10)===profile.dob&&new Date(profile.dob+"T00:00:00")<=new Date();
   if(!validProfile){
    document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
    const gate=document.getElementById("customerProfileGate");
@@ -1874,7 +1874,7 @@ window.nfcTest=function(){
  const continueBtn=document.getElementById("smpProfileContinueBtn");
  const KEY="smp_customer_profile_v1";
  form.noValidate=true;
- function validDob(value){if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(value))return false;const d=new Date(value+"T00:00:00");return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===value&&d<=new Date();}
+ function validDob(value){if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;const d=new Date(value+"T00:00:00");return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===value&&d<=new Date();}
  function updateGateButton(){const ok=!!(first.value.trim()&&last.value.trim()&&validDob(dob.value));if(continueBtn)continueBtn.disabled=!ok;return ok;}
  [first,last,dob].forEach(el=>el.addEventListener("input",updateGateButton));
  if(continueBtn){continueBtn.disabled=true;continueBtn.style.opacity=".55";}
@@ -2917,7 +2917,7 @@ header{background:#087d43!important}
  if(form){
   const firstField=document.getElementById("smpFirstName"),lastField=document.getElementById("smpLastName"),dobField=document.getElementById("smpDob"),submitBtn=form.querySelector("button[type=submit]");
   form.noValidate=true;
-  function validMainDob(value){if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(value))return false;const d=new Date(value+"T00:00:00");return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===value&&d<=new Date();}
+  function validMainDob(value){if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;const d=new Date(value+"T00:00:00");return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===value&&d<=new Date();}
   function updateMainButton(){const ok=!!(firstField.value.trim()&&lastField.value.trim()&&validMainDob(dobField.value));if(submitBtn){submitBtn.disabled=!ok;submitBtn.style.opacity=ok?"1":".55";}return ok;}
   [firstField,lastField,dobField].forEach(el=>el.addEventListener("input",updateMainButton));
   updateMainButton();
