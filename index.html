@@ -790,11 +790,14 @@ header{background:linear-gradient(115deg,#101b45 0%,#283b8f 55%,#087f8c 100%)!im
  <section class="smp-test-location" id="smpTestLocation">
   <div class="smp-location-top"><div><small>आपका शहर</small><strong id="smpSelectedCityLabel">शहर चुनें</strong><p>अपने शहर के अनुसार मोबाइल सर्विस और पिकअप जानकारी के लिए चुनें।</p></div><button type="button" id="smpOpenCityPicker" aria-expanded="false">📍 शहर चुनें</button></div>
   <div id="smpCityPicker" hidden>
-   <label for="smpCitySearch">🔎 लोकप्रिय शहर खोजें</label>
-   <input id="smpCitySearch" type="search" placeholder="शहर का नाम लिखें…">
+   <label for="smpCitySearch">🔎 शहर या जिला खोजें</label>
+   <input id="smpCitySearch" type="search" placeholder="शहर या जिले का नाम लिखें…">
+   <h4 class="smp-city-section-title">⭐ Popular Cities</h4>
    <div class="smp-popular-cities" id="smpPopularCities"></div>
-   <div class="smp-other-city"><label for="smpOtherCity">अन्य शहर जोड़ें</label><div><input id="smpOtherCity" type="text" maxlength="60" placeholder="अपना शहर लिखें"></div><div class="smp-pin-entry"><input id="smpOtherPin" type="text" inputmode="numeric" maxlength="6" placeholder="6 अंकों का PIN कोड"><button type="button" id="smpAddOtherCity">शहर जोड़ें</button></div></div>
-   <p class="smp-city-note">दिखाए गए PIN शहर के मुख्य डाकघर के हैं; अलग-अलग इलाकों के PIN अलग हो सकते हैं। दूसरे शहर का नाम और सही PIN डालकर उसे अपनी सूची में जोड़ सकते हैं।</p>
+   <h4 class="smp-city-section-title">📍 Other Cities — राज्य के जिले</h4>
+   <div id="smpDistrictGroups" class="smp-district-groups"></div>
+   <div class="smp-other-city"><label for="smpOtherCity">अपना शहर / जिला जोड़ें</label><div><input id="smpOtherCity" type="text" maxlength="60" placeholder="शहर या जिले का नाम लिखें"></div><div class="smp-pin-entry"><input id="smpOtherPin" type="text" inputmode="numeric" maxlength="6" placeholder="6 अंकों का PIN कोड"><button type="button" id="smpAddOtherCity">शहर जोड़ें</button></div></div>
+   <p class="smp-city-note">शहरों के साथ मुख्य डाकघर का PIN दिया है। जिलों के कई PIN होते हैं, इसलिए जिला चुनने पर PIN अलग से भरें।</p>
   </div>
  </section>
  <div class="test-story-row" aria-label="टेस्ट श्रेणियाँ">
@@ -3000,22 +3003,27 @@ header{background:#087d43!important}
 .smp-popular-cities{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:11px 0}
 .smp-city-option{min-height:42px;padding:8px 5px!important;border:1px solid #dce7f3!important;border-radius:10px!important;background:#f5f8fc!important;color:#24415f!important;font-size:12px!important;font-weight:750!important}
 .smp-city-option.active{background:#e0f2fe!important;border-color:#2684c7!important;color:#075985!important}
-.smp-other-city>div{display:flex;gap:8px;margin-top:8px}.smp-other-city>div input{flex:1}.smp-pin-entry input{width:100%;box-sizing:border-box;border:1px solid #d4deea;border-radius:10px;padding:11px 12px;background:#fff;font-size:15px}.smp-pin-entry button{flex-shrink:0}.smp-city-note{font-size:11px;color:#64748b;margin:9px 0 0}
+.smp-city-section-title{font-size:13px;color:#1d4267;margin:15px 0 8px;font-weight:900}.smp-popular-cities{grid-template-columns:repeat(2,minmax(0,1fr));max-height:340px;overflow-y:auto;padding:2px}.smp-landmark-card{display:flex;align-items:center;gap:9px;text-align:left!important;min-height:78px!important;padding:9px!important}.smp-landmark-art{width:58px;height:58px;flex:0 0 58px;border-radius:10px;background:linear-gradient(145deg,#fce7c5,#d9eafe);display:flex;align-items:center;justify-content:center;font-size:28px}.smp-landmark-text strong{display:block;font-size:13px}.smp-landmark-text small{display:block;font-size:10px;color:#52677d;margin-top:3px}.smp-district-groups{max-height:420px;overflow-y:auto;overscroll-behavior:contain;border:1px solid #e1e8f0;border-radius:12px;padding:8px}.smp-state-group{margin-bottom:12px}.smp-state-heading{font-size:12px;font-weight:900;color:#17446e;background:#edf5fc;padding:8px 10px;border-radius:8px;margin-bottom:7px}.smp-district-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.smp-district-btn{border:1px solid #e0e7ef;background:#fff;color:#29445f;border-radius:8px;padding:8px 6px;font-size:11px;font-weight:700;text-align:left}.smp-district-btn.active{background:#e0f2fe;border-color:#2684c7;color:#075985}.smp-city-option{min-height:68px!important}.smp-city-option small{color:#52677d;font-size:10px}.smp-pin-entry{display:flex;gap:8px;margin-top:8px}.smp-pin-entry input{flex:1;min-width:0}@media(max-width:380px){.smp-popular-cities{grid-template-columns:1fr}.smp-district-list{grid-template-columns:1fr 1fr}}.smp-other-city>div{display:flex;gap:8px;margin-top:8px}.smp-other-city>div input{flex:1}.smp-pin-entry input{width:100%;box-sizing:border-box;border:1px solid #d4deea;border-radius:10px;padding:11px 12px;background:#fff;font-size:15px}.smp-pin-entry button{flex-shrink:0}.smp-city-note{font-size:11px;color:#64748b;margin:9px 0 0}
 @media(max-width:380px){.smp-popular-cities{grid-template-columns:repeat(2,minmax(0,1fr))}.smp-location-top{align-items:flex-start}.smp-location-top button{padding:10px}}
 </style>
 <script id="smp-test-city-picker-logic">
 (function(){
  const popular=[
-  ["जयपुर","302001"],["कोटा","324001"],["बूंदी","323001"],["नैनवां","304801"],["टोंक","304001"],["सवाई माधोपुर","322001"],["अजमेर","305001"],["उदयपुर","313001"],["जोधपुर","342001"],["बीकानेर","334001"],["अलवर","301001"],["भीलवाड़ा","311001"],["दिल्ली","110001"],["गुरुग्राम","122001"],["नोएडा","201301"],["आगरा","282001"],["इंदौर","452001"],["भोपाल","462001"],["अहमदाबाद","380001"],["सूरत","395003"],["मुंबई","400001"],["पुणे","411001"],["लखनऊ","226001"],["कानपुर","208001"],["वाराणसी","221001"],["पटना","800001"],["रायपुर","492001"],["चंडीगढ़","160017"],["देहरादून","248001"],["हरिद्वार","249401"],["हैदराबाद","500001"],["बेंगलुरु","560001"],["चेन्नई","600001"],["कोलकाता","700001"]
+  ["दिल्ली","110001","लाल किला • कुतुब मीनार","🏰"],["मुंबई","400001","गेटवे ऑफ इंडिया","🏛️"],["हैदराबाद","500001","चारमीनार","🕌"],["जयपुर","302001","हवा महल • आमेर किला","🏯"]
+ ];
+ const states=[
+  ["राजस्थान",["अजमेर","अलवर","बालोतरा","बांसवाड़ा","बारां","बाड़मेर","ब्यावर","भरतपुर","भीलवाड़ा","बीकानेर","बूंदी","चित्तौड़गढ़","चूरू","दौसा","डीग","धौलपुर","डीडवाना-कुचामन","डूंगरपुर","हनुमानगढ़","जयपुर","जैसलमेर","जालौर","झालावाड़","झुंझुनूं","जोधपुर","करौली","खैरथल-तिजारा","कोटा","कोटपूतली-बहरोड़","नागौर","पाली","फलोदी","प्रतापगढ़","राजसमंद","सलूम्बर","सवाई माधोपुर","सीकर","सिरोही","श्रीगंगानगर","टोंक","उदयपुर"]],
+  ["महाराष्ट्र",["अहिल्यानगर","अकोला","अमरावती","बीड","भंडारा","बुलढाणा","चंद्रपुर","छत्रपति संभाजीनगर","धाराशिव","धुले","गडचिरोली","गोंदिया","हिंगोली","जलगांव","जालना","कोल्हापुर","लातूर","मुंबई शहर","मुंबई उपनगर","नागपुर","नांदेड़","नंदुरबार","नाशिक","पालघर","परभणी","पुणे","रायगढ़","रत्नागिरी","सांगली","सातारा","सिंधुदुर्ग","सोलापुर","ठाणे","वर्धा","वाशिम","यवतमाल"]],
+  ["तेलंगाना",["आदिलाबाद","भद्राद्री कोठागुडेम","हनमकोंडा","हैदराबाद","जगतियाल","जंगांव","जयशंकर भूपालपल्ली","जोगुलाम्बा गडवाल","कामारेड्डी","करीमनगर","खम्मम","कुमारम भीम आसिफाबाद","महबूबाबाद","महबूबनगर","मंचेरियल","मेडक","मेडचल-मलकाजगिरी","मुलुगु","नागarkurnool","नलगोंडा","नारायणपेट","निर्मल","निजामाबाद","पेद्दापल्ली","राजन्ना सिरसिल्ला","रंगारेड्डी","संगारेड्डी","सिद्दीपेट","सूर्यापेट","विकाराबाद","वानापर्थी","वारंगल","यादाद्री भुवनगिरी"]],
+  ["दिल्ली (NCT)",["मध्य दिल्ली","पूर्वी दिल्ली","नई दिल्ली","उत्तरी दिल्ली","उत्तर-पूर्वी दिल्ली","उत्तर-पश्चिमी दिल्ली","शाहदरा","दक्षिणी दिल्ली","दक्षिण-पूर्वी दिल्ली","दक्षिण-पश्चिमी दिल्ली","पश्चिमी दिल्ली"]]
  ];
  const $=id=>document.getElementById(id), CITY_KEY="smp_selected_city", PIN_KEY="smp_selected_pin", CUSTOM_KEY="smp_custom_cities_v1";
- let selected="", selectedPin="", custom=[];
- function loadCustom(){try{const v=JSON.parse(localStorage.getItem(CUSTOM_KEY)||"[]");custom=Array.isArray(v)?v.filter(x=>x&&x.name&&/^\d{6}$/.test(x.pin)):[]}catch(e){custom=[]}}
+ let selected="",selectedPin="",custom=[];
+ function loadCustom(){try{const v=JSON.parse(localStorage.getItem(CUSTOM_KEY)||"[]");custom=Array.isArray(v)?v.filter(x=>x&&x.name&&/^\\d{6}$/.test(x.pin)):[]}catch(e){custom=[]}}
  function applyCity(city,pin){
-  city=(city||"").trim().replace(/\s+/g," ");pin=String(pin||"").trim();
-  if(!city)return;
+  city=(city||"").trim().replace(/\\s+/g," ");pin=String(pin||"").trim();if(!city)return;
   selected=city;selectedPin=pin;
-  const label=$("smpSelectedCityLabel");if(label)label.textContent=city+(pin?" • PIN "+pin:" • PIN उपलब्ध नहीं");
+  const label=$("smpSelectedCityLabel");if(label)label.textContent=city+(pin?" • PIN "+pin:" • जिला चुना");
   const field=$("city");if(field){field.value=city;field.dispatchEvent(new Event("input",{bubbles:true}));}
   try{localStorage.setItem(CITY_KEY,city);localStorage.setItem(PIN_KEY,pin);}catch(e){}
   $("smpCityPicker")?.setAttribute("hidden","");
@@ -3023,44 +3031,52 @@ header{background:#087d43!important}
   render();
  }
  function render(){
-  const host=$("smpPopularCities");if(!host)return;
   const q=($("smpCitySearch")?.value||"").trim().toLocaleLowerCase("hi");
-  host.innerHTML="";
-  const all=[...popular,...custom.map(x=>[x.name,x.pin])];
-  const matches=all.filter(x=>x[0].toLocaleLowerCase("hi").includes(q));
-  matches.forEach(([city,pin])=>{
-   const b=document.createElement("button");b.type="button";b.className="smp-city-option"+(city===selected?" active":"");
-   b.innerHTML="";const name=document.createElement("strong");name.textContent=city;
-   const code=document.createElement("small");code.textContent="PIN: "+pin;
-   b.append(name,document.createElement("br"),code);b.setAttribute("aria-pressed",city===selected?"true":"false");
-   b.addEventListener("click",()=>applyCity(city,pin));host.appendChild(b);
-  });
-  if(!matches.length){const p=document.createElement("p");p.className="smp-city-note";p.textContent="शहर नहीं मिला। नीचे नाम और 6 अंकों का PIN डालकर जोड़ें।";host.appendChild(p);}
+  const host=$("smpPopularCities");if(host){host.innerHTML="";
+   popular.filter(x=>x[0].toLocaleLowerCase("hi").includes(q)).forEach(([city,pin,landmark,emoji])=>{
+    const b=document.createElement("button");b.type="button";b.className="smp-city-option smp-landmark-card"+(city===selected?" active":"");
+    const art=document.createElement("span");art.className="smp-landmark-art";art.textContent=emoji;
+    const info=document.createElement("span");info.className="smp-landmark-text";
+    const name=document.createElement("strong");name.textContent=city;
+    const lm=document.createElement("small");lm.textContent=landmark;
+    const code=document.createElement("small");code.textContent="PIN: "+pin;
+    info.append(name,lm,code);b.append(art,info);b.addEventListener("click",()=>applyCity(city,pin));host.appendChild(b);
+   });
+  }
+  const groups=$("smpDistrictGroups");if(groups){groups.innerHTML="";
+   states.forEach(([state,districts])=>{
+    const found=districts.filter(d=>d.toLocaleLowerCase("hi").includes(q));
+    if(!found.length&&!state.toLocaleLowerCase("hi").includes(q))return;
+    const section=document.createElement("section");section.className="smp-state-group";
+    const heading=document.createElement("div");heading.className="smp-state-heading";heading.textContent=state+" • "+districts.length+" जिले";
+    const list=document.createElement("div");list.className="smp-district-list";
+    (state.toLocaleLowerCase("hi").includes(q)?districts:found).forEach(d=>{
+     const btn=document.createElement("button");btn.type="button";btn.className="smp-district-btn"+(d===selected?" active":"");btn.textContent=d;
+     btn.addEventListener("click",()=>applyCity(d,""));list.appendChild(btn);
+    });
+    section.append(heading,list);groups.appendChild(section);
+   });
+  }
  }
  function init(){
-  const toggle=$("smpOpenCityPicker"),picker=$("smpCityPicker");
-  if(!toggle||!picker||toggle.dataset.ready)return;toggle.dataset.ready="1";
+  const toggle=$("smpOpenCityPicker"),picker=$("smpCityPicker");if(!toggle||!picker||toggle.dataset.ready)return;toggle.dataset.ready="1";
   toggle.addEventListener("click",()=>{const open=picker.hasAttribute("hidden");if(open)picker.removeAttribute("hidden");else picker.setAttribute("hidden","");toggle.setAttribute("aria-expanded",open?"true":"false");if(open)$("smpCitySearch")?.focus();});
   $("smpCitySearch")?.addEventListener("input",render);
   $("smpAddOtherCity")?.addEventListener("click",()=>{
-   const name=($("smpOtherCity")?.value||"").trim().replace(/\s+/g," "),pin=($("smpOtherPin")?.value||"").trim();
-   if(!name){$("smpOtherCity")?.focus();return;}
-   if(!/^\d{6}$/.test(pin)){alert("कृपया 6 अंकों का सही PIN कोड डालें।");$("smpOtherPin")?.focus();return;}
-   const known=custom.findIndex(x=>x.name.toLocaleLowerCase("hi")===name.toLocaleLowerCase("hi"));
-   if(known>=0)custom[known]={name,pin};else custom.push({name,pin});
+   const name=($("smpOtherCity")?.value||"").trim().replace(/\\s+/g," "),pin=($("smpOtherPin")?.value||"").trim();
+   if(!name){$("smpOtherCity")?.focus();return;}if(!/^\\d{6}$/.test(pin)){alert("कृपया 6 अंकों का सही PIN कोड डालें।");$("smpOtherPin")?.focus();return;}
+   const n=custom.findIndex(x=>x.name.toLocaleLowerCase("hi")===name.toLocaleLowerCase("hi"));if(n>=0)custom[n]={name,pin};else custom.push({name,pin});
    try{localStorage.setItem(CUSTOM_KEY,JSON.stringify(custom));}catch(e){}
    $("smpOtherCity").value="";$("smpOtherPin").value="";applyCity(name,pin);
   });
   $("smpOtherCity")?.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("smpOtherPin")?.focus();}});
   $("smpOtherPin")?.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("smpAddOtherCity")?.click();}});
-  loadCustom();
-  try{selected=localStorage.getItem(CITY_KEY)||"";selectedPin=localStorage.getItem(PIN_KEY)||"";}catch(e){}
-  if(selected){const label=$("smpSelectedCityLabel");if(label)label.textContent=selected+(selectedPin?" • PIN "+selectedPin:"");const field=$("city");if(field&&!field.value)field.value=selected;toggle.textContent="✓ शहर बदलें";}
+  loadCustom();try{selected=localStorage.getItem(CITY_KEY)||"";selectedPin=localStorage.getItem(PIN_KEY)||"";}catch(e){}
+  if(selected){const label=$("smpSelectedCityLabel");if(label)label.textContent=selected+(selectedPin?" • PIN "+selectedPin:" • जिला चुना");const field=$("city");if(field&&!field.value)field.value=selected;toggle.textContent="✓ शहर बदलें";}
   render();
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
- const observer=new MutationObserver(()=>{if($("smpTestLocation"))init();});
- observer.observe(document.body,{childList:true,subtree:true});
+ const observer=new MutationObserver(()=>{if($("smpTestLocation"))init();});observer.observe(document.body,{childList:true,subtree:true});
 })();
 </script>
 </body>
