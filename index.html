@@ -2474,5 +2474,21 @@ button:active,.home-v2-tile:active,.insta-shortcut:active{transform:none!importa
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 
+<style id="smp-horizontal-overflow-fix-v46">
+/* Prevent the whole document from being wider than the phone viewport. */
+html,body{width:100%!important;max-width:100%!important;overflow-x:hidden!important;overscroll-behavior-x:none!important}
+body{margin-left:0!important;margin-right:0!important}
+@media(max-width:680px){
+  body>*{max-width:100%;min-width:0}
+  header,nav,main,footer,#customer,.page,.home-v2,.home-v2-top,.home-v2-hero,.home-v2-tiles,.home-v2-check,.home-v2-steps,.card{min-width:0;max-width:100%}
+  main{width:100%;padding-left:14px;padding-right:14px}
+  .home-v2-hero{grid-template-columns:minmax(0,1fr) 82px!important}
+  .home-v2-copy,.home-v2-device,.home-v2-tile,.home-v2-check-copy{min-width:0}
+  img,video,canvas,iframe,svg{max-width:100%}
+  .mobile-bottom-nav{box-sizing:border-box;left:0!important;right:0!important;width:100%!important;max-width:100vw!important}
+  #testFullscreen{left:0!important;right:0!important;width:100%!important;max-width:100%!important}
+}
+</style>
+
 </body>
 </html>
