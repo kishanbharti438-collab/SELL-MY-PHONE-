@@ -3033,10 +3033,15 @@ function mapRows(list,level){
  const defs={
  state:{code:["statecode","statelgdcode","lgdstatecode"],name:["statenameenglish","statename","nameenglish","statelocalname","statenamehindi"]},
  district:{code:["districtcode","distlgdcode","districtlgdcode"],name:["districtnameenglish","districtname","nameenglish","districtnamelocal"]},
- tehsil:{code:["subdistrictcode","subdistcode","subdtcode","subdistrictlgdcode"],name:["subdistrictnameenglish","subdistrictname","subdistrictname_local","subdistname","nameenglish"]},
- village:{code:["villagecode","villagelgdcode","vilcode"],name:["villagenameenglish","villagename","villagenamelocal","vilname","nameenglish"]}
+ tehsil:{code:["subdistrictcode","subdistcode","subdtcode","subdistrictlgdcode","subdistrictlgd"],name:["subdistrictnameenglish","subdistrictname","subdistname","subdistrictnamelocal","nameenglish"]},
+ village:{code:["villagecode","villagelgdcode","vilcode","villagelgd"],name:["villagenameenglish","villagename","villagenamelocal","vilname","nameenglish"]}
  };
- return list.map(o=>{const d=defs[level],ck=findKey(o,d.code),nk=findKey(o,d.name);return {code:ck?o[ck]:"",name:nk?o[nk]:""};}).filter(x=>x.name!=null&&String(x.name).trim()&&x.code!=null);
+ const d=defs[level]||{};
+ return (list||[]).map(o=>{
+  const keys=Object.keys(o||{}), nkey=keys.find(k=>d.name.includes(norm(k)))||keys.find(k=>d.name.some(t=>norm(k).includes(t)))||keys.find(k=>/nameenglish$/.test(norm(k)))||keys.find(k=>/name$/.test(norm(k)));
+  const ckey=keys.find(k=>d.code.includes(norm(k)))||keys.find(k=>d.code.some(t=>norm(k).includes(t)))||keys.find(k=>{const z=norm(k);return z.includes("code")&&(level==="state"?z.includes("state"):level==="district"?z.includes("district")||z.startsWith("dist"):level==="tehsil"?z.includes("subdistrict")||z.includes("subdist"):z.includes("village")||z.startsWith("vil"));});
+  return {code:ckey?o[ckey]:"",name:nkey?o[nkey]:""};
+ }).filter(x=>x.name!=null&&String(x.name).trim()&&x.code!=null&&String(x.code).trim());
 }
 function fill(id,list,placeholder){const e=$(id);e.replaceChildren(new Option(placeholder,""));const seen=new Set();list.forEach(x=>{const n=String(x.name).trim(),c=String(x.code);if(!n||seen.has(c))return;seen.add(c);const op=new Option(n,c);op.dataset.label=n;e.add(op);});e.add(new Option("सूची में नहीं है — नाम खुद लिखें","__manual__"));e.disabled=false;}
 function val(id){return $(id)?.value||"";}
