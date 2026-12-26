@@ -3163,7 +3163,7 @@ const observer=new MutationObserver(init);if(document.body)observer.observe(docu
  }
  function showGate(){
   const w=byId("welcomeScreen"),g=byId("customerProfileGate");
-  if(w)w.classList.add("hidden");
+  if(w)w.remove();
   if(g){g.classList.remove("hidden");g.setAttribute("aria-hidden","false");}
   const p=getSaved(),f=byId("entryFirstName"),l=byId("entryLastName"),d=byId("entryDob"),m=byId("smpLoginMessage"),b=byId("smpProfileContinueBtn");
   if(p){if(f){f.value=p.firstName;f.readOnly=true;}if(l){l.value=p.lastName;l.readOnly=true;}if(d){d.value=p.dob;d.disabled=true;}if(m)m.textContent="प्रोफाइल इस फोन में सेव और लॉक है।";if(b)b.textContent="ऐप खोलें →";}
@@ -3173,7 +3173,7 @@ const observer=new MutationObserver(init);if(document.body)observer.observe(docu
  function openApp(p){
   const n=byId("name");if(n)n.value=[p.firstName,p.lastName].join(" ");
   const w=byId("welcomeScreen"),g=byId("customerProfileGate");
-  if(w)w.classList.add("hidden");if(g){g.classList.add("hidden");g.setAttribute("aria-hidden","true");}
+  if(w)w.remove();if(g){g.classList.add("hidden");g.setAttribute("aria-hidden","true");}
   document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));
   const c=byId("customer");if(c)c.classList.remove("hidden");
   document.querySelectorAll("[data-mobile-page]").forEach(x=>{const a=x.getAttribute("data-mobile-page")==="customer";x.classList.toggle("active",a);if(a)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current");});
