@@ -63,6 +63,7 @@ service cloud.firestore {
 
     match /BuyerEnquiries/{enquiryId} {
       allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(["listingId","listingTitle","listingCity","sellerUid","buyerUid","buyerName","buyerMobile","message","status","createdAt"])
         && request.resource.data.buyerUid == request.auth.uid
         && request.resource.data.sellerUid is string
         && request.resource.data.sellerUid != request.auth.uid
