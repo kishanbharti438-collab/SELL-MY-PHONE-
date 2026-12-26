@@ -498,7 +498,25 @@ header{background:linear-gradient(115deg,#101b45 0%,#283b8f 55%,#087f8c 100%)!im
 
 <main>
 
-<section id="phoneLogin" class="page hidden"><div class="card"><h2>अतिथि प्रवेश</h2><p>अब मोबाइल OTP या ईमेल-पासवर्ड की जरूरत नहीं है। आगे बढ़ें और Sell My Phone का उपयोग करें।</p><button type="button" onclick="showPage('customer')">ऐप खोलें</button></div></section>
+<section id="phoneLogin" class="page hidden">
+ <div class="card smp-profile-card">
+  <div class="smp-profile-icon">👤</div>
+  <h2>अपनी प्रोफाइल बनाएँ</h2>
+  <p>Sell My Phone में आगे बढ़ने के लिए अपना नाम और जन्मतिथि भरें।</p>
+  <form id="smpProfileForm" class="smp-profile-form">
+   <label for="smpFirstName">First Name / पहला नाम</label>
+   <input id="smpFirstName" name="firstName" type="text" autocomplete="given-name" maxlength="40" placeholder="अपना पहला नाम लिखें" required>
+   <label for="smpLastName">Last Name / उपनाम</label>
+   <input id="smpLastName" name="lastName" type="text" autocomplete="family-name" maxlength="40" placeholder="अपना उपनाम लिखें" required>
+   <label for="smpDob">Date of Birth / जन्मतिथि</label>
+   <input id="smpDob" name="dob" type="date" autocomplete="bday" required>
+   <p class="smp-profile-note">ध्यान दें: यह प्रोफाइल इस फोन के ब्राउज़र में सेव होगी। नाम और जन्मतिथि OTP या पासवर्ड जैसी पहचान-पुष्टि नहीं हैं।</p>
+   <p id="smpProfileMessage" role="status" class="smp-profile-message"></p>
+   <button type="submit" class="smp-profile-submit">प्रोफाइल सेव करें और आगे बढ़ें</button>
+  </form>
+  <button type="button" class="smp-profile-edit" onclick="smpEditProfile()">प्रोफाइल बदलें</button>
+ </div>
+</section>
 
 
 
@@ -2797,6 +2815,52 @@ header{background:#087d43!important}
   if(field)field.value="";window.showPage("sellPage");setTimeout(()=>field?.focus({preventScroll:true}),120);
  };
  document.addEventListener("DOMContentLoaded",window.smpRenderBrands);
+})();
+</script>
+<style id="smp-profile-form-style-v1">
+.smp-profile-card{max-width:520px;margin:24px auto;padding:24px 20px!important;border-radius:22px!important}
+.smp-profile-card h2{text-align:center;color:#17385e;margin:10px 0}
+.smp-profile-card>p{text-align:center;color:#64748b;font-size:14px}
+.smp-profile-icon{width:64px;height:64px;border-radius:50%;background:#eaf4ff;display:grid;place-items:center;font-size:32px;margin:0 auto}
+.smp-profile-form{display:flex;flex-direction:column;gap:9px;margin-top:20px}
+.smp-profile-form label{font-weight:750;color:#27364a;font-size:14px;margin-top:8px}
+.smp-profile-form input{width:100%;box-sizing:border-box;min-height:52px;border:1px solid #d8dee8;border-radius:12px;padding:12px 14px;background:#fff;font-size:16px;color:#172b45}
+.smp-profile-note{font-size:12px;line-height:1.55;color:#7b8491;background:#f7f8fa;border-radius:10px;padding:11px;margin:10px 0 0}
+.smp-profile-message{font-size:13px;color:#b42318;min-height:18px;margin:0}
+.smp-profile-submit{width:100%;min-height:52px;border:0;border-radius:12px;background:linear-gradient(100deg,#1766ae,#078b91);color:white;font-size:16px;font-weight:800}
+.smp-profile-edit{display:block;margin:12px auto 0;background:transparent!important;color:#2563a8!important;box-shadow:none!important}
+</style>
+<script id="smp-profile-form-logic-v1">
+(function(){
+ const KEY="smp_customer_profile_v1";
+ function getProfile(){try{return JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){return null}}
+ function loadProfile(){
+  const p=getProfile();if(!p)return;
+  const f=document.getElementById("smpFirstName"),l=document.getElementById("smpLastName"),d=document.getElementById("smpDob");
+  if(f)f.value=p.firstName||"";if(l)l.value=p.lastName||"";if(d)d.value=p.dob||"";
+  const sellName=document.getElementById("name");if(sellName&&!sellName.value)sellName.value=[p.firstName,p.lastName].filter(Boolean).join(" ");
+ }
+ window.smpEditProfile=function(){document.getElementById("smpProfileMessage").textContent="अपनी जानकारी बदलकर फिर सेव करें।";window.showPage("phoneLogin")};
+ const form=document.getElementById("smpProfileForm");
+ if(form){
+  form.addEventListener("submit",function(e){
+   e.preventDefault();
+   const firstName=document.getElementById("smpFirstName").value.trim();
+   const lastName=document.getElementById("smpLastName").value.trim();
+   const dob=document.getElementById("smpDob").value;
+   const msg=document.getElementById("smpProfileMessage");
+   if(!firstName||!lastName||!dob){msg.textContent="कृपया तीनों जानकारी भरें।";return}
+   const date=new Date(dob+"T00:00:00");
+   if(Number.isNaN(date.getTime())||date>new Date()){msg.textContent="सही जन्मतिथि चुनें।";return}
+   try{localStorage.setItem(KEY,JSON.stringify({firstName,lastName,dob,savedAt:new Date().toISOString()}));}
+   catch(err){msg.textContent="इस फोन में प्रोफाइल सेव नहीं हो सकी। ब्राउज़र स्टोरेज की अनुमति दें।";return}
+   const sellName=document.getElementById("name");if(sellName)sellName.value=firstName+" "+lastName;
+   msg.style.color="#16834a";msg.textContent="प्रोफाइल इस फोन में सेव हो गई।";
+   setTimeout(()=>window.showPage("customer"),450);
+  });
+ }
+ document.addEventListener("DOMContentLoaded",loadProfile);
+ loadProfile();
 })();
 </script>
 </body>
