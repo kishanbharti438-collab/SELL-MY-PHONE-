@@ -1817,6 +1817,69 @@ window.searchHomePhone=function(event){
 </script>
 
 <script>
+/* Reliable home search: search app sections and phone-test features. */
+(function(){
+ const routes=[
+  {keys:["बेच","sell","मोबाइल बेच","फोन बेच"],page:"sellPage"},
+  {keys:["टेस्ट","जांच","जाँच","test","कैमरा","camera","बैटरी","battery","स्पीकर","speaker","माइक","mic","microphone","टच","touch","स्क्रीन","screen","gps","bluetooth","वाईफाई","wifi","इंटरनेट","internet"],page:"tests"},
+  {keys:["रिक्वेस्ट","request","स्टेटस","status","स्थिति"],page:"myRequests"},
+  {keys:["एडमिन","admin","प्रबंधन"],page:"admin"}
+ ];
+ window.filterHomeFeatures=function(){
+  const field=document.getElementById("homeFeatureSearch");
+  const query=(field?.value||"").trim().toLocaleLowerCase("hi");
+  const tiles=document.querySelectorAll("#homeFeatureTiles .home-v2-tile");
+  let status=document.getElementById("homeSearchStatus");
+  if(!status&&field){
+   status=document.createElement("p");status.id="homeSearchStatus";
+   status.setAttribute("role","status");status.setAttribute("aria-live","polite");
+   status.style.cssText="margin:0 0 12px;padding:8px 10px;color:#52657c;font-size:13px";
+   field.closest(".home-phone-search")?.insertAdjacentElement("afterend",status);
+  }
+  if(!query){
+   tiles.forEach(tile=>tile.hidden=false);
+   if(status)status.textContent="";
+   field?.focus();return;
+  }
+  const route=routes.find(item=>item.keys.some(key=>query.includes(key)));
+  if(route){
+   if(typeof window.showPage==="function")window.showPage(route.page);
+   if(status)status.textContent="";
+   if(route.page==="tests"){
+    const testMap=[
+     {keys:["कैमरा","camera"],id:"cameraTestCard"},
+     {keys:["बैटरी","battery"],id:"batteryTestCard"},
+     {keys:["स्पीकर","speaker"],id:"speakerTestCard"},
+     {keys:["माइक","mic","microphone"],id:"micTestCard"},
+     {keys:["टच","touch"],id:"touchTestCard"},
+     {keys:["स्क्रीन","screen"],id:"screenTestCard"},
+     {keys:["gps"],id:"gpsTestCard"},
+     {keys:["bluetooth"],id:"bluetoothTestCard"},
+     {keys:["वाईफाई","wifi","इंटरनेट","internet"],id:"internetTestCard"}
+    ];
+    const match=testMap.find(item=>item.keys.some(key=>query.includes(key)));
+    const target=match&&document.getElementById(match.id);
+    if(target)setTimeout(()=>target.scrollIntoView({behavior:"smooth",block:"center"}),120);
+   }
+   return;
+  }
+  let shown=0;
+  tiles.forEach(tile=>{
+   const hay=(tile.innerText+" "+(tile.getAttribute("data-feature")||"")).toLocaleLowerCase("hi");
+   const match=hay.includes(query);tile.hidden=!match;if(match)shown++;
+  });
+  if(status)status.textContent=shown?shown+" विकल्प मिले।":"इस नाम से कोई विकल्प नहीं मिला। मोबाइल बेचें, टेस्ट, रिक्वेस्ट या एडमिन खोजें।";
+  document.getElementById("homeFeatureTiles")?.scrollIntoView({behavior:"smooth",block:"nearest"});
+ };
+ document.addEventListener("DOMContentLoaded",function(){
+  const field=document.getElementById("homeFeatureSearch");
+  field?.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();window.filterHomeFeatures();}});
+  field?.addEventListener("input",()=>{if(!field.value.trim()){document.querySelectorAll("#homeFeatureTiles .home-v2-tile").forEach(tile=>tile.hidden=false);const status=document.getElementById("homeSearchStatus");if(status)status.textContent="";}});
+ });
+})();
+</script>
+
+<script>
 /* Hindi-English language selector: translate static and dynamically rendered UI text. */
 (function(){
  const map={
