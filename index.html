@@ -2933,7 +2933,6 @@ header{background:#087d43!important}
   if(f){f.value=p.firstName||"";f.readOnly=true;}
   if(l){l.value=p.lastName||"";l.readOnly=true;}
   if(d){d.value=p.dob||"";d.disabled=true;}
-  const submit=form?.querySelector("button[type=submit]");if(submit){submit.disabled=true;submit.textContent="प्रोफाइल पहले से सेव है";submit.style.opacity=".55";}
   const sellName=document.getElementById("name");if(sellName&&!sellName.value)sellName.value=[p.firstName,p.lastName].filter(Boolean).join(" ");
  }
  window.smpEditProfile=function(){return false;};
@@ -2956,6 +2955,7 @@ header{background:#087d43!important}
    const date=new Date(dob+"T00:00:00");
    try{localStorage.setItem(KEY,JSON.stringify({firstName,lastName,dob,savedAt:new Date().toISOString()}));}
    catch(err){msg.textContent="इस फोन में प्रोफाइल सेव नहीं हो सकी। ब्राउज़र स्टोरेज की अनुमति दें।";return}
+   firstField.readOnly=true;lastField.readOnly=true;dobField.disabled=true;
    const sellName=document.getElementById("name");if(sellName)sellName.value=firstName+" "+lastName;
    msg.style.color="#16834a";msg.textContent="प्रोफाइल इस फोन में सेव हो गई।";
    setTimeout(()=>window.showPage("customer"),450);
