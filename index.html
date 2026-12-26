@@ -984,7 +984,7 @@ window.showPage = function(id){
  if(id!=="phoneLogin"){
   let profile=null;
   try{profile=JSON.parse(localStorage.getItem("smp_customer_profile_v1")||"null");}catch(e){}
-  const validProfile=profile&&typeof profile.firstName==="string"&&profile.firstName.trim()&&typeof profile.lastName==="string"&&profile.lastName.trim()&&typeof profile.dob==="string"&&/^\\d{4}-\\d{2}-\\d{2}$/.test(profile.dob)&&!Number.isNaN(new Date(profile.dob+"T00:00:00").getTime())&&new Date(profile.dob+"T00:00:00")<=new Date();
+  const validProfile=profile&&typeof profile.firstName==="string"&&profile.firstName.trim()&&typeof profile.lastName==="string"&&profile.lastName.trim()&&typeof profile.dob==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(profile.dob)&&!Number.isNaN(new Date(profile.dob+"T00:00:00").getTime())&&new Date(profile.dob+"T00:00:00")<=new Date();
   if(!validProfile){
    document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
    const gate=document.getElementById("customerProfileGate");
