@@ -1,4 +1,19 @@
-  ['title','aria-label','alt'].forEach(attr=>document.querySelectorAll('['+attr+']').forEach(el=>{const k='langOriginal'+attr;if(!el.dataset[k])el.dataset[k]=el.getAttribute(attr);const v=el.dataset[k];el.setAttribute(attr,activeLang==='en'?(map[v]||v):v);}));
+  ['title','aria-label','alt'].forEach(attr=>document.querySelectorAll('['+attr+']').forEach(el=>{
+   const k='langOriginal'+attr;if(!el.dataset[k])el.dataset[k]=el.getAttribute(attr);
+   const v=el.dataset[k];el.setAttribute(attr,activeLang==='en'?(map[v]||v):v);
+  }));
+  document.querySelectorAll('input[placeholder],textarea[placeholder]').forEach(el=>{
+   if(!el.dataset.hiPlaceholder)el.dataset.hiPlaceholder=el.placeholder;
+   el.placeholder=activeLang==='en'?(map[el.dataset.hiPlaceholder]||el.dataset.hiPlaceholder):el.dataset.hiPlaceholder;
+  });
+  try{localStorage.setItem('smp_language',activeLang)}catch(e){}
+ }
+ window.setAppLanguage=apply;
+ const observer=new MutationObserver(records=>{
+  for(const record of records){
+   if(record.type==='characterData')translateTextNode(record.target);
+   record.addedNodes?.forEach(node=>translateTree(node));
+  }
   document.querySelectorAll('input[placeholder],textarea[placeholder]').forEach(el=>{
    if(!el.dataset.hiPlaceholder)el.dataset.hiPlaceholder=el.placeholder;
    el.placeholder=activeLang==='en'?(map[el.dataset.hiPlaceholder]||el.dataset.hiPlaceholder):el.dataset.hiPlaceholder;
