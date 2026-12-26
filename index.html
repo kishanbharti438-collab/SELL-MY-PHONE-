@@ -3023,55 +3023,124 @@ header{background:#087d43!important}
 const API="https://api.dharun.dev/v1/lgd/";
 const $=id=>document.getElementById(id), cache=new Map();
 const ids=["smpState","smpDistrict","smpTehsil","smpVillage"];
-function reset(id,txt){const e=$(id);if(!e)return;e.replaceChildren(new Option(txt,""));e.disabled=true;}
-function manual(id,input){const yes=$(id)?.value==="__manual__";if($(input))$(input).style.display=yes?"block":"none";}
+const manualIds=["smpStateManual","smpDistrictManual","smpTehsilManual","smpVillageManual"];
+function note(t){const n=$("smpAddressNote");if(n)n.textContent=t;}
+function reset(id,txt){const e=$(id);if(e){e.replaceChildren(new Option(txt,""));e.disabled=true;}}
+function manual(id,input){const e=$(id),m=$(input);if(m)m.style.display=e?.value==="__manual__"?"block":"none";}
 function rows(j){
  if(Array.isArray(j))return j;
  if(Array.isArray(j?.data))return j.data;
  if(Array.isArray(j?.results))return j.results;
- const root=j?.data&&typeof j.data==="object"?j.data:j;
- for(const v of Object.values(root||{}))if(Array.isArray(v)&&v.length&&typeof v[0]==="object")return v;
+ const roots=[j?.data,j?.result,j];
+ for(const root of roots)if(root&&typeof root==="object")for(const v of Object.values(root))if(Array.isArray(v))return v;
  return [];
 }
-async function get(path){if(!cache.has(path))cache.set(path,fetch(API+path,{headers:{Accept:"application/json"}}).then(async r=>{const j=await r.json();if(!r.ok)throw Error(j?.error?.message||("HTTP "+r.status));return j;}));try{return await cache.get(path)}catch(e){cache.delete(path);throw e;}}
-function norm(s){return String(s||"").toLowerCase().replace(/[^a-z0-9]/g,"");}
-function findKey(o,tests){const keys=Object.keys(o||{});return keys.find(k=>tests.includes(norm(k)))||keys.find(k=>tests.some(t=>norm(k).includes(t)));}
+async function get(path){
+ if(cache.has(path))return cache.get(path);
+ const task=(async()=>{
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
+  try{
+   const response=await fetch(API+path,{method:"GET",mode:"cors",cache:"no-store",headers:{Accept:"application/json"},signal:controller.signal});
+   const raw=await response.text();
+   if(!response.ok)throw new Error("सर्वर HTTP "+response.status);
+   let data;try{data=JSON.parse(raw)}catch(_){throw new Error("सर्वर से JSON डेटा नहीं मिला")}
+   if(data?.error)throw new Error(data.error.message||"डेटा सर्वर में त्रुटि");
+   return data;
+  }catch(e){
+   if(e.name==="AbortError")throw new Error("12 सेकंड में जवाब नहीं मिला");
+   if(e instanceof TypeError)throw new Error("नेटवर्क/CORS कनेक्शन ब्लॉक है");
+   throw e;
+  }finally{clearTimeout(timer)}
+ })();
+ cache.set(path,task);
+ try{return await task}catch(e){cache.delete(path);throw e}
+}
+function norm(v){return String(v??"").toLowerCase().replace(/[^a-z0-9]/g,"")}
 function mapRows(list,level){
- const hints={
+ const h={
  state:{name:["statenameenglish","statename","nameenglish","statelocalname","statenamehindi"],code:["statelgdcode","statecode","lgdstatecode"]},
  district:{name:["districtnameenglish","districtname","nameenglish","districtnamelocal"],code:["districtlgdcode","distlgdcode","districtcode"]},
  tehsil:{name:["subdistrictnameenglish","subdistrictname","subdistname","subdistrictnamelocal","nameenglish"],code:["subdistrictlgdcode","subdistrictcode","subdistcode","subdtcode"]},
  village:{name:["villagenameenglish","villagename","villagenamelocal","vilname","nameenglish"],code:["villagelgdcode","villagecode","vilcode"]}
- };
- const h=hints[level]||{};
- return (list||[]).map(o=>{
-  const keys=Object.keys(o||{}), nk=keys.find(k=>h.name.includes(norm(k)))||keys.find(k=>h.name.some(t=>norm(k).includes(t)))||keys.find(k=>norm(k).includes("name"));
-  const ck=keys.find(k=>h.code.includes(norm(k)))||keys.find(k=>h.code.some(t=>norm(k).includes(t)))||keys.find(k=>{const z=norm(k);return z.includes("lgd")&&z.includes("code")||z.includes("code")&&(z.includes(level==="state"?"state":level==="district"?"district":level==="tehsil"?"subdistrict":"village")||z.startsWith(level==="district"?"dist":level==="tehsil"?"subdist":level==="village"?"vil":"state"));});
-  return {code:ck?o[ck]:"",name:nk?o[nk]:""};
+ }[level];
+ return list.map(o=>{
+  if(!o||typeof o!=="object")return {name:"",code:""};
+  const keys=Object.keys(o);
+  const nk=keys.find(k=>h.name.includes(norm(k)))||keys.find(k=>h.name.some(t=>norm(k).includes(t)))||keys.find(k=>norm(k)==="name");
+  const ck=keys.find(k=>h.code.includes(norm(k)))||keys.find(k=>h.code.some(t=>norm(k).includes(t)))||keys.find(k=>{const z=norm(k);return z.includes("lgd")&&z.includes("code")||z.endsWith("code")||z.endsWith("id")});
+  return {name:nk?o[nk]:"",code:ck?o[ck]:""};
  }).filter(x=>x.name!=null&&String(x.name).trim()&&x.code!=null&&String(x.code).trim());
 }
-function fill(id,list,placeholder){const e=$(id);e.replaceChildren(new Option(placeholder,""));const seen=new Set();list.forEach(x=>{const n=String(x.name).trim(),c=String(x.code);if(!n||!c||seen.has(c))return;seen.add(c);const op=new Option(n,c);op.dataset.label=n;e.add(op);});e.add(new Option("सूची में नहीं है — नाम खुद लिखें","__manual__"));e.disabled=false;}
-function val(id){return $(id)?.value||"";}
-function label(id,manualId){const e=$(id);return val(id)==="__manual__"?($(manualId)?.value||"").trim():(e?.selectedOptions?.[0]?.dataset?.label||"");}
-function note(t){if($("smpAddressNote"))$("smpAddressNote").textContent=t;}
-function clearAfter(id){const ix=ids.indexOf(id);ids.slice(ix+1).forEach((x)=>reset(x,({smpDistrict:"पहले राज्य चुनें",smpTehsil:"पहले जिला चुनें",smpVillage:"पहले तहसील चुनें"})[x]));["smpDistrictManual","smpTehsilManual","smpVillageManual"].forEach(x=>{if($(x))$(x).style.display="none";});}
-async function load(id,path,level,placeholder){reset(id,"सूची लोड हो रही है…");try{const list=mapRows(rows(await get(path)),level);fill(id,list,placeholder);if(!list.length)note("इस स्तर की सूची में रिकॉर्ड नहीं मिले। आप ‘सूची में नहीं है’ चुनकर नाम खुद लिख सकते हैं।");return !!list.length;}catch(e){fill(id,[],placeholder);note("सरकारी LGD सूची अभी नहीं खुली ("+e.message+")। इंटरनेट उपलब्ध होने पर फिर कोशिश करें या नाम खुद लिखें।");return false;}}
-async function init(){
- const st=$("smpState");if(!st||st.dataset.lgdReady)return;st.dataset.lgdReady="1";
- try{const list=mapRows(rows(await get("states")),"state");fill("smpState",list,"राज्य / केंद्रशासित प्रदेश चुनें");note("भारत की राज्य, जिला, तहसील और गाँव की LGD सूची लोड की जा रही है।");}catch(e){fill("smpState",[],"राज्य सूची लोड नहीं हुई — फिर चुनें");const retry=new Option("↻ सरकारी सूची दोबारा लोड करें","__retry__");st.add(retry);note("राज्य सूची नहीं आई: "+e.message+"। इंटरनेट जाँचकर राज्य बॉक्स में दोबारा लोड चुनें।");}
- st.addEventListener("change",async()=>{clearAfter("smpState");manual("smpState","smpStateManual");if(val("smpState")==="__retry__"){st.dataset.lgdReady="";init();return;}if(!val("smpState")||val("smpState")==="__manual__")return;await load("smpDistrict","districts?state="+encodeURIComponent(val("smpState")),"district","जिला चुनें");});
- $("smpDistrict").addEventListener("change",async()=>{clearAfter("smpDistrict");manual("smpDistrict","smpDistrictManual");if(!val("smpDistrict")||val("smpDistrict")==="__manual__")return;await load("smpTehsil","subdistricts?district="+encodeURIComponent(val("smpDistrict")),"tehsil","तहसील / उप-जिला चुनें");});
- $("smpTehsil").addEventListener("change",async()=>{clearAfter("smpTehsil");manual("smpTehsil","smpTehsilManual");if(!val("smpTehsil")||val("smpTehsil")==="__manual__")return;await load("smpVillage","villages?subdistrict="+encodeURIComponent(val("smpTehsil")),"village","गाँव चुनें");});
- $("smpVillage").addEventListener("change",()=>manual("smpVillage","smpVillageManual"));
- $("smpSaveAddress").addEventListener("click",()=>{
-  const parts=[label("smpState","smpStateManual"),label("smpDistrict","smpDistrictManual"),label("smpTehsil","smpTehsilManual"),label("smpVillage","smpVillageManual")];
-  if(parts.some(x=>!x)){alert("भाई, राज्य से गाँव तक सभी चार विकल्प चुनें या नाम खुद लिखें।");return;}
-  const address=parts.join(" • ");if($("smpSelectedCityLabel"))$("smpSelectedCityLabel").textContent=address;
-  const city=$("city");if(city){city.value=address;city.dispatchEvent(new Event("input",{bubbles:true}));}
-  try{localStorage.setItem("smp_selected_full_address",address);localStorage.setItem("smp_selected_full_address_parts",JSON.stringify(parts));}catch(e){}
+function fill(id,list,placeholder){
+ const e=$(id);if(!e)return;
+ e.replaceChildren(new Option(placeholder,""));
+ const seen=new Set();
+ list.forEach(x=>{const n=String(x.name).trim(),c=String(x.code);if(!n||!c||seen.has(c))return;seen.add(c);e.add(new Option(n,c));});
+ e.add(new Option("सूची में नहीं है — नाम खुद लिखें","__manual__"));
+ e.disabled=false;
+}
+function value(id){return $(id)?.value||""}
+function selectedLabel(id,manualId){const e=$(id);return value(id)==="__manual__"?($(manualId)?.value||"").trim():(e?.selectedOptions?.[0]?.textContent||"").trim()}
+function clearBelow(id){
+ const i=ids.indexOf(id);
+ ids.slice(i+1).forEach(x=>reset(x,({smpDistrict:"पहले राज्य चुनें",smpTehsil:"पहले जिला चुनें",smpVillage:"पहले तहसील चुनें"})[x]));
+ manualIds.slice(i+1).forEach(x=>{if($(x))$(x).style.display="none"});
+}
+async function loadList(id,path,level,placeholder){
+ reset(id,"सूची लोड हो रही है…");note(placeholder+" की सरकारी सूची लोड हो रही है…");
+ try{
+  const list=mapRows(rows(await get(path)),level);
+  fill(id,list,placeholder);
+  if(!list.length)note("सर्वर से जवाब मिला, लेकिन "+placeholder+" के रिकॉर्ड नहीं मिले। नीचे ‘नाम खुद लिखें’ विकल्प उपलब्ध है।");
+  else note(list.length+" विकल्प लोड हुए। अब सूची में से चुनें।");
+ }catch(e){
+  fill(id,[],placeholder);
+  note("सूची लोड नहीं हुई: "+e.message+". इंटरनेट जाँचें और सूची दोबारा लोड करें; चाहें तो नाम खुद लिखें।");
+ }
+}
+async function loadStates(){
+ const st=$("smpState");if(!st)return;
+ reset("smpState","राज्य सूची लोड हो रही है…");
+ try{
+  const list=mapRows(rows(await get("states")),"state");
+  fill("smpState",list,"राज्य / केंद्रशासित प्रदेश चुनें");
+  if(!list.length)note("राज्य API से डेटा आया, लेकिन राज्य के नाम पहचान नहीं पाए।");
+  else note("भारत के "+list.length+" राज्य / केंद्रशासित प्रदेश लोड हुए।");
+ }catch(e){
+  fill("smpState",[],"राज्य सूची उपलब्ध नहीं");
+  note("राज्य सूची लोड नहीं हुई: "+e.message+". बॉक्स में ‘नाम खुद लिखें’ चुनें या दोबारा प्रयास करें।");
+ }
+}
+function init(){
+ const st=$("smpState"),dist=$("smpDistrict"),teh=$("smpTehsil"),vil=$("smpVillage"),save=$("smpSaveAddress");
+ if(!st||!dist||!teh||!vil||!save||st.dataset.lgdBound==="1")return;
+ st.dataset.lgdBound="1";
+ st.addEventListener("change",async()=>{
+  clearBelow("smpState");manual("smpState","smpStateManual");
+  if(value("smpState")==="__retry__"){loadStates();return}
+  if(value("smpState")&&value("smpState")!=="__manual__")await loadList("smpDistrict","districts?state="+encodeURIComponent(value("smpState")),"district","जिला चुनें");
+ });
+ dist.addEventListener("change",async()=>{
+  clearBelow("smpDistrict");manual("smpDistrict","smpDistrictManual");
+  if(value("smpDistrict")&&value("smpDistrict")!=="__manual__")await loadList("smpTehsil","subdistricts?district="+encodeURIComponent(value("smpDistrict")),"tehsil","तहसील / उप-जिला चुनें");
+ });
+ teh.addEventListener("change",async()=>{
+  clearBelow("smpTehsil");manual("smpTehsil","smpTehsilManual");
+  if(value("smpTehsil")&&value("smpTehsil")!=="__manual__")await loadList("smpVillage","villages?subdistrict="+encodeURIComponent(value("smpTehsil")),"village","गाँव चुनें");
+ });
+ vil.addEventListener("change",()=>manual("smpVillage","smpVillageManual"));
+ save.addEventListener("click",()=>{
+  const parts=[selectedLabel("smpState","smpStateManual"),selectedLabel("smpDistrict","smpDistrictManual"),selectedLabel("smpTehsil","smpTehsilManual"),selectedLabel("smpVillage","smpVillageManual")];
+  if(parts.some(x=>!x)){alert("भाई, राज्य से गाँव तक सभी चार विकल्प चुनें या नाम खुद लिखें।");return}
+  const address=parts.join(" • ");
+  if($("smpSelectedCityLabel"))$("smpSelectedCityLabel").textContent=address;
+  const city=$("city");if(city){city.value=address;city.dispatchEvent(new Event("input",{bubbles:true}))}
+  try{localStorage.setItem("smp_selected_full_address",address);localStorage.setItem("smp_selected_full_address_parts",JSON.stringify(parts))}catch(_){}
   note("पूरा पता इस फोन में सेव हो गया।");
  });
- try{const saved=localStorage.getItem("smp_selected_full_address");if(saved&&$("smpSelectedCityLabel"))$("smpSelectedCityLabel").textContent=saved;}catch(e){}
+ manualIds.forEach((id,i)=>{const e=$(id);if(e)e.addEventListener("input",()=>{})});
+ try{const saved=localStorage.getItem("smp_selected_full_address");if(saved&&$("smpSelectedCityLabel"))$("smpSelectedCityLabel").textContent=saved}catch(_){}
+ loadStates();
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 const observer=new MutationObserver(init);if(document.body)observer.observe(document.body,{childList:true,subtree:true});
