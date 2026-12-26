@@ -1874,10 +1874,32 @@ window.nfcTest=function(){
  const continueBtn=document.getElementById("smpProfileContinueBtn");
  const KEY="smp_customer_profile_v1";
  form.noValidate=true;
- function validDob(value){if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;const d=new Date(value+"T00:00:00");return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===value&&d<=new Date();}
- function updateGateButton(){const ok=!!(first.value.trim()&&last.value.trim()&&validDob(dob.value));if(continueBtn)continueBtn.disabled=!ok;return ok;}
- [first,last,dob].forEach(el=>el.addEventListener("input",updateGateButton));
- if(continueBtn){continueBtn.disabled=true;continueBtn.style.opacity=".55";}
+ function validDob(value){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
+  const d=new Date(value+"T00:00:00");
+  const today=new Date();today.setHours(23,59,59,999);
+  return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===value&&d<=today;
+ }
+ function updateGateButton(){
+  const ok=!!(first.value.trim().length>0&&last.value.trim().length>0&&validDob(dob.value));
+  if(continueBtn){
+   continueBtn.disabled=!ok;
+   continueBtn.setAttribute("aria-disabled",String(!ok));
+   continueBtn.style.opacity=ok?"1":".55";
+   continueBtn.style.cursor=ok?"pointer":"not-allowed";
+  }
+  [first,last,dob].forEach(el=>el.setCustomValidity(""));
+  if(!first.value.trim())first.setCustomValidity("पहला नाम भरना जरूरी है।");
+  else if(!last.value.trim())last.setCustomValidity("उपनाम भरना जरूरी है।");
+  else if(!validDob(dob.value))dob.setCustomValidity("सही जन्मतिथि चुनना जरूरी है।");
+  return ok;
+ }
+ [first,last,dob].forEach(el=>{
+  el.addEventListener("input",updateGateButton);
+  el.addEventListener("change",updateGateButton);
+  el.addEventListener("blur",updateGateButton);
+ });
+ if(continueBtn){continueBtn.disabled=true;continueBtn.setAttribute("aria-disabled","true");continueBtn.style.opacity=".55";continueBtn.style.cursor="not-allowed";}
 
  function getProfile(){try{return JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){return null}}
  function fillProfile(){const p=getProfile();if(p){first.value=p.firstName||"";last.value=p.lastName||"";dob.value=p.dob||"";}}
