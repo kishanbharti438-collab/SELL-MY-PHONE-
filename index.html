@@ -486,22 +486,6 @@ header{background:linear-gradient(115deg,#101b45 0%,#283b8f 55%,#087f8c 100%)!im
   <div class="welcome-foot">SAFE • SIMPLE • SMART</div>
  </div>
 </div>
-<div id="customerProfileGate" class="profile-gate hidden" role="dialog" aria-modal="true" aria-labelledby="profileGateTitle">
- <form class="profile-gate-card smp-entry-profile" id="customerProfileForm">
-  <div class="profile-gate-brand"><img src="./icon.png.png" alt="Sell My Phone"><span>SELL MY PHONE</span></div>
-  <div class="profile-gate-icon">👤</div><h2 id="profileGateTitle">अपनी प्रोफाइल बनाएँ</h2>
-  <p>आगे बढ़ने के लिए अपना पूरा नाम और जन्मतिथि भरें।</p>
-  <label for="entryFirstName">First Name / पहला नाम</label>
-  <input id="entryFirstName" type="text" autocomplete="given-name" maxlength="40" placeholder="अपना पहला नाम लिखें" required>
-  <label for="entryLastName">Last Name / उपनाम</label>
-  <input id="entryLastName" type="text" autocomplete="family-name" maxlength="40" placeholder="अपना उपनाम लिखें" required>
-  <label for="entryDob">Date of Birth / जन्मतिथि</label>
-  <input id="entryDob" type="date" autocomplete="bday" required>
-  <div id="smpLoginMessage" class="profile-gate-note" aria-live="polite">आपकी प्रोफाइल इसी फोन में सेव होगी।</div>
-  <button type="submit" id="smpProfileContinueBtn" class="profile-gate-submit">सेव करें और ऐप खोलें</button>
-  <p class="smp-login-terms">नाम और जन्मतिथि OTP या पासवर्ड जैसी सुरक्षा-पुष्टि नहीं हैं। इन्हें किसी दूसरे फोन पर अकाउंट वापस पाने के लिए इस्तेमाल नहीं किया जा सकेगा।</p>
- </form>
-</div>
 <div id="testFullscreen" aria-hidden="true">
  <div class="test-full-head"><strong id="testFullscreenTitle">मोबाइल टेस्ट</strong><button class="test-close" type="button" onclick="closeTestFullscreen()">✕ बंद करें</button></div>
  <div class="test-full-body" id="testFullscreenBody"></div>
@@ -979,19 +963,7 @@ const $ = id => document.getElementById(id);
 const msg = (id,text) => $(id).textContent = text;
 
 window.showPage = function(id){
- // Require a complete local customer profile before opening any app page.
- {
-  let profile=null;
-  try{profile=JSON.parse(localStorage.getItem("smp_customer_profile_v1")||"null");}catch(e){}
-  const validProfile=profile&&typeof profile.firstName==="string"&&profile.firstName.trim()&&typeof profile.lastName==="string"&&profile.lastName.trim()&&typeof profile.dob==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(profile.dob)&&!Number.isNaN(new Date(profile.dob+"T00:00:00").getTime())&&new Date(profile.dob+"T00:00:00").toISOString().slice(0,10)===profile.dob&&new Date(profile.dob+"T00:00:00")<=new Date();
-  if(!validProfile){
-   document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
-   const gate=document.getElementById("customerProfileGate");
-   if(gate){gate.classList.remove("hidden");gate.setAttribute("aria-hidden","false");}
-   return;
-  }
- }
- document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
+ // Profile setup is optional; allow direct navigation to app pages.\n document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
  const page=$(id);
  if(!page)return;
  page.classList.remove("hidden");
@@ -3060,97 +3032,25 @@ const observer=new MutationObserver(init);if(document.body)observer.observe(docu
 </script>
 
 
-<script id="smp-single-profile-launch">
+<script id="smp-direct-app-entry">
 (function(){
  "use strict";
- const KEY="smp_customer_profile_v1";
- const $=id=>document.getElementById(id);
- const validDate=value=>{
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(value||""))return false;
-  const d=new Date(value+"T00:00:00"),today=new Date();today.setHours(23,59,59,999);
-  return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===value&&d<=today;
- };
- function readProfile(){
-  try{
-   const p=JSON.parse(localStorage.getItem(KEY)||"null");
-   return p&&String(p.firstName||"").trim()&&String(p.lastName||"").trim()&&validDate(p.dob)?p:null;
-  }catch(e){return null;}
- }
- function showGate(){
-  const welcome=$("welcomeScreen"),gate=$("customerProfileGate");
+ function enterApp(){
+  const welcome=document.getElementById("welcomeScreen");
   if(welcome)welcome.remove();
-  if(!gate)return;
-  gate.classList.remove("hidden");
-  gate.style.setProperty("display","flex","important");
-  gate.setAttribute("aria-hidden","false");
-  const p=readProfile(),first=$("entryFirstName"),last=$("entryLastName"),dob=$("entryDob"),btn=$("smpProfileContinueBtn"),msg=$("smpLoginMessage");
-  if(p){
-   if(first){first.value=p.firstName;first.readOnly=true;}
-   if(last){last.value=p.lastName;last.readOnly=true;}
-   if(dob){dob.value=p.dob;dob.disabled=true;}
-   if(btn){btn.textContent="ऐप खोलें →";btn.disabled=false;}
-   if(msg)msg.textContent="प्रोफाइल इस फोन में सेव है और लॉक है।";
-  }else{
-   if(first){first.readOnly=false;first.disabled=false;}
-   if(last){last.readOnly=false;last.disabled=false;}
-   if(dob)dob.disabled=false;
-   if(btn){btn.textContent="सेव करें और ऐप खोलें";btn.disabled=false;}
-  }
- }
- function openApp(profile){
-  const name=$("name");
-  if(name)name.value=[profile.firstName,profile.lastName].join(" ");
-  const welcome=$("welcomeScreen"),gate=$("customerProfileGate");
-  if(welcome)welcome.remove();
-  if(gate){gate.classList.add("hidden");gate.style.setProperty("display","none","important");gate.setAttribute("aria-hidden","true");}
   document.querySelectorAll(".page").forEach(page=>page.classList.add("hidden"));
-  const customer=$("customer");
-  if(customer)customer.classList.remove("hidden");
+  const home=document.getElementById("customer");
+  if(home)home.classList.remove("hidden");
   document.querySelectorAll("[data-mobile-page]").forEach(item=>{
    const active=item.getAttribute("data-mobile-page")==="customer";
    item.classList.toggle("active",active);
    if(active)item.setAttribute("aria-current","page");else item.removeAttribute("aria-current");
   });
-  window.scrollTo(0,0);
+  window.scrollTo({top:0,behavior:"auto"});
  }
- function saveAndOpen(event){
-  if(event){event.preventDefault();event.stopPropagation();}
-  const first=$("entryFirstName"),last=$("entryLastName"),dob=$("entryDob"),msg=$("smpLoginMessage"),btn=$("smpProfileContinueBtn");
-  const existing=readProfile();
-  if(existing){openApp(existing);return;}
-  const firstName=(first?.value||"").trim(),lastName=(last?.value||"").trim(),birth=dob?.value||"";
-  if(!firstName||!lastName||!validDate(birth)){
-   if(msg){msg.style.color="#b91c1c";msg.textContent="कृपया पहला नाम, उपनाम और सही जन्मतिथि भरें।";}
-   if(!firstName)first?.focus();else if(!lastName)last?.focus();else dob?.focus();
-   return;
-  }
-  const profile={firstName,lastName,dob:birth,savedAt:new Date().toISOString()};
-  try{localStorage.setItem(KEY,JSON.stringify(profile));}
-  catch(error){if(msg)msg.textContent="इस फोन में प्रोफाइल सेव नहीं हुई। कृपया ब्राउज़र स्टोरेज की अनुमति दें।";return;}
-  if(first)first.readOnly=true;
-  if(last)last.readOnly=true;
-  if(dob)dob.disabled=true;
-  if(msg){msg.style.color="#16834a";msg.textContent="प्रोफाइल सफलतापूर्वक सेव हो गई। ऐप खुल रहा है…";}
-  if(btn)btn.textContent="ऐप खुल रहा है…";
-  openApp(profile);
- }
- window.enterSellMyPhone=showGate;
- window.smpOpenLoginGate=showGate;
- window.smpSaveAndLaunch=saveAndOpen;
- function init(){
-  const form=$("customerProfileForm"),btn=$("smpProfileContinueBtn");
-  if(form){
-   form.noValidate=true;
-   if(form.dataset.singleLaunchBound!=="yes"){
-    form.dataset.singleLaunchBound="yes";
-    form.addEventListener("submit",saveAndOpen);
-   }
-  }
-  if(btn){btn.type="submit";btn.disabled=false;btn.removeAttribute("disabled");btn.style.pointerEvents="auto";}
-  if(readProfile())showGate();
- }
- if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});
- else init();
+ window.enterSellMyPhone=enterApp;
+ window.smpOpenLoginGate=function(){ if(typeof window.showPage==="function")window.showPage("phoneLogin");else enterApp(); };
+ window.smpSaveAndLaunch=enterApp;
 })();
 </script>
 
