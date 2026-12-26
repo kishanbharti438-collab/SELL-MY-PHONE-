@@ -499,10 +499,12 @@ header{background:linear-gradient(115deg,#101b45 0%,#283b8f 55%,#087f8c 100%)!im
 <button onclick="showPage('customer')">📱 मोबाइल बेचें</button>
 <button class="secondary" onclick="showPage('myRequests')">📋 रिक्वेस्ट स्टेटस</button>
 <button class="secondary" onclick="showPage('tests')">🔍 मोबाइल टेस्ट</button>
+<button class="secondary" onclick="showPage('marketplacePage');smpMarketTab('browse')">🛍️ खरीदें / बेचें</button>
 <button class="secondary" onclick="showPage('admin')">🔐 Admin</button><button id="installBtn" class="green hidden" type="button">📲 ऐप Install</button>
 </nav>
 <div class="mobile-bottom-nav" role="navigation" aria-label="मुख्य ऐप नेविगेशन">
  <button type="button" data-mobile-page="customer" class="active" aria-current="page" onclick="showPage('customer')"><span class="mobile-nav-icon">▣</span><span>Home</span></button>
+ <button type="button" data-mobile-page="marketplacePage" onclick="showPage('marketplacePage');smpMarketTab('browse')"><span class="mobile-nav-icon">🛍️</span><span>खरीदें</span></button>
  <button type="button" data-mobile-page="myRequests" onclick="showPage('myRequests')"><span class="mobile-nav-icon">▤</span><span>Orders</span></button>
  <button type="button" data-mobile-page="phoneLogin" onclick="showPage('phoneLogin')"><span class="mobile-nav-icon">♙</span><span>User</span></button>
 </div>
