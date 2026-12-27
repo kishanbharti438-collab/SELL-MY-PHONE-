@@ -22,6 +22,14 @@ assert.match(parity,/ऑफर प्रकाशित करें/,"Admin off
 assert.match(rules,/match \/Offers\/{offerId}/,"Offers Firestore rules missing");
 assert.match(rules,/resource\.data\.sellerUid == request\.auth\.uid/,"Seller ownership rule missing");
 assert.match(rules,/allow delete: if request\.auth != null[\s\S]*?resource\.data\.status == "available"/,"Seller delete rule not restricted to owner's available listing");
+const requiredControls=["smpState","smpDistrict","smpTehsil","smpBlock","smpVillage","smpSaveAddress","testFullscreen","guidedTest","guidedSkipConfirm","adminPassword","adminPanel","homeFeatureTiles"];
+for(const id of requiredControls) assert.match(html,new RegExp(`id=["']${id}["']`),`Missing required control: ${id}`);
+for(const label of ["ABOUT US","ABOUT DEVICE","SHARE","MY ADDRESS","PROMOTER LOGIN","PICKUP MODE","DIAGNOSIS MODE","LOGOUT"]) assert.ok(html.includes(label),`Missing menu option: ${label}`);
+assert.match(html,/hardwareTest\('video-front'\)/,"Front camera test missing");
+assert.match(html,/hardwareTest\('video-back'\)/,"Back camera test missing");
+assert.match(html,/smp-address-locked/,"Address gate for mobile tests missing");
+assert.match(html,/state.*district.*tehsil.*block.*village/i,"State-to-village address flow missing");
+assert.match(html,/data-mobile-page/,"Mobile bottom navigation missing");
 const moduleStart=html.indexOf('<script type="module">');
 const moduleEnd=moduleStart<0?-1:html.indexOf("</script>",moduleStart);
 assert.ok(moduleStart>=0&&moduleEnd>moduleStart,"No inline module script found");
