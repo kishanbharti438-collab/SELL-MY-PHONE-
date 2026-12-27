@@ -532,6 +532,35 @@ window.smpForceEnterSellMyPhone=function(){
   <div class="welcome-foot">SAFE • SIMPLE • SMART</div>
  </div>
 </div>
+<script id="smp-welcome-unconditional-recovery">
+(function(){
+ function reveal(){
+  try{
+   if(document.body.classList.contains("smp-app-launched")) return;
+   var splash=document.getElementById("appSplash"); if(splash) splash.remove();
+   var welcome=document.getElementById("welcomeScreen"); if(!welcome) return;
+   welcome.classList.remove("welcome-hide");
+   ["display","visibility","opacity","pointer-events"].forEach(function(k,v){});
+   welcome.style.setProperty("display","flex","important");
+   welcome.style.setProperty("visibility","visible","important");
+   welcome.style.setProperty("opacity","1","important");
+   welcome.style.setProperty("pointer-events","auto","important");
+   welcome.setAttribute("aria-hidden","false");
+   var inner=welcome.querySelector(".welcome-inner");
+   if(inner){inner.style.setProperty("display","flex","important");inner.style.setProperty("visibility","visible","important");inner.style.setProperty("opacity","1","important");}
+   welcome.querySelectorAll(".welcome-logo,.welcome-eyebrow,.welcome-title,.welcome-creator,.welcome-hindi,.welcome-copy,.welcome-enter,.welcome-foot").forEach(function(el){
+    el.style.setProperty("display","block","important");
+    el.style.setProperty("visibility","visible","important");
+    el.style.setProperty("opacity","1","important");
+   });
+  }catch(e){console.error("Welcome recovery:",e);}
+ }
+ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",reveal,{once:true});
+ else reveal();
+ window.addEventListener("pageshow",function(){setTimeout(reveal,100);});
+ window.setTimeout(reveal,400);
+})();
+</script>
 <div id="testFullscreen" aria-hidden="true">
  <div class="test-full-head"><strong id="testFullscreenTitle">मोबाइल टेस्ट</strong><button class="test-close" type="button" onclick="closeTestFullscreen()">✕ बंद करें</button></div>
  <div class="test-full-body" id="testFullscreenBody"></div>
