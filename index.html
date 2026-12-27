@@ -3186,5 +3186,43 @@ async function smpEnquire(x){
 }
 window.smpLoadEnquiries=async()=>{let box=el("smpEnquiries");box.textContent="लोड हो रहा है";try{let u=user(),[a,b]=await Promise.all([getDocs(query(collection(db,"BuyerEnquiries"),where("buyerUid","==",u.uid))),getDocs(query(collection(db,"BuyerEnquiries"),where("sellerUid","==",u.uid)))]),m=new Map();a.forEach(d=>m.set(d.id,{id:d.id,...d.data(),seller:false}));b.forEach(d=>m.set(d.id,{id:d.id,...d.data(),seller:true}));box.replaceChildren();m.forEach(x=>{let c=document.createElement("div");c.className="request";let p=document.createElement("p");p.textContent=(x.seller?"खरीदार: "+x.buyerName+" ("+x.buyerMobile+")":"आपकी Enquiry")+" | "+x.message+" | जवाब: "+(x.sellerReply||"नहीं आया");c.append(p);if(x.seller){let t=document.createElement("textarea"),z=document.createElement("button");z.textContent="जवाब भेजें";z.onclick=async()=>{await updateDoc(doc(db,"BuyerEnquiries",x.id),{sellerReply:t.value,status:"जवाब दिया"});smpLoadEnquiries()};c.append(t,z)}box.append(c)});if(!box.children.length)box.textContent="कोई Enquiry नहीं"}catch(e){box.textContent=e.message}};
 </script><script src="./smp-video-parity.js" defer></script>
+
+<script id="smp-report-builder-v1">
+/* User-visible diagnostic report: printable and shareable from the device. */
+(function(){
+ function addReportButton(){
+  const page=document.getElementById("tests");
+  if(!page||document.getElementById("smpBuildReportBtn"))return;
+  const wrap=document.createElement("section");
+  wrap.id="smpReportTools";
+  wrap.style.cssText="margin:18px 0;padding:16px;border:1px solid #cbd5e1;border-radius:16px;background:#f8fafc";
+  wrap.innerHTML='<h3 style="margin:0 0 7px;color:#17385e">📋 मोबाइल जाँच रिपोर्ट</h3><p style="margin:0 0 12px;color:#52657c;font-size:13px;line-height:1.6">टेस्ट के परिणाम देखने के बाद रिपोर्ट बनाएं। इसे प्रिंट या PDF के रूप में सेव कर सकते हैं।</p><button type="button" id="smpBuildReportBtn" style="width:100%;padding:13px;border:0;border-radius:10px;background:#155e75;color:white;font-weight:800">📄 टेस्ट रिपोर्ट बनाएं</button><p id="smpReportStatus" role="status" style="font-size:12px;color:#64748b;margin:9px 0 0"></p>';
+  page.appendChild(wrap);
+  document.getElementById("smpBuildReportBtn").addEventListener("click",buildReport);
+ }
+ function buildReport(){
+  const status=document.getElementById("smpReportStatus");
+  if(typeof window.getDeviceDiagnosticReport!=="function"){
+   if(status)status.textContent="रिपोर्ट सिस्टम अभी लोड नहीं हुआ। पेज रिफ्रेश करके दोबारा कोशिश करें।";
+   return;
+  }
+  const report=window.getDeviceDiagnosticReport();
+  const val=id=>document.getElementById(id)?.value||"";
+  const manual=id=>document.getElementById(id)?.value||document.getElementById(id)?.textContent||"";
+  const address=[val("smpState"),val("smpDistrict"),val("smpTehsil"),val("smpBlock"),val("smpVillage")].filter(Boolean).join(" / ")||"पता उपलब्ध नहीं";
+  const info=window.smpGetHomeDeviceInfo?null:null;
+  const esc=s=>String(s??"").replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
+  const rows=[...report.automatic,...report.manual].map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+esc(x.status)+'</td><td>'+esc(x.result||"—")+'</td></tr>').join("");
+  const html='<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sell My Phone - जाँच रिपोर्ट</title><style>body{font-family:Arial,sans-serif;color:#172033;margin:24px}h1{color:#123b63}p{line-height:1.6}.meta{background:#f1f5f9;padding:12px;border-radius:10px}table{width:100%;border-collapse:collapse;margin-top:18px;font-size:13px}th,td{border:1px solid #cbd5e1;padding:9px;text-align:left;vertical-align:top}th{background:#e2e8f0}@media print{button{display:none}body{margin:10mm}}</style></head><body><h1>SELL MY PHONE</h1><h2>मोबाइल जाँच रिपोर्ट</h2><div class="meta"><p><b>रिपोर्ट दिनांक:</b> '+esc(new Date(report.generatedAt).toLocaleString("hi-IN"))+'<br><b>पता:</b> '+esc(address)+'<br><b>जाँच स्थिति:</b> '+esc(report.overall==="not_started"?"जाँच शुरू नहीं हुई":report.overall==="completed"?"पूरी":"आंशिक")+'</p></div><p>नोट: कुछ जाँच ब्राउज़र/फोन की अनुमति पर निर्भर हैं। “जाँच बाकी” या “उपलब्ध नहीं” का अर्थ यह नहीं कि हार्डवेयर खराब है।</p><table><thead><tr><th>टेस्ट</th><th>स्थिति</th><th>विवरण</th></tr></thead><tbody>'+rows+'</tbody></table><p style="margin-top:24px;color:#64748b;font-size:11px">यह रिपोर्ट इस डिवाइस पर उपलब्ध ब्राउज़र जाँच के आधार पर बनी है। इसे अंतिम तकनीकी प्रमाणपत्र न मानें।</p><button onclick="window.print()" style="padding:12px 18px;background:#155e75;color:white;border:0;border-radius:8px">प्रिंट / PDF सेव करें</button></body></html>';
+  const w=window.open("","_blank");
+  if(!w){if(status)status.textContent="पॉप-अप ब्लॉक है। ब्राउज़र में पॉप-अप अनुमति दें और फिर कोशिश करें।";return;}
+  w.document.open();w.document.write(html);w.document.close();
+  if(status)status.textContent="रिपोर्ट खुल गई है। वहाँ प्रिंट चुनकर PDF सेव कर सकते हैं।";
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",addReportButton,{once:true});else addReportButton();
+})();
+</script>
+<style id="smp-report-gate-style">#tests.smp-address-locked #smpReportTools{display:none!important}</style>
+
 </body>
 </html>
