@@ -2269,7 +2269,7 @@ window.searchHomePhone=function(event){
   const bad=results.filter(x=>x==="खराब").length;
   const skip=results.filter(x=>x!=="सही"&&x!=="खराब").length;
   const modal=$("testFullscreen"),body=$("testFullscreenBody");
-  body.innerHTML='<div class="result smp-test-finish" style="min-height:65vh;display:flex;flex-direction:column;gap:14px;padding:12px 2px"><div style="font-size:44px;text-align:center">📋</div><h2 style="text-align:center;margin:0">मोबाइल की जाँच पूरी हुई</h2><p style="text-align:center;margin:0;color:#64748b">कुल '+testSteps.length+' टेस्ट पूरे किए गए</p><div class="smp-finish-stats"><div><b>'+good+'</b><small>सही</small></div><div><b>'+bad+'</b><small>खराब</small></div><div><b>'+skip+'</b><small>स्किप / बाकी</small></div></div><p class="small" style="text-align:center">अब आप अनुमानित कीमत देख सकते हैं या पूरी जाँच रिपोर्ट खोल सकते हैं। कीमत केवल शुरुआती अनुमान है; अंतिम ऑफर फोन की वास्तविक जाँच और बाजार भाव के बाद तय होगा।</p><div class="smp-finish-actions"><button type="button" class="green" id="smpShowPriceBtn">₹ मोबाइल की कीमत देखें</button><button type="button" class="secondary" id="smpShowRecordBtn">☷ टेस्ट रिकॉर्ड देखें</button></div><button type="button" id="smpContinueLoginBtn" class="green" style="width:100%;min-height:54px;border-radius:13px;font-weight:850">लॉगिन करके आगे बढ़ें →</button><section id="smpFinishPricePanel" hidden class="smp-finish-panel"><h3>अनुमानित मोबाइल कीमत</h3><label for="smpFinishPurchasePrice">फोन खरीदते समय की कीमत (₹)</label><input id="smpFinishPurchasePrice" type="number" min="1" max="1000000" inputmode="numeric" placeholder="जैसे 18000"><p class="small">फोन की उम्र और स्थिति के आधार पर शुरुआती रेंज निकलेगी।</p><button type="button" class="green" id="smpCalculateFinishPrice">कीमत का अनुमान निकालें</button><div id="smpFinishPriceResult" class="smp-finish-price-result" aria-live="polite">अभी अनुमान नहीं निकाला गया।</div><button type="button" class="secondary" id="smpUseFinishPrice" hidden>यह औसत कीमत फॉर्म में भरें</button></section><section id="smpFinishRecordPanel" hidden class="smp-finish-panel"><h3>पूरी टेस्ट रिपोर्ट</h3><p class="small">यह रिपोर्ट इस जाँच सत्र के परिणाम दिखाती है। ब्राउज़र जिन हार्डवेयर को अपने आप नहीं जाँच सकता, उन्हें मैनुअल पुष्टि की जरूरत होती है।</p><div id="smpSequenceResultList"></div><button type="button" class="secondary" id="smpDownloadTestRecord">रिपोर्ट डाउनलोड करें</button></section></div>';
+  body.innerHTML='<div class="result smp-test-finish" style="min-height:65vh;display:flex;flex-direction:column;gap:14px;padding:12px 2px"><div style="font-size:44px;text-align:center">📋</div><h2 style="text-align:center;margin:0">मोबाइल की जाँच पूरी हुई</h2><p style="text-align:center;margin:0;color:#64748b">कुल '+testSteps.length+' टेस्ट पूरे किए गए</p><div class="smp-finish-stats"><div><b>'+good+'</b><small>सही</small></div><div><b>'+bad+'</b><small>खराब</small></div><div><b>'+skip+'</b><small>स्किप / बाकी</small></div></div><p class="small" style="text-align:center">अब आप अनुमानित कीमत देख सकते हैं या पूरी जाँच रिपोर्ट खोल सकते हैं। कीमत केवल शुरुआती अनुमान है; अंतिम ऑफर फोन की वास्तविक जाँच और बाजार भाव के बाद तय होगा।</p><div class="smp-finish-actions"><button type="button" class="green" id="smpShowPriceBtn">₹ मोबाइल की कीमत देखें</button><button type="button" class="secondary" id="smpShowRecordBtn">☷ टेस्ट रिकॉर्ड देखें</button></div><button type="button" id="smpContinueLoginBtn" class="green" style="width:100%;min-height:54px;border-radius:13px;font-weight:850">लॉगिन करके आगे बढ़ें →</button><section id="smpFinishPricePanel" hidden class="smp-finish-panel"><h3>अनुमानित मोबाइल कीमत</h3><label for="smpFinishPurchasePrice">फोन खरीदते समय की कीमत (₹)</label><input id="smpFinishPurchasePrice" type="number" min="1" max="1000000" inputmode="numeric" placeholder="जैसे 18000"><p class="small">फोन की उम्र और स्थिति के आधार पर शुरुआती रेंज निकलेगी।</p><button type="button" class="green" id="smpCalculateFinishPrice">कीमत का अनुमान निकालें</button><div id="smpFinishPriceResult" class="smp-finish-price-result" aria-live="polite">अभी अनुमान नहीं निकाला गया।</div><button type="button" class="secondary" id="smpUseFinishPrice" hidden>यह औसत कीमत फॉर्म में भरें</button></section><section id="smpFinishRecordPanel" hidden class="smp-finish-panel"><h3>पूरी टेस्ट रिपोर्ट</h3><p class="small">यह रिपोर्ट इस जाँच सत्र के परिणाम दिखाती है। ब्राउज़र जिन हार्डवेयर को अपने आप नहीं जाँच सकता, उन्हें मैनुअल पुष्टि की जरूरत होती है।</p><div id="smpSequenceResultList"></div><button type="button" class="secondary" id="smpDownloadTestRecord">रिपोर्ट डाउनलोड करें</button></section><button type="button" class="secondary" id="smpShowDeclarationBtn" style="width:100%;margin-top:10px">फोन की वास्तविक स्थिति बताएँ →</button><section id="smpPhysicalDeclaration" hidden class="smp-finish-panel"><h3>फोन की वास्तविक स्थिति (Physical Declaration)</h3><p class="small">हर सवाल का सही जवाब चुनें। यह जानकारी शुरुआती अनुमान में मदद करेगी; अंतिम कीमत जाँच के बाद तय होगी।</p><form id="smpDeclarationForm"><div id="smpDeclarationFields"></div><p id="smpDeclarationStatus" role="status" aria-live="polite"></p><button type="submit" class="green" id="smpSaveDeclarationBtn">घोषणा सेव करें</button></form></section></div>';
   const pricePanel=$("smpFinishPricePanel"),recordPanel=$("smpFinishRecordPanel");
   $("smpContinueLoginBtn").onclick=()=>{modal.classList.remove("active");modal.setAttribute("aria-hidden","true");document.body.classList.remove("test-modal-open");window.smpOpenLoginGate?.();};
   $("smpShowPriceBtn").onclick=()=>{pricePanel.hidden=false;recordPanel.hidden=true;pricePanel.scrollIntoView({behavior:"smooth",block:"nearest"});};
@@ -2300,7 +2300,55 @@ window.searchHomePhone=function(event){
    $("testFullscreen").classList.remove("active");$("testFullscreen").setAttribute("aria-hidden","true");document.body.classList.remove("test-modal-open");
    $("sellForm")?.scrollIntoView({behavior:"smooth",block:"start"});
   };
-  const list=$("smpSequenceResultList");
+  
+const declarationGroups=[
+ ["स्क्रीन और टच","screen",["बिल्कुल सही","हल्की खरोंच","गहरी खरोंच / दाग","डेड पिक्सेल / लाइन / टच खराब","टूटी स्क्रीन"]],
+ ["स्क्रीन बदली गई है?","screenReplacement",["नहीं, ओरिजिनल है","हाँ, ओरिजिनल स्क्रीन लगी है","हाँ, लोकल / डुप्लीकेट स्क्रीन लगी है","पता नहीं"]],
+ ["बॉक्स और एक्सेसरीज़","accessories",["बॉक्स (IMEI मैच) और ओरिजिनल चार्जर","बॉक्स है, चार्जर नहीं","ओरिजिनल चार्जर है, बॉक्स नहीं","कुछ भी उपलब्ध नहीं"]],
+ ["बॉडी / बैक पैनल","body",["बिल्कुल सही","हल्की खरोंच","टूटा / डेंट / पैनल बदला हुआ"]],
+ ["फ्रेम / किनारे","frame",["बिल्कुल सही","हल्की खरोंच","मुड़ा / टूटा / डेंट"]],
+ ["कैमरा ग्लास","cameraGlass",["साफ और सही","खरोंच","टूटा / धुंधला"]],
+ ["कैमरा और सेंसर","cameraSensors",["सभी सही","फ्रंट कैमरा खराब","बैक कैमरा खराब","फोकस / फ्लैश / सेंसर में समस्या"]],
+ ["बैटरी और चार्जिंग","batteryCharging",["सही","बैटरी जल्दी खत्म होती है","चार्जिंग धीमी / पोर्ट ढीला","चार्ज नहीं होता"]],
+ ["ऑडियो और बटन","audioButtons",["सभी सही","स्पीकर / माइक में समस्या","वॉल्यूम / पावर बटन में समस्या","ईयरफोन जैक में समस्या"]],
+ ["कनेक्टिविटी और बायोमेट्रिक","connectivity",["सभी सही","Wi-Fi / Bluetooth / GPS में समस्या","SIM / नेटवर्क / कॉल में समस्या","फिंगरप्रिंट / फेस अनलॉक में समस्या"]],
+ ["मरम्मत का इतिहास","repairs",["कभी मरम्मत नहीं हुई","मरम्मत हुई है","पता नहीं"]],
+ ["वारंटी","warranty",["ब्रांड वारंटी उपलब्ध है","वारंटी समाप्त हो गई","वारंटी नहीं / पता नहीं"]]
+];
+const declarationFields=$("smpDeclarationFields");
+if(declarationFields&&!declarationFields.dataset.ready){
+ declarationGroups.forEach(([label,key,options],i)=>{
+  const wrap=document.createElement("fieldset");wrap.style.cssText="border:1px solid #dbe3ec;border-radius:12px;padding:12px;margin:12px 0";
+  const legend=document.createElement("legend");legend.textContent=(i+1)+". "+label;legend.style.fontWeight="800";wrap.append(legend);
+  const select=document.createElement("select");select.name=key;select.required=true;select.style.cssText="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px;background:white";
+  const empty=document.createElement("option");empty.value="";empty.textContent="विकल्प चुनें";select.append(empty);
+  options.forEach(value=>{const option=document.createElement("option");option.value=value;option.textContent=value;select.append(option);});
+  wrap.append(select);declarationFields.append(wrap);
+ });
+ declarationFields.dataset.ready="1";
+}
+$("smpShowDeclarationBtn").onclick=()=>{
+ $("smpPhysicalDeclaration").hidden=false;pricePanel.hidden=true;recordPanel.hidden=true;
+ $("smpPhysicalDeclaration").scrollIntoView({behavior:"smooth",block:"start"});
+};
+$("smpDeclarationForm").onsubmit=e=>{
+ e.preventDefault();
+ const form=e.currentTarget,status=$("smpDeclarationStatus"),values={};
+ declarationGroups.forEach(([label,key])=>{values[key]=form.elements[key]?.value||"";});
+ if(declarationGroups.some(([label,key])=>!values[key])){status.textContent="कृपया सभी सवालों के जवाब चुनें।";return;}
+ const saved={version:1,answers:values,savedAt:new Date().toISOString()};
+ try{
+  sessionStorage.setItem("smpPhysicalDeclaration",JSON.stringify(saved));
+  localStorage.setItem("smpPhysicalDeclaration",JSON.stringify(saved));
+  status.textContent="आपकी Physical Declaration इस डिवाइस पर सेव हो गई। अब लॉगिन विकल्प चुनें।";
+  $("smpContinueLoginBtn").scrollIntoView({behavior:"smooth",block:"center"});
+ }catch(err){status.textContent="घोषणा सेव नहीं हो सकी। ब्राउज़र स्टोरेज उपलब्ध नहीं है।";}
+};
+try{
+ const previous=JSON.parse(localStorage.getItem("smpPhysicalDeclaration")||"null");
+ if(previous?.answers)declarationGroups.forEach(([label,key])=>{if($("smpDeclarationForm")?.elements[key])$("smpDeclarationForm").elements[key].value=previous.answers[key]||"";});
+}catch(e){console.warn("Could not restore physical declaration",e);}
+const list=$("smpSequenceResultList");
   testSteps.forEach((step,i)=>{const p=document.createElement("p");p.style.cssText="padding:9px;border-bottom:1px solid #e5eaf0;margin:0;font-size:13px;display:flex;justify-content:space-between;gap:10px";const name=document.createElement("span");name.textContent=(i+1)+". "+step[1];const status=document.createElement("b");status.textContent=results[i]||"जाँच नहीं हुई";status.style.color=results[i]==="सही"?"#087f5b":results[i]==="खराब"?"#b91c1c":"#64748b";p.append(name,status);list.appendChild(p);});
   $("smpDownloadTestRecord").onclick=()=>{
    const lines=[["क्रम","टेस्ट","परिणाम"],...testSteps.map((step,i)=>[i+1,step[1],results[i]||"जाँच नहीं हुई"])];
