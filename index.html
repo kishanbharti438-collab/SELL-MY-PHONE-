@@ -3378,61 +3378,39 @@ window.smpLoadEnquiries=async()=>{let box=el("smpEnquiries");box.textContent="рд
  "use strict";
  function enterHome(event){
   if(event){event.preventDefault();event.stopPropagation();if(event.stopImmediatePropagation)event.stopImmediatePropagation();}
-  try{
-   var welcome=document.getElementById("welcomeScreen");
-   var home=document.getElementById("customer");
-   if(!home){console.error("Sell My Phone: customer page missing");return false;}
-   document.querySelectorAll("main .page").forEach(function(p){
-    p.classList.add("hidden");
-    p.style.setProperty("display","none","important");
-    p.setAttribute("aria-hidden","true");
-   });
-   home.classList.remove("hidden");
-   home.style.setProperty("display","block","important");
-   home.setAttribute("aria-hidden","false");
-   if(welcome){
-    welcome.classList.add("welcome-hide");
-    welcome.style.setProperty("display","none","important");
-    welcome.setAttribute("aria-hidden","true");
-   }
-   var splash=document.getElementById("appSplash");if(splash)splash.remove();
-   document.body.classList.add("smp-app-launched");
-   document.querySelectorAll("[data-mobile-page]").forEach(function(item){
-    var active=item.getAttribute("data-mobile-page")==="customer";
-    item.classList.toggle("active",active);
-    if(active)item.setAttribute("aria-current","page");else item.removeAttribute("aria-current");
-   });
-   window.scrollTo(0,0);
-   return false;
-  }catch(error){console.error("Sell My Phone entry failed:",error);return false;}
- }
- window.smpForceEnterSellMyPhone=enterHome;
- window.enterSellMyPhone=enterHome;
- document.addEventListener("click",function(event){
-  var button=event.target&&event.target.closest?event.target.closest("#welcomeScreen .welcome-enter"):null;
-  if(button)enterHome(event);
- },true);
- document.addEventListener("keydown",function(event){
-  if(event.key!=="Enter"&&event.key!==" ")return;
-  var button=event.target&&event.target.closest?event.target.closest("#welcomeScreen .welcome-enter"):null;
-  if(button)enterHome(event);
- },true);
- function boot(){
-  if(document.body.classList.contains("smp-app-launched"))return;
-  var splash=document.getElementById("appSplash");if(splash)splash.remove();
   var welcome=document.getElementById("welcomeScreen");
-  if(welcome){
-   welcome.classList.remove("welcome-hide");
-   welcome.style.setProperty("display","flex","important");
-   welcome.style.setProperty("visibility","visible","important");
-   welcome.style.setProperty("opacity","1","important");
-   welcome.style.setProperty("pointer-events","auto","important");
+  var home=document.getElementById("customer");
+  if(!home){console.error("Sell My Phone: customer page missing");return false;}
+  document.querySelectorAll("main .page").forEach(function(p){
+   p.classList.add("hidden");p.style.setProperty("display","none","important");p.setAttribute("aria-hidden","true");
+  });
+  home.classList.remove("hidden");home.style.setProperty("display","block","important");home.setAttribute("aria-hidden","false");
+  if(welcome){welcome.classList.add("welcome-hide");welcome.style.setProperty("display","none","important");welcome.style.setProperty("visibility","hidden","important");welcome.style.setProperty("pointer-events","none","important");welcome.setAttribute("aria-hidden","true");}
+  var splash=document.getElementById("appSplash");if(splash)splash.remove();
+  document.body.classList.add("smp-app-launched");
+  document.querySelectorAll("[data-mobile-page]").forEach(function(item){
+   var active=item.getAttribute("data-mobile-page")==="customer";item.classList.toggle("active",active);
+   if(active)item.setAttribute("aria-current","page");else item.removeAttribute("aria-current");
+  });
+  window.scrollTo(0,0);return false;
+ }
+ window.smpForceEnterSellMyPhone=enterHome;window.enterSellMyPhone=enterHome;
+ function bind(){
+  var button=document.querySelector("#welcomeScreen .welcome-enter");
+  if(!button)return;
+  button.removeAttribute("disabled");button.disabled=false;button.type="button";
+  button.style.setProperty("position","relative","important");button.style.setProperty("z-index","2147483647","important");
+  button.style.setProperty("pointer-events","auto","important");button.style.setProperty("touch-action","manipulation","important");
+  button.onclick=enterHome;
+  if(!button.dataset.smpBound){
+   button.dataset.smpBound="1";
+   button.addEventListener("click",enterHome,true);
+   button.addEventListener("touchend",function(e){enterHome(e);},{passive:false,capture:true});
   }
  }
- if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot,{once:true});else boot();
- window.addEventListener("pageshow",boot);
- window.addEventListener("load",boot);
- setTimeout(boot,100);setTimeout(boot,700);setTimeout(boot,1500);
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bind,{once:true});else bind();
+ window.addEventListener("pageshow",bind);window.addEventListener("load",bind);
+ setTimeout(bind,100);setTimeout(bind,500);setTimeout(bind,1200);
 })();
 </script>
 </body>
