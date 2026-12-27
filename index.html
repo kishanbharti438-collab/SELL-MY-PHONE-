@@ -564,13 +564,14 @@ window.smpForceEnterSellMyPhone=function(){
 <button class="secondary" onclick="showPage('myRequests')">📋 रिक्वेस्ट स्टेटस</button>
 <button class="secondary" onclick="showPage('tests')">🔍 मोबाइल टेस्ट</button>
 <button class="secondary" onclick="showPage('marketplacePage');smpMarketTab('browse')">🛍️ खरीदें / बेचें</button>
-<button class="secondary" onclick="showPage('admin')">🔐 Admin</button><button id="installBtn" class="green hidden" type="button">📲 ऐप Install</button>
+<button class="secondary" onclick="showPage('admin')">🔐 Admin</button><button class="secondary" type="button" onclick="showPage('lostMobileFinder')">📍 खोया मोबाइल</button><button id="installBtn" class="green hidden" type="button">📲 ऐप Install</button>
 </nav>
 <div class="mobile-bottom-nav" role="navigation" aria-label="मुख्य ऐप नेविगेशन">
  <button type="button" data-mobile-page="customer" class="active" aria-current="page" onclick="showPage('customer')"><span class="mobile-nav-icon">▣</span><span>Home</span></button>
  <button type="button" data-mobile-page="marketplacePage" onclick="showPage('marketplacePage');smpMarketTab('browse')"><span class="mobile-nav-icon">🛍️</span><span>खरीदें</span></button>
  <button type="button" data-mobile-page="myRequests" onclick="showPage('myRequests')"><span class="mobile-nav-icon">▤</span><span>Orders</span></button>
  
+ <button type="button" data-mobile-page="lostMobileFinder" onclick="showPage('lostMobileFinder')"><span class="mobile-nav-icon">📍</span><span>खोया फोन</span></button>
  <button type="button" data-mobile-page="admin" onclick="showPage('admin')"><span class="mobile-nav-icon">🔐</span><span>Admin</span></button>
 </div>
 
@@ -946,6 +947,28 @@ window.smpForceEnterSellMyPhone=function(){
  </div>
 </section>
 
+<section id="lostMobileFinder" class="page hidden">
+ <div class="card"><div style="font-size:34px">📍</div><h2>खोया मोबाइल खोजें</h2>
+ <p>खोए या चोरी हुए मोबाइल की जानकारी तैयार करें और भारत सरकार के CEIR / Sanchar Saathi पोर्टल पर आधिकारिक शिकायत करें।</p>
+ <p class="small"><b>ध्यान दें:</b> यह ऐप IMEI/मोबाइल नंबर से लाइव लोकेशन नहीं निकालता। लोकेशन ट्रेसिंग अधिकृत पुलिस और टेलीकॉम प्रक्रिया से होती है।</p></div>
+ <div class="card"><h2>मोबाइल की जानकारी</h2>
+ <form id="smpLostPhoneForm" onsubmit="return smpPrepareLostPhone(event)">
+ <label>शिकायतकर्ता का नाम</label><input id="smpLostOwner" maxlength="70" required>
+ <label>संपर्क मोबाइल नंबर</label><input id="smpLostMobile" type="tel" inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" required>
+ <label>खोए मोबाइल का IMEI नंबर</label><input id="smpLostImei" inputmode="numeric" maxlength="15" pattern="[0-9]{15}" required>
+ <p class="small">IMEI फोन के बॉक्स, बिल या खरीद के दस्तावेज़ पर मिल सकता है।</p>
+ <label>मोबाइल कंपनी / मॉडल</label><input id="smpLostBrand" maxlength="100" placeholder="जैसे Samsung Galaxy">
+ <label>खोने की तारीख</label><input id="smpLostDate" type="date" required>
+ <label>कहाँ खोया</label><input id="smpLostPlace" maxlength="180" required placeholder="शहर / जिला / स्थान">
+ <label>पुलिस शिकायत / FIR नंबर (यदि उपलब्ध हो)</label><input id="smpLostPolice" maxlength="80">
+ <label>अन्य जानकारी (वैकल्पिक)</label><textarea id="smpLostDetails" maxlength="500"></textarea>
+ <button type="submit" style="width:100%;margin-top:14px">शिकायत की जानकारी तैयार करें</button></form>
+ <div id="smpLostResult" class="result" aria-live="polite" style="display:none"></div></div>
+ <div class="card"><h2>सरकारी सहायता</h2><p class="small">पहले पुलिस में शिकायत दर्ज करें। फिर CEIR पोर्टल पर IMEI ब्लॉक करने का अनुरोध दें। मौजूदा प्रक्रिया वहीं देखें।</p>
+ <a href="https://www.ceir.gov.in/" target="_blank" rel="noopener noreferrer"><button type="button" style="width:100%;margin:6px 0">सरकारी CEIR पोर्टल खोलें ↗</button></a>
+ <a href="https://www.sancharsaathi.gov.in/" target="_blank" rel="noopener noreferrer"><button type="button" class="secondary" style="width:100%;margin:6px 0">Sanchar Saathi पोर्टल ↗</button></a>
+ <p class="small">शिकायत के लिए पुलिस रिपोर्ट, पहचान प्रमाण और IMEI/खरीद संबंधी जानकारी मांगी जा सकती है।</p></div>
+</section>
 <section id="marketplacePage" class="page hidden"><div class="card"><h2>मोबाइल खरीदें और बेचें</h2><button onclick="smpMarketTab('list')">मोबाइल लिस्ट करें</button> <button onclick="smpMarketTab('browse')">मोबाइल देखें</button> <button onclick="smpMarketTab('enquiries')">मेरी Enquiry</button></div><div id="smpMarketListTab" class="card"><h2>विक्रेता फॉर्म</h2><form id="smpSellerListingForm"><label>नाम</label><input id="smpSellerName" required maxlength="60"><label>शहर</label><input id="smpSellerCity" required maxlength="60"><label>कंपनी</label><select id="smpSellerBrand"><option>Samsung</option><option>Redmi</option><option>Realme</option><option>Vivo</option><option>Oppo</option><option>Apple</option><option>OnePlus</option><option>Motorola</option><option>अन्य</option></select><label>मॉडल</label><input id="smpSellerModel" required><label>RAM</label><select id="smpSellerRam"><option>4 GB</option><option>6 GB</option><option>8 GB</option><option>12 GB</option></select><label>Storage</label><select id="smpSellerStorage"><option>64 GB</option><option>128 GB</option><option>256 GB</option><option>512 GB</option></select><label>स्थिति</label><select id="smpSellerCondition"><option>अच्छी</option><option>बहुत अच्छी</option><option>सामान्य</option><option>खराब</option></select><label>कीमत ₹</label><input id="smpSellerPrice" type="number" min="1" max="1000000" required><label>जानकारी</label><textarea id="smpSellerDescription" maxlength="500"></textarea><label><input id="smpSellerOwnership" type="checkbox" required style="width:auto"> फोन बेचने का अधिकार मेरे पास है</label><button id="smpSellerSubmit">लिस्टिंग प्रकाशित करें</button></form><p id="smpSellerMessage"></p></div><div id="smpMarketBrowseTab" class="card hidden"><h2>बिक्री के मोबाइल</h2><button onclick="smpLoadListings()">रीफ्रेश</button><div id="smpListings"></div></div><div id="smpMarketEnquiriesTab" class="card hidden"><h2>Enquiry</h2><button onclick="smpLoadEnquiries()">रीफ्रेश</button><div id="smpEnquiries"></div></div></section></main>
 
 <footer>SELL MY PHONE • सुरक्षित और आसान मोबाइल बिक्री<br><span class="footer-creator">Created &amp; Managed by Bhumi Pandit</span><br><span class="footer-founder">Founder: Bhumi Pandit</span><br><a href="./privacy-policy.html" style="color:#2563eb">गोपनीयता नीति (Privacy Policy)</a></footer>
@@ -3454,5 +3477,34 @@ window.smpLoadEnquiries=async()=>{let box=el("smpEnquiries");box.textContent="�
  window.addEventListener("pageshow",prepare);
  window.addEventListener("load",prepare);
 })();
-</script></body>
+</script><script id="smp-lost-mobile-finder-v1">
+(function(){
+ "use strict";
+ window.smpPrepareLostPhone=function(event){
+  if(event)event.preventDefault();
+  var val=function(id){return (document.getElementById(id)?.value||"").trim();};
+  var imei=val("smpLostImei").replace(/\D/g,"");
+  var mobile=val("smpLostMobile").replace(/\D/g,"");
+  var validImei=function(n){
+   if(!/^[0-9]{15}$/.test(n))return false;
+   var sum=0;
+   for(var i=0;i<15;i++){var d=Number(n.charAt(14-i));if(i%2===1){d*=2;if(d>9)d-=9;}sum+=d;}
+   return sum%10===0;
+  };
+  var out=document.getElementById("smpLostResult");
+  if(!/^[6-9][0-9]{9}$/.test(mobile)){out.style.display="block";out.textContent="सही 10 अंकों का संपर्क मोबाइल नंबर भरें।";return false;}
+  if(!validImei(imei)){out.style.display="block";out.textContent="IMEI सही नहीं लग रहा। 15 अंक और बॉक्स/बिल से जाँचें।";return false;}
+  var data=["खोया मोबाइल शिकायत हेतु जानकारी","नाम: "+val("smpLostOwner"),"संपर्क नंबर: "+mobile,"IMEI: "+imei,"कंपनी/मॉडल: "+(val("smpLostBrand")||"नहीं दिया"),"खोने की तारीख: "+val("smpLostDate"),"खोने का स्थान: "+val("smpLostPlace"),"पुलिस शिकायत/FIR: "+(val("smpLostPolice")||"अभी उपलब्ध नहीं"),"अन्य जानकारी: "+(val("smpLostDetails")||"नहीं")].join("\n");
+  out.style.display="block";
+  out.textContent="जानकारी तैयार है। इसे कॉपी करके अपने रिकॉर्ड में रखें और सरकारी CEIR पोर्टल पर स्वयं शिकायत जमा करें। इस ऐप ने कोई शिकायत या ट्रैकिंग अनुरोध सर्वर पर नहीं भेजा है।";
+  var copy=document.createElement("button");copy.type="button";copy.textContent="जानकारी कॉपी करें";copy.style.marginTop="10px";
+  copy.onclick=function(){
+   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(data).then(function(){copy.textContent="कॉपी हो गया ✓";}).catch(function(){copy.textContent="कॉपी नहीं हुआ";});}
+   else{var t=document.createElement("textarea");t.value=data;out.appendChild(t);t.select();try{document.execCommand("copy");copy.textContent="कॉपी हो गया ✓";}catch(e){copy.textContent="कॉपी नहीं हुआ";}t.remove();}
+  };
+  out.appendChild(document.createElement("br"));out.appendChild(copy);return false;
+ };
+})();
+</script>
+</body>
 </html>
