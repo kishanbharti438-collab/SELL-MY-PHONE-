@@ -2231,7 +2231,7 @@ window.searchHomePhone=function(event){
   const skip=document.createElement("button");skip.type="button";skip.className="secondary";skip.textContent="स्किप";
   // Skip tap first asks for confirmation.
   skip.addEventListener("click",function(event){event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();showSkipPermission();},{capture:true});
-  const hint=document.createElement("div");hint.className="smp-seq-hint";hint.textContent="जाँच पूरी होने पर सही या खराब चुनें — अगला टेस्ट अपने-आप खुलेगा।";actions.append(pass,fail,back,skip);actions.style.gridTemplateColumns="repeat(2,minmax(0,1fr))";footer.append(progress,hint,actions);modal.appendChild(footer);
+  const hint=document.createElement("div");hint.className="smp-seq-hint";hint.textContent="जाँच पूरी होने पर सही या खराब चुनें — अगला टेस्ट अपने-आप खुलेगा।";actions.append(pass,fail,back,skip);if(testSteps[index][0]==="cameraTestCard"){const capture=document.createElement("button");capture.type="button";capture.className="green";capture.textContent="📸 CAPTURE";capture.setAttribute("aria-label","कैमरा से फोटो कैप्चर करें");capture.onclick=()=>{const video=$("cameraView");if(!video||!video.srcObject||!video.videoWidth){hint.textContent="पहले फ्रंट या बैक कैमरा START करें, फिर CAPTURE दबाएँ।";return;}try{const canvas=document.createElement("canvas");canvas.width=video.videoWidth;canvas.height=video.videoHeight;canvas.getContext("2d").drawImage(video,0,0,canvas.width,canvas.height);canvas.toBlob(blob=>{if(!blob){hint.textContent="फोटो तैयार नहीं हुई। दोबारा कोशिश करें।";return;}const url=URL.createObjectURL(blob);const link=document.createElement("a");link.href=url;link.download="sell-my-phone-camera-test.png";document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);hint.textContent="✓ कैमरा फोटो कैप्चर हुई और डाउनलोड शुरू हुआ।";},"image/png");}catch(error){hint.textContent="कैप्चर नहीं हो पाया: "+error.message;}};actions.append(capture);}actions.style.gridTemplateColumns="repeat(2,minmax(0,1fr))";footer.append(progress,hint,actions);modal.appendChild(footer);
  }
  function showSkipPermission(){
   let dialog=$("smpSkipPermissionDialog");
@@ -3224,7 +3224,7 @@ window.smpLoadEnquiries=async()=>{let box=el("smpEnquiries");box.textContent="�
 </script>
 <style id="smp-report-gate-style">#tests.smp-address-locked #smpReportTools{display:none!important}</style>
 
-<script src="./smp-final-flow.js?v=1" defer></script>
+<script src="./smp-final-flow.js?v=2" defer></script>
 </body>
 </html>
 
