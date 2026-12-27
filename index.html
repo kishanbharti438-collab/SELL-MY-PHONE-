@@ -478,7 +478,7 @@ header{background:linear-gradient(115deg,#101b45 0%,#283b8f 55%,#087f8c 100%)!im
 <style id="smp-remove-stuck-splash">#appSplash{display:none!important;}</style>
 <style id="smp-launch-hard-override">
 body.smp-launch-released #appSplash{display:none!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important}
-body.smp-launch-released #welcomeScreen{display:flex!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important;z-index:100400!important}
+body.smp-launch-released:not(.smp-app-launched) #welcomeScreen{display:flex!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important;z-index:100400!important}
 </style>
 <script id="smp-launch-hard-override-js">
 (function(){
@@ -510,7 +510,7 @@ window.smpForceEnterSellMyPhone=function(){
   document.querySelectorAll("main .page").forEach(function(p){p.classList.add("hidden");p.style.setProperty("display","none","important");});
   if(home){home.classList.remove("hidden");home.style.setProperty("display","block","important");home.setAttribute("aria-hidden","false");}
   if(welcome){welcome.classList.add("welcome-hide");welcome.style.setProperty("display","none","important");welcome.setAttribute("aria-hidden","true");}
-  document.body.classList.add("smp-app-launched","smp-launch-released");
+  document.body.classList.add("smp-app-launched");
   document.querySelectorAll("[data-mobile-page]").forEach(function(item){var active=item.getAttribute("data-mobile-page")==="customer";item.classList.toggle("active",active);if(active)item.setAttribute("aria-current","page");else item.removeAttribute("aria-current");});
   window.scrollTo(0,0);
  }catch(e){
