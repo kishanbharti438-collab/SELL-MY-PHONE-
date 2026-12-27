@@ -25,8 +25,19 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly([
           "name", "mobile", "city", "company", "model", "ram", "storage",
           "age", "condition", "price", "details", "photoURL", "customerUid",
-          "status", "createdAt", "diagnosticReport", "ownershipConfirmed", "ownershipConfirmedAt"
+          "status", "createdAt", "diagnosticReport", "physicalDeclaration", "ownershipConfirmed", "ownershipConfirmedAt"
         ])
+        && request.resource.data.physicalDeclaration is map
+        && request.resource.data.physicalDeclaration.keys().hasOnly(["version", "answers", "savedAt"])
+        && request.resource.data.physicalDeclaration.version == 1
+        && request.resource.data.physicalDeclaration.answers is map
+        && request.resource.data.physicalDeclaration.answers.keys().hasOnly([
+          "screen", "screenReplacement", "accessories", "body", "frame", "cameraGlass",
+          "cameraSensors", "batteryCharging", "audioButtons", "connectivity", "repairs", "warranty"
+        ])
+        && request.resource.data.physicalDeclaration.answers.keys().size() == 12
+        && request.resource.data.physicalDeclaration.savedAt is string
+        && request.resource.data.physicalDeclaration.savedAt.size() <= 60
         && request.resource.data.diagnosticReport is map
         && request.resource.data.diagnosticReport.keys().hasOnly(["version", "generatedAt", "overall", "automatic", "manual"])
         && request.resource.data.diagnosticReport.version is number
