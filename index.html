@@ -1068,6 +1068,7 @@ $("sellForm").addEventListener("submit",async e=>{
    data.photoURL=publicUrl;
   }
   const requestRef=await addDoc(collection(db,"Requests"),data);
+  localStorage.removeItem("smpPhysicalDeclaration");
   let issuedPin="";
   try{
    issuedPin=String(crypto.getRandomValues(new Uint32Array(1))[0]%1000000).padStart(6,"0");
@@ -1277,6 +1278,7 @@ window.smpPromoterSignIn=async function(){
   $("promoterWelcome").textContent="स्वागत है, "+(roleSnap.data().name||user.email);
   msg("promoterMessage","लॉगिन सफल।");
   await smpLoadPromoterRequests();
+  await smpLoadPromoterCommission();
  }catch(e){msg("promoterMessage","लॉगिन नहीं हुआ: "+e.message);}
 };
 window.smpLoadPromoterRequests=async function(){
@@ -1328,6 +1330,7 @@ window.adminLogin=async function(){
   $("adminPanel").classList.remove("hidden");
   msg("adminMessage","लॉगिन सफल!");
   await loadRequests();
+  await smpLoadCommissionAdmin();
  }catch(e){msg("adminMessage","लॉगिन नहीं हुआ: "+e.message)}
 };
 
