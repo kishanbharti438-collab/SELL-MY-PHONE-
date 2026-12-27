@@ -3364,45 +3364,45 @@ window.smpLoadEnquiries=async()=>{let box=el("smpEnquiries");box.textContent="рд
  setTimeout(revealWelcome,700);
 })();
 </script>
+
+<!-- Final boot repair: always show the real Welcome page; no orphan splash overlay. -->
+<style id="smp-final-boot-repair">
+  #appSplash{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+  body:not(.smp-app-launched) #welcomeScreen{
+    display:flex!important;visibility:visible!important;opacity:1!important;
+    pointer-events:auto!important;z-index:2147483000!important;
+  }
+  body:not(.smp-app-launched) #welcomeScreen .welcome-inner{
+    display:flex!important;visibility:visible!important;opacity:1!important;
+  }
+</style>
+<script id="smp-final-boot-repair-js">
+(function(){
+  "use strict";
+  function boot(){
+    try{
+      if(document.body.classList.contains("smp-app-launched")) return;
+      var splash=document.getElementById("appSplash");
+      if(splash) splash.remove();
+      var welcome=document.getElementById("welcomeScreen");
+      if(!welcome) return;
+      welcome.classList.remove("welcome-hide");
+      welcome.style.setProperty("display","flex","important");
+      welcome.style.setProperty("visibility","visible","important");
+      welcome.style.setProperty("opacity","1","important");
+      welcome.style.setProperty("pointer-events","auto","important");
+      welcome.style.setProperty("z-index","2147483000","important");
+      welcome.setAttribute("aria-hidden","false");
+    }catch(error){console.error("SMP boot repair",error);}
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",boot,{once:true});
+  else boot();
+  window.addEventListener("pageshow",boot);
+  window.addEventListener("load",boot);
+  setTimeout(boot,50);
+  setTimeout(boot,500);
+  setTimeout(boot,1500);
+})();
+</script>
 </body>
 </html>
-
-<style id="smp-splash-failsafe">
-/* SPLASH FAILSAFE: reveal welcome screen even if inline JavaScript is delayed */
-#appSplash{animation:smpSplashFailsafeHide .45s ease 3s forwards!important}
-@keyframes smpSplashFailsafeHide{to{opacity:0!important;visibility:hidden!important;pointer-events:none!important}}
-</style>
-<script id="smp-splash-recovery">
-(function(){
- function recover(){
-  var splash=document.getElementById('appSplash');
-  if(!splash)return;
-  window.setTimeout(function(){splash.classList.add('splash-fade');window.setTimeout(function(){if(splash.parentNode)splash.remove();},550);},3200);
- }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',recover,{once:true});else recover();
-})();
-</script>
-
-
-<!-- SPLASH SCREEN RECOVERY: prevent the launch overlay from blocking the Welcome page -->
-<style id="smp-splash-recovery-v2">
-#appSplash.smp-force-dismiss{opacity:0!important;visibility:hidden!important;pointer-events:none!important;display:none!important}
-#welcomeScreen.smp-force-welcome{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
-</style>
-<script id="smp-splash-recovery-v2-script">
-(function(){
- function releaseSplash(){
-  var splash=document.getElementById("appSplash");
-  var welcome=document.getElementById("welcomeScreen");
-  if(splash){splash.classList.add("smp-force-dismiss");splash.remove();}
-  if(welcome && !document.body.classList.contains("smp-app-launched")){
-   welcome.classList.remove("welcome-hide");
-   welcome.classList.add("smp-force-welcome");
-   welcome.setAttribute("aria-hidden","false");
-  }
- }
- if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(releaseSplash,900);},{once:true});
- else setTimeout(releaseSplash,900);
- window.addEventListener("pageshow",function(){setTimeout(releaseSplash,300);});
-})();
-</script>
