@@ -3117,22 +3117,63 @@ window.smpAskValue=function(title,label,initial){
 <script id="smp-direct-app-entry">
 (function(){
  "use strict";
- function enterApp(){
-  const welcome=document.getElementById("welcomeScreen");
-  if(welcome)welcome.remove();
-  document.querySelectorAll(".page").forEach(page=>page.classList.add("hidden"));
+ let launched=false;
+ function enterApp(event){
+  if(event){event.preventDefault();event.stopPropagation();}
   const home=document.getElementById("customer");
-  if(home)home.classList.remove("hidden");
-  document.querySelectorAll("[data-mobile-page]").forEach(item=>{
-   const active=item.getAttribute("data-mobile-page")==="customer";
-   item.classList.toggle("active",active);
-   if(active)item.setAttribute("aria-current","page");else item.removeAttribute("aria-current");
-  });
-  window.scrollTo({top:0,behavior:"auto"});
+  const welcome=document.getElementById("welcomeScreen");
+  try{
+   // Remove any leftover launch overlay first; this page transition is synchronous.
+   const splash=document.getElementById("appSplash");
+   if(splash)splash.remove();
+   document.querySelectorAll(".page").forEach(page=>{
+    page.classList.add("hidden");
+    page.style.removeProperty("display");
+   });
+   if(home){
+    home.classList.remove("hidden");
+    home.style.setProperty("display","block","important");
+    home.setAttribute("aria-hidden","false");
+   }
+   document.querySelectorAll("[data-mobile-page]").forEach(item=>{
+    const active=item.getAttribute("data-mobile-page")==="customer";
+    item.classList.toggle("active",active);
+    if(active)item.setAttribute("aria-current","page");
+    else item.removeAttribute("aria-current");
+   });
+   if(welcome){
+    welcome.classList.add("welcome-hide");
+    welcome.style.setProperty("display","none","important");
+    welcome.setAttribute("aria-hidden","true");
+   }
+   launched=true;
+   window.scrollTo(0,0);
+   document.body.classList.add("smp-app-launched");
+   window.dispatchEvent(new CustomEvent("smp:app-launched"));
+  }catch(error){
+   console.error("Sell My Phone launch error:",error);
+   // Last-resort recovery: show Home even if a decorative transition fails.
+   if(home){home.classList.remove("hidden");home.style.cssText+=";display:block!important";}
+   if(welcome){welcome.style.cssText+=";display:none!important";}
+   const splash=document.getElementById("appSplash");if(splash)splash.remove();
+  }
  }
  window.enterSellMyPhone=enterApp;
  window.smpOpenLoginGate=enterApp;
  window.smpSaveAndLaunch=enterApp;
+ // Capture the real button tap before any other page script can intercept it.
+ document.addEventListener("click",function(event){
+  const button=event.target&&event.target.closest?event.target.closest(".welcome-enter"):null;
+  if(!button)return;
+  if(launched)return;
+  enterApp(event);
+ },true);
+ document.addEventListener("keydown",function(event){
+  if(event.key!=="Enter"&&event.key!==" ")return;
+  const button=event.target&&event.target.closest?event.target.closest(".welcome-enter"):null;
+  if(!button||launched)return;
+  enterApp(event);
+ },true);
 })();
 </script>
 
