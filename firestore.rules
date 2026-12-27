@@ -11,6 +11,26 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/Promoters/$(request.auth.uid)).data.active == true;
     }
 
+    match /Offers/{offerId} {
+      allow read: if isAdmin() || resource.data.active == true;
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(["title","description","active","createdAt","updatedAt"])
+        && request.resource.data.title is string
+        && request.resource.data.title.size() >= 2
+        && request.resource.data.title.size() <= 80
+        && request.resource.data.description is string
+        && request.resource.data.description.size() >= 2
+        && request.resource.data.description.size() <= 700
+        && request.resource.data.active == true
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["active","updatedAt"])
+        && request.resource.data.active is bool
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+
     match /CommissionLedger/{entryId} {
       allow read: if isAdmin() || (isActivePromoter() && resource.data.promoterUid == request.auth.uid);
       allow create: if isAdmin()
