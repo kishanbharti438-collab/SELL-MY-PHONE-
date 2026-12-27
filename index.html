@@ -1033,6 +1033,7 @@ $("sellForm").addEventListener("submit",async e=>{
 
   let physicalDeclaration=null;
   try{physicalDeclaration=JSON.parse(localStorage.getItem("smpPhysicalDeclaration")||"null");}catch(e){physicalDeclaration=null;}
+  if(!physicalDeclaration?.answers||Object.keys(physicalDeclaration.answers).length!==12||Object.values(physicalDeclaration.answers).some(v=>typeof v!=="string"||!v.trim())) throw new Error("फोन की पूरी Physical Declaration भरकर सेव करें, फिर रिक्वेस्ट भेजें।");
   const data={
    physicalDeclaration:physicalDeclaration&&physicalDeclaration.answers?physicalDeclaration:null,
    diagnosticReport:window.getDeviceDiagnosticReport?window.getDeviceDiagnosticReport():{version:1,generatedAt:new Date().toISOString(),overall:"not_started",automatic:[],manual:[]},
