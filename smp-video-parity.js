@@ -88,11 +88,29 @@
     offers.forEach(o=>{const row=document.createElement("div");row.className="request";const p=document.createElement("p");p.textContent=o.title+" — "+(o.active?"सक्रिय":"बंद");const b=document.createElement("button");b.type="button";b.className="secondary";b.textContent=o.active?"ऑफर बंद करें":"फिर सक्रिय करें";b.addEventListener("click",async()=>{b.disabled=true;try{await firestore.updateDoc(firestore.doc(db,"Offers",o.id),{active:!o.active,updatedAt:firestore.serverTimestamp()});await loadOffers();}catch(error){b.disabled=false;p.textContent="अपडेट नहीं हुआ: "+error.message;}});row.append(p,b);box.append(row);});
   }
   function addEntryPoints(){
-    document.querySelectorAll("[data-smp-open-offers]").forEach(el=>{if(el.dataset.smpBound)return;el.dataset.smpBound="1";el.addEventListener("click",()=>{window.showPage&&window.showPage("smpOffersPage");loadOffers();});});
+    // Bind any existing entry point exactly once.
+    document.querySelectorAll("[data-smp-open-offers]").forEach(el=>{
+      if(el.dataset.smpBound)return;
+      el.dataset.smpBound="1";
+      el.addEventListener("click",()=>{if(window.showPage)window.showPage("smpOffersPage");loadOffers();});
+    });
+    // Current home screen uses #homeFeatureTiles (not the older .hero-actions layout).
+    const tiles=document.getElementById("homeFeatureTiles");
+    if(tiles&&!tiles.querySelector("[data-smp-open-offers]")){
+      const tile=document.createElement("button");
+      tile.type="button";
+      tile.className="home-v2-tile";
+      tile.setAttribute("data-smp-open-offers","");
+      tile.setAttribute("data-feature","ऑफर प्रमोशन छूट offers promotions");
+      tile.innerHTML='<span class="home-v2-tile-icon status">🎁</span><strong>ऑफर और प्रमोशन</strong><small>नए ऑफर और उपलब्ध सुविधाएँ देखें</small><b>ऑफर देखें →</b>';
+      tiles.appendChild(tile);
+    }
+    // Support older layouts too, without depending on them.
     const menu=document.querySelector(".more-menu-grid");
-    if(menu&&!menu.querySelector("[data-smp-open-offers]")){const b=document.createElement("button");b.type="button";b.setAttribute("data-smp-open-offers","");b.innerHTML="<span>🎁</span><b>OFFERS &amp; PROMOTIONS</b>";menu.insertBefore(b,menu.firstChild);}
-    const hero=document.querySelector("#customer .hero-actions");
-    if(hero&&!hero.querySelector("[data-smp-open-offers]")){const b=document.createElement("button");b.type="button";b.className="secondary";b.textContent="🎁 ऑफर और प्रमोशन देखें";b.setAttribute("data-smp-open-offers","");hero.appendChild(b);}
+    if(menu&&!menu.querySelector("[data-smp-open-offers]")){
+      const b=document.createElement("button");b.type="button";b.setAttribute("data-smp-open-offers","");
+      b.innerHTML="<span>🎁</span><b>OFFERS &amp; PROMOTIONS</b>";menu.insertBefore(b,menu.firstChild);
+    }
   }
   function init(){addStyles();ensurePage();addEntryPoints();connectFirebase();}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
