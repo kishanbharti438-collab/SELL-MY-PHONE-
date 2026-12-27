@@ -3284,3 +3284,27 @@ window.smpLoadEnquiries=async()=>{let box=el("smpEnquiries");box.textContent="рд
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',recover,{once:true});else recover();
 })();
 </script>
+
+
+<!-- SPLASH SCREEN RECOVERY: prevent the launch overlay from blocking the Welcome page -->
+<style id="smp-splash-recovery-v2">
+#appSplash.smp-force-dismiss{opacity:0!important;visibility:hidden!important;pointer-events:none!important;display:none!important}
+#welcomeScreen.smp-force-welcome{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+</style>
+<script id="smp-splash-recovery-v2-script">
+(function(){
+ function releaseSplash(){
+  var splash=document.getElementById("appSplash");
+  var welcome=document.getElementById("welcomeScreen");
+  if(splash){splash.classList.add("smp-force-dismiss");splash.remove();}
+  if(welcome && !document.body.classList.contains("smp-app-launched")){
+   welcome.classList.remove("welcome-hide");
+   welcome.classList.add("smp-force-welcome");
+   welcome.setAttribute("aria-hidden","false");
+  }
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(releaseSplash,900);},{once:true});
+ else setTimeout(releaseSplash,900);
+ window.addEventListener("pageshow",function(){setTimeout(releaseSplash,300);});
+})();
+</script>
