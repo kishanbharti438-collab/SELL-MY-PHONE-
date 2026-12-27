@@ -3185,7 +3185,7 @@ async function smpEnquire(x){
  if(typeof dlg.showModal==="function")dlg.showModal();else{dlg.setAttribute("open","");}
 }
 window.smpLoadEnquiries=async()=>{let box=el("smpEnquiries");box.textContent="लोड हो रहा है";try{let u=user(),[a,b]=await Promise.all([getDocs(query(collection(db,"BuyerEnquiries"),where("buyerUid","==",u.uid))),getDocs(query(collection(db,"BuyerEnquiries"),where("sellerUid","==",u.uid)))]),m=new Map();a.forEach(d=>m.set(d.id,{id:d.id,...d.data(),seller:false}));b.forEach(d=>m.set(d.id,{id:d.id,...d.data(),seller:true}));box.replaceChildren();m.forEach(x=>{let c=document.createElement("div");c.className="request";let p=document.createElement("p");p.textContent=(x.seller?"खरीदार: "+x.buyerName+" ("+x.buyerMobile+")":"आपकी Enquiry")+" | "+x.message+" | जवाब: "+(x.sellerReply||"नहीं आया");c.append(p);if(x.seller){let t=document.createElement("textarea"),z=document.createElement("button");z.textContent="जवाब भेजें";z.onclick=async()=>{await updateDoc(doc(db,"BuyerEnquiries",x.id),{sellerReply:t.value,status:"जवाब दिया"});smpLoadEnquiries()};c.append(t,z)}box.append(c)});if(!box.children.length)box.textContent="कोई Enquiry नहीं"}catch(e){box.textContent=e.message}};
-</script><script src="./smp-video-parity.js" defer></script>
+</script><script src="./smp-video-parity.js?v=2" defer></script>
 
 <script id="smp-report-builder-v1">
 /* User-visible diagnostic report: printable and shareable from the device. */
