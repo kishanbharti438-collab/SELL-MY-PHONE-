@@ -1,4 +1,4 @@
-const CACHE_NAME = "sell-my-phone-v62";
+const CACHE_NAME = "sell-my-phone-v63";
 const APP_FILES = [
   "./",
   "./index.html",
