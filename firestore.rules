@@ -179,10 +179,25 @@ service cloud.firestore {
         && request.resource.data.price is number && request.resource.data.price > 0 && request.resource.data.price <= 1000000
         && request.resource.data.description is string && request.resource.data.description.size() <= 500
         && request.resource.data.status == "available" && request.resource.data.createdAt == request.time;
-      allow update: if request.auth != null && resource.data.sellerUid == request.auth.uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["status"])
-        && request.resource.data.status == "sold";
-      allow delete: if false;
+      allow update: if request.auth != null
+        && resource.data.sellerUid == request.auth.uid
+        && request.resource.data.sellerUid == resource.data.sellerUid
+        && (
+          (request.resource.data.diff(resource.data).affectedKeys().hasOnly(["status"])
+            && request.resource.data.status == "sold")
+          ||
+          (resource.data.status == "available"
+            && request.resource.data.status == "available"
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["sellerName","city","brand","model","ram","storage","condition","price","description"])
+            && request.resource.data.sellerName is string && request.resource.data.sellerName.size() >= 2 && request.resource.data.sellerName.size() <= 60
+            && request.resource.data.city is string && request.resource.data.city.size() >= 2 && request.resource.data.city.size() <= 60
+            && request.resource.data.model is string && request.resource.data.model.size() >= 2 && request.resource.data.model.size() <= 80
+            && request.resource.data.price is number && request.resource.data.price > 0 && request.resource.data.price <= 1000000
+            && request.resource.data.description is string && request.resource.data.description.size() <= 500)
+        );
+      allow delete: if request.auth != null
+        && resource.data.sellerUid == request.auth.uid
+        && resource.data.status == "available";
     }
     match /BuyerEnquiries/{enquiryId} {
       allow create: if request.auth != null
