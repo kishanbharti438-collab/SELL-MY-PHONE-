@@ -16,7 +16,8 @@
  function update(){
   const page=root(),launch=$("guidedTestLaunch"),save=$("smpSaveAddress");
   if(!page)return;
-  const ok=complete() && (localStorage.getItem("smpAddressGateApproved")==="yes");
+  let stored=false;try{const p=JSON.parse(localStorage.getItem("smp_selected_full_address_parts")||"[]");stored=Array.isArray(p)&&p.length===5&&p.every(x=>String(x||"").trim());}catch(e){}
+  const ok=stored || (complete() && localStorage.getItem("smpAddressGateApproved")==="yes");
   page.classList.toggle("smp-address-locked",!ok);
   if(launch){
    launch.disabled=!ok;
@@ -25,7 +26,9 @@
    launch.title=ok?"पूरी मोबाइल जाँच शुरू करें":"पहले राज्य से गाँव तक पता सेव करें";
   }
   if(save){
+   const locked=save.style.display==="none";
    const fieldsComplete=complete();
+   if(locked)return;
    save.disabled=!fieldsComplete;
    save.setAttribute("aria-disabled",String(!fieldsComplete));
    save.style.opacity=fieldsComplete?"1":".55";
@@ -39,12 +42,15 @@
     el.addEventListener("input",()=>{localStorage.removeItem("smpAddressGateApproved");update();});
    });
   });
+  const edit=$("smpEditAddress");
+  if(edit&&!edit.dataset.finalGateBound){edit.dataset.finalGateBound="1";edit.addEventListener("click",()=>{try{localStorage.removeItem("smpAddressGateApproved");}catch(e){}update();},true);}
   const save=$("smpSaveAddress");
   if(save&&!save.dataset.finalGateBound){
    save.dataset.finalGateBound="1";
    save.addEventListener("click",()=>{
     setTimeout(()=>{
-     if(complete()){
+     let stored=false;try{const p=JSON.parse(localStorage.getItem("smp_selected_full_address_parts")||"[]");stored=Array.isArray(p)&&p.length===5&&p.every(x=>String(x||"").trim());}catch(e){}
+     if(complete()&&stored){
       try{localStorage.setItem("smpAddressGateApproved","yes");}catch(e){}
       const note=$("smpAddressSuccess");
       if(note){note.textContent="✓ आपका पूरा पता सेव हो गया। अब नीचे ‘पूरी मोबाइल जाँच शुरू करें’ दबाएँ।";note.style.display="block";}
@@ -65,6 +71,7 @@
     }
    },true);
   }
+  try{const p=JSON.parse(localStorage.getItem("smp_selected_full_address_parts")||"[]");if(Array.isArray(p)&&p.length===5&&p.every(x=>String(x||"").trim()))localStorage.setItem("smpAddressGateApproved","yes");}catch(e){}
   update();
  }
  function wait(){
