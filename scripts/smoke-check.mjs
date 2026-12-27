@@ -1,0 +1,31 @@
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { spawnSync } from "node:child_process";
+import assert from "node:assert/strict";
+
+const html=fs.readFileSync("index.html","utf8");
+const parity=fs.readFileSync("smp-video-parity.js","utf8");
+const rules=fs.readFileSync("firestore.rules","utf8");
+const requiredIds=["customer","tests","smpTestLocation","marketplacePage","admin","promoter","myRequests","smpPhysicalDeclaration","smpCommissionAdmin","smpSellerListingForm","smpListings","smpEnquiries"];
+for(const id of requiredIds) assert.match(html,new RegExp('id=["\\']'+id+'["\\']'),`Missing required app section/control: ${id}`);
+assert.match(html,/Created &amp; Managed by Bhumi Pandit/,"Creator credit missing");
+assert.doesNotMatch(html,/id=["']phoneLogin["']/,"Obsolete profile gate is still present");
+assert.match(html,/Object\.keys\(physicalDeclaration\.answers\)\.length!==12/,"12-answer Physical Declaration gate missing");
+assert.match(html,/smpSendLoginOtp/,"OTP send function missing");
+assert.match(html,/smpVerifyLoginOtp/,"OTP verify function missing");
+assert.match(html,/phone-photos/,"Phone photo upload path missing");
+assert.match(html,/लिस्टिंग संपादित करें/,"Seller edit control missing");
+assert.match(html,/लिस्टिंग हटाएँ/,"Seller delete control missing");
+assert.match(parity,/collection\(db,"Offers"\)/,"Firestore-backed Offers collection missing");
+assert.match(parity,/ऑफर प्रकाशित करें/,"Admin offer publishing control missing");
+assert.match(rules,/match \/Offers\/{offerId}/,"Offers Firestore rules missing");
+assert.match(rules,/resource\.data\.sellerUid == request\.auth\.uid/,"Seller ownership rule missing");
+assert.match(rules,/allow delete: if request\.auth != null[\s\S]*?resource\.data\.status == "available"/,"Seller delete rule not restricted to owner's available listing");
+const moduleBlocks=[...html.matchAll(/<script type="module">([\\s\\S]*?)<\\/script>/g)];
+assert.ok(moduleBlocks.length>=1,"No inline module script found");
+const tmp=path.join(os.tmpdir(),"smp-inline-check.mjs");
+fs.writeFileSync(tmp,moduleBlocks[0][1]);
+const checks=[["index inline module",tmp],["offers script","smp-video-parity.js"]];
+for(const [label,file] of checks){const result=spawnSync(process.execPath,["--check",file],{encoding:"utf8"});if(result.status!==0){console.error(label+" syntax error:\\n"+result.stderr);process.exit(result.status||1)}console.log("PASS syntax: "+label)}
+console.log("PASS required screens, auth hooks, declaration, seller controls, offers and rules smoke checks");
