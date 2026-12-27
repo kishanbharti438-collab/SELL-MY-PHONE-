@@ -950,9 +950,38 @@ window.smpForceEnterSellMyPhone=function(){
 
 <footer>SELL MY PHONE • सुरक्षित और आसान मोबाइल बिक्री<br><span class="footer-creator">Created &amp; Managed by Bhumi Pandit</span><br><span class="footer-founder">Founder: Bhumi Pandit</span><br><a href="./privacy-policy.html" style="color:#2563eb">गोपनीयता नीति (Privacy Policy)</a></footer>
 
+<script id="smp-independent-navigation-v1">
+/* Navigation must work even if Firebase/Supabase modules are temporarily unavailable. */
+(function(){
+ "use strict";
+ window.showPage=function(id){
+  var pages=document.querySelectorAll("main .page");
+  var target=document.getElementById(String(id||""));
+  if(!target||!target.classList.contains("page"))return false;
+  pages.forEach(function(page){
+   var active=page===target;
+   page.classList.toggle("hidden",!active);
+   page.style.removeProperty("display");
+   page.setAttribute("aria-hidden",String(!active));
+  });
+  document.querySelectorAll("[data-mobile-page]").forEach(function(btn){
+   var active=btn.getAttribute("data-mobile-page")===id;
+   btn.classList.toggle("active",active);
+   if(active)btn.setAttribute("aria-current","page");
+   else btn.removeAttribute("aria-current");
+  });
+  window.scrollTo(0,0);
+  return true;
+ };
+ window.addEventListener("DOMContentLoaded",function(){
+  var visible=document.querySelector("main .page:not(.hidden)");
+  if(!visible)window.showPage("customer");
+ });
+})();
+</script>
+
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config.js";
 import {
  getAuth, signInWithEmailAndPassword, signInAnonymously,
@@ -993,9 +1022,13 @@ window.smpVerifyLoginOtp=async function(code){
  const result=await smpPhoneConfirmation.confirm(code);smpPhoneConfirmation=null;return result.user;
 };
 const supabaseConfigured = SUPABASE_URL.startsWith("https://") && SUPABASE_PUBLISHABLE_KEY.length > 20;
-const supabase = supabaseConfigured ? createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY) : null;
+let supabase = null;
 async function ensureSupabaseAnonymousUser(){
- if(!supabase) throw new Error("फोटो सेवा अभी सेट नहीं हुई है। पहले Supabase की मुफ्त सेटिंग पूरी करनी होगी।");
+ if(!supabaseConfigured) throw new Error("फोटो सेवा अभी सेट नहीं हुई है। Supabase की सेटिंग जाँचें।");
+ if(!supabase){
+  const { createClient } = await import("https://esm.sh/@supabase/supabase-js@2");
+  supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+ }
  const {data:{session},error:sessionError}=await supabase.auth.getSession();
  if(sessionError) throw sessionError;
  if(session?.user) return session.user;
