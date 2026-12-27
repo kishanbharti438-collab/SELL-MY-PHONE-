@@ -3366,52 +3366,71 @@ window.smpLoadEnquiries=async()=>{let box=el("smpEnquiries");box.textContent="рд
 })();
 </script>
 
-<!-- Final boot + welcome button repair -->
+<!-- Single delegated welcome-entry handler -->
 <style id="smp-final-boot-repair">
-  #appSplash{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
-  body:not(.smp-app-launched) #welcomeScreen{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;z-index:2147483000!important}
-  body:not(.smp-app-launched) #welcomeScreen .welcome-inner{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
-  #welcomeScreen .welcome-enter{position:relative!important;z-index:2147483001!important;pointer-events:auto!important;cursor:pointer!important}
+ #appSplash{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+ body:not(.smp-app-launched) #welcomeScreen{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;z-index:2147483000!important}
+ #welcomeScreen .welcome-enter{position:relative!important;z-index:2147483001!important;pointer-events:auto!important;cursor:pointer!important;touch-action:manipulation!important}
 </style>
 <script id="smp-final-boot-repair-js">
 (function(){
  "use strict";
  function enterHome(event){
-  if(event){event.preventDefault();event.stopPropagation();if(event.stopImmediatePropagation)event.stopImmediatePropagation();}
   var welcome=document.getElementById("welcomeScreen");
   var home=document.getElementById("customer");
-  if(!home){console.error("Sell My Phone: customer page missing");return false;}
-  document.querySelectorAll("main .page").forEach(function(p){
-   p.classList.add("hidden");p.style.setProperty("display","none","important");p.setAttribute("aria-hidden","true");
+  if(!home){console.error("Sell My Phone: #customer page not found");return false;}
+  if(event){event.preventDefault();event.stopPropagation();}
+  document.querySelectorAll("main .page").forEach(function(page){
+   page.classList.add("hidden");
+   page.style.setProperty("display","none","important");
+   page.setAttribute("aria-hidden","true");
   });
-  home.classList.remove("hidden");home.style.setProperty("display","block","important");home.setAttribute("aria-hidden","false");
-  if(welcome){welcome.classList.add("welcome-hide");welcome.style.setProperty("display","none","important");welcome.style.setProperty("visibility","hidden","important");welcome.style.setProperty("pointer-events","none","important");welcome.setAttribute("aria-hidden","true");}
-  var splash=document.getElementById("appSplash");if(splash)splash.remove();
+  home.classList.remove("hidden");
+  home.style.setProperty("display","block","important");
+  home.setAttribute("aria-hidden","false");
   document.body.classList.add("smp-app-launched");
+  if(welcome){
+   welcome.classList.add("welcome-hide");
+   welcome.style.setProperty("display","none","important");
+   welcome.style.setProperty("visibility","hidden","important");
+   welcome.style.setProperty("opacity","0","important");
+   welcome.style.setProperty("pointer-events","none","important");
+   welcome.setAttribute("aria-hidden","true");
+  }
+  var splash=document.getElementById("appSplash");if(splash)splash.remove();
   document.querySelectorAll("[data-mobile-page]").forEach(function(item){
-   var active=item.getAttribute("data-mobile-page")==="customer";item.classList.toggle("active",active);
+   var active=item.getAttribute("data-mobile-page")==="customer";
+   item.classList.toggle("active",active);
    if(active)item.setAttribute("aria-current","page");else item.removeAttribute("aria-current");
   });
-  window.scrollTo(0,0);return false;
+  window.scrollTo(0,0);
+  return false;
  }
- window.smpForceEnterSellMyPhone=enterHome;window.enterSellMyPhone=enterHome;
- function bind(){
-  var button=document.querySelector("#welcomeScreen .welcome-enter");
+ window.smpForceEnterSellMyPhone=enterHome;
+ window.enterSellMyPhone=enterHome;
+ function handleWelcomeTap(event){
+  var target=event.target;
+  if(!target||!target.closest)return;
+  var button=target.closest("#welcomeScreen .welcome-enter");
   if(!button)return;
-  button.removeAttribute("disabled");button.disabled=false;button.type="button";
-  button.style.setProperty("position","relative","important");button.style.setProperty("z-index","2147483647","important");
-  button.style.setProperty("pointer-events","auto","important");button.style.setProperty("touch-action","manipulation","important");
-  button.onclick=enterHome;
-  if(!button.dataset.smpBound){
-   button.dataset.smpBound="1";
-   button.addEventListener("click",enterHome,true);
-   button.addEventListener("touchend",function(e){enterHome(e);},{passive:false,capture:true});
+  enterHome(event);
+ }
+ // Capture at document level so older button handlers cannot block the transition.
+ document.addEventListener("click",handleWelcomeTap,true);
+ document.addEventListener("touchend",handleWelcomeTap,{capture:true,passive:false});
+ function prepare(){
+  var button=document.querySelector("#welcomeScreen .welcome-enter");
+  if(button){button.type="button";button.disabled=false;button.removeAttribute("disabled");}
+  var welcome=document.getElementById("welcomeScreen");
+  if(welcome&&!document.body.classList.contains("smp-app-launched")){
+   welcome.style.setProperty("display","flex","important");
+   welcome.style.setProperty("visibility","visible","important");
+   welcome.style.setProperty("pointer-events","auto","important");
   }
  }
- if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bind,{once:true});else bind();
- window.addEventListener("pageshow",bind);window.addEventListener("load",bind);
- setTimeout(bind,100);setTimeout(bind,500);setTimeout(bind,1200);
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",prepare,{once:true});else prepare();
+ window.addEventListener("pageshow",prepare);
+ window.addEventListener("load",prepare);
 })();
-</script>
-</body>
+</script></body>
 </html>
