@@ -881,7 +881,7 @@ header{background:linear-gradient(115deg,#101b45 0%,#283b8f 55%,#087f8c 100%)!im
  <button type="button" class="green" onclick="adminCreatePromoter()">प्रमोटर सक्रिय करें</button>
  <p class="small">रिक्वेस्ट कार्ड में UID डालकर प्रमोटर को काम असाइन किया जा सकता है।</p>
 </div>
-<div id="purchasedList" class="result"></div>
+<div class="result" id="smpCommissionAdmin"><h3>💰 प्रमोटर कमीशन और भुगतान</h3><p class="small">डील की वास्तविक राशि और तय कमीशन प्रतिशत भरें। सिस्टम कमीशन की गणना करेगा; भुगतान Admin द्वारा अपडेट होगा।</p><label>Promoter UID</label><input id="smpCommissionUid" placeholder="प्रमोटर का Firebase UID"><label>डील / खरीद राशि (₹)</label><input id="smpCommissionDeal" type="number" min="1" max="1000000" inputmode="numeric" placeholder="उदाहरण: 10000"><label>कमीशन प्रतिशत (%)</label><input id="smpCommissionRate" type="number" min="0.1" max="50" step="0.1" placeholder="तय प्रतिशत लिखें"><label>रिक्वेस्ट ID (वैकल्पिक)</label><input id="smpCommissionRequest" maxlength="128" placeholder="संबंधित Request ID"><button type="button" class="green" onclick="smpCreateCommission()">कमीशन रिकॉर्ड बनाएँ</button><button type="button" class="secondary" onclick="smpLoadCommissionAdmin()">रिकॉर्ड रीफ्रेश करें</button><div id="smpCommissionAdminList"></div></div><div id="purchasedList" class="result"></div>
 <button class="secondary" onclick="window.print()">प्रिंट</button>
 <button class="red" onclick="adminLogout()">Logout</button>
 <div id="requestList"></div>
@@ -904,7 +904,7 @@ header{background:linear-gradient(115deg,#101b45 0%,#283b8f 55%,#087f8c 100%)!im
    <p class="small">यहाँ केवल आपको असाइन की गई रिक्वेस्ट दिखाई देंगी। ग्राहक की निजी जानकारी का उपयोग केवल काम के लिए करें।</p>
    <button type="button" onclick="smpLoadPromoterRequests()">रिक्वेस्ट रीफ्रेश करें</button>
    <button type="button" class="secondary" onclick="smpPromoterSignOut()">लॉगआउट</button>
-   <div id="promoterRequestList" aria-live="polite"></div>
+   <div id="promoterRequestList" aria-live="polite"></div><div class="result"><h3>💰 मेरी कमीशन कमाई</h3><button type="button" onclick="smpLoadPromoterCommission()">कमाई रीफ्रेश करें</button><div id="smpPromoterCommissionSummary" aria-live="polite">कमाई की जानकारी लोड करें।</div></div>
   </div>
   <p id="promoterMessage" class="result" aria-live="polite"></p>
  </div>
@@ -1214,6 +1214,50 @@ window.loadMyRequests=async function(){
  }catch(e){console.error(e);box.textContent="स्टेटस नहीं दिखा: "+e.message;}
 };
 
+window.smpCreateCommission=async function(){
+ try{
+  if(!auth.currentUser||auth.currentUser.email!==ADMIN_EMAIL)throw new Error("पहले Admin Login करें।");
+  const uid=$("smpCommissionUid").value.trim(),deal=Number($("smpCommissionDeal").value),rate=Number($("smpCommissionRate").value),requestId=$("smpCommissionRequest").value.trim();
+  if(uid.length<10||uid.length>128)throw new Error("सही Promoter UID भरें।");
+  if(!Number.isFinite(deal)||deal<=0||deal>1000000)throw new Error("डील राशि ₹1 से ₹10,00,000 के बीच भरें।");
+  if(!Number.isFinite(rate)||rate<=0||rate>50)throw new Error("कमीशन प्रतिशत 0.1 से 50 के बीच भरें।");
+  const promoter=await getDoc(doc(db,"Promoters",uid));
+  if(!promoter.exists()||promoter.data().active!==true)throw new Error("यह सक्रिय प्रमोटर UID नहीं है।");
+  const amount=Math.round(deal*rate)/100;
+  await addDoc(collection(db,"CommissionLedger"),{promoterUid:uid,promoterName:promoter.data().name||"",requestId,dealAmount:deal,ratePercent:rate,commissionAmount:amount,status:"pending",createdAt:serverTimestamp()});
+  $("smpCommissionUid").value="";$("smpCommissionDeal").value="";$("smpCommissionRate").value="";$("smpCommissionRequest").value="";
+  msg("adminMessage","कमीशन रिकॉर्ड बन गया: ₹"+amount.toLocaleString("en-IN"));
+  await smpLoadCommissionAdmin();
+ }catch(e){msg("adminMessage","कमीशन रिकॉर्ड नहीं बना: "+e.message);}
+};
+window.smpLoadCommissionAdmin=async function(){
+ const box=$("smpCommissionAdminList");if(!box)return;box.textContent="कमीशन रिकॉर्ड लोड हो रहे हैं…";
+ try{
+  if(!auth.currentUser||auth.currentUser.email!==ADMIN_EMAIL)throw new Error("Admin Login आवश्यक है।");
+  const snap=await getDocs(collection(db,"CommissionLedger"));box.replaceChildren();
+  if(snap.empty){box.textContent="अभी कोई कमीशन रिकॉर्ड नहीं है।";return;}
+  snap.forEach(d=>{
+   const x=d.data(),card=document.createElement("div");card.className="request";
+   const p=document.createElement("p");p.textContent=(x.promoterName||x.promoterUid)+" | डील ₹"+Number(x.dealAmount).toLocaleString("en-IN")+" | "+x.ratePercent+"% | कमीशन ₹"+Number(x.commissionAmount).toLocaleString("en-IN")+" | "+(x.status==="paid"?"भुगतान हुआ":"भुगतान बाकी");card.append(p);
+   if(x.status!=="paid"){const b=document.createElement("button");b.textContent="भुगतान हो गया";b.onclick=async()=>{b.disabled=true;try{await updateDoc(doc(db,"CommissionLedger",d.id),{status:"paid"});await smpLoadCommissionAdmin();}catch(e){b.disabled=false;alert("अपडेट नहीं हुआ: "+e.message);}};card.append(b);}
+   box.append(card);
+  });
+ }catch(e){box.textContent="कमीशन रिकॉर्ड नहीं खुले: "+e.message;}
+};
+window.smpLoadPromoterCommission=async function(){
+ const box=$("smpPromoterCommissionSummary");if(!box)return;box.textContent="कमाई लोड हो रही है…";
+ try{
+  const user=auth.currentUser;if(!user||user.isAnonymous)throw new Error("पहले प्रमोटर लॉगिन करें।");
+  const role=await getDoc(doc(db,"Promoters",user.uid));if(!role.exists()||role.data().active!==true)throw new Error("प्रमोटर अनुमति सक्रिय नहीं है।");
+  const snap=await getDocs(query(collection(db,"CommissionLedger"),where("promoterUid","==",user.uid)));
+  let pending=0,paid=0;const rows=[];
+  snap.forEach(d=>{const x=d.data(),v=Number(x.commissionAmount)||0;if(x.status==="paid")paid+=v;else pending+=v;rows.push(x);});
+  box.replaceChildren();
+  const summary=document.createElement("p");summary.textContent="कुल कमीशन: ₹"+(pending+paid).toLocaleString("en-IN")+" | भुगतान बाकी: ₹"+pending.toLocaleString("en-IN")+" | भुगतान हुआ: ₹"+paid.toLocaleString("en-IN");box.append(summary);
+  if(!rows.length){const p=document.createElement("p");p.textContent="अभी कोई कमीशन दर्ज नहीं है।";box.append(p);return;}
+  rows.forEach(x=>{const p=document.createElement("p");p.textContent="डील ₹"+Number(x.dealAmount).toLocaleString("en-IN")+" • "+x.ratePercent+"% • ₹"+Number(x.commissionAmount).toLocaleString("en-IN")+" • "+(x.status==="paid"?"भुगतान हुआ":"भुगतान बाकी");box.append(p);});
+ }catch(e){box.textContent="कमाई नहीं खुली: "+e.message;}
+};
 window.smpPromoterSignIn=async function(){
  const email=$("promoterEmail").value.trim().toLowerCase();
  const password=$("promoterPassword").value;
