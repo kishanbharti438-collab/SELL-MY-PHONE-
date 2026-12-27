@@ -516,31 +516,13 @@ header{background:linear-gradient(115deg,#101b45 0%,#283b8f 55%,#087f8c 100%)!im
  <button type="button" data-mobile-page="customer" class="active" aria-current="page" onclick="showPage('customer')"><span class="mobile-nav-icon">▣</span><span>Home</span></button>
  <button type="button" data-mobile-page="marketplacePage" onclick="showPage('marketplacePage');smpMarketTab('browse')"><span class="mobile-nav-icon">🛍️</span><span>खरीदें</span></button>
  <button type="button" data-mobile-page="myRequests" onclick="showPage('myRequests')"><span class="mobile-nav-icon">▤</span><span>Orders</span></button>
- <button type="button" data-mobile-page="phoneLogin" onclick="showPage('phoneLogin')"><span class="mobile-nav-icon">♙</span><span>User</span></button>
+ 
  <button type="button" data-mobile-page="admin" onclick="showPage('admin')"><span class="mobile-nav-icon">🔐</span><span>Admin</span></button>
 </div>
 
 <main>
 
-<section id="phoneLogin" class="page hidden">
- <div class="card smp-profile-card">
-  <div class="smp-profile-icon">👤</div>
-  <h2>अपनी प्रोफाइल बनाएँ</h2>
-  <p>Sell My Phone में आगे बढ़ने के लिए अपना नाम और जन्मतिथि भरें।</p>
-  <form id="smpProfileForm" class="smp-profile-form">
-   <label for="smpFirstName">First Name / पहला नाम</label>
-   <input id="smpFirstName" name="firstName" type="text" autocomplete="given-name" maxlength="40" placeholder="अपना पहला नाम लिखें" required>
-   <label for="smpLastName">Last Name / उपनाम</label>
-   <input id="smpLastName" name="lastName" type="text" autocomplete="family-name" maxlength="40" placeholder="अपना उपनाम लिखें" required>
-   <label for="smpDob">Date of Birth / जन्मतिथि</label>
-   <input id="smpDob" name="dob" type="date" autocomplete="bday" required>
-   <p class="smp-profile-note">ध्यान दें: यह प्रोफाइल इस फोन के ब्राउज़र में सेव होगी। नाम और जन्मतिथि OTP या पासवर्ड जैसी पहचान-पुष्टि नहीं हैं।</p>
-   <p id="smpProfileMessage" role="status" class="smp-profile-message"></p>
-   <button type="submit" class="smp-profile-submit">प्रोफाइल सेव करें और आगे बढ़ें</button>
-  </form>
- 
- </div>
-</section>
+
 
 
 
@@ -881,7 +863,7 @@ header{background:linear-gradient(115deg,#101b45 0%,#283b8f 55%,#087f8c 100%)!im
  <button type="button" class="green" onclick="adminCreatePromoter()">प्रमोटर सक्रिय करें</button>
  <p class="small">रिक्वेस्ट कार्ड में UID डालकर प्रमोटर को काम असाइन किया जा सकता है।</p>
 </div>
-<div id="purchasedList" class="result"></div>
+<div class="result" id="smpCommissionAdmin"><h3>💰 प्रमोटर कमीशन और भुगतान</h3><p class="small">डील की वास्तविक राशि और तय कमीशन प्रतिशत भरें। सिस्टम कमीशन की गणना करेगा; भुगतान Admin द्वारा अपडेट होगा।</p><label>Promoter UID</label><input id="smpCommissionUid" placeholder="प्रमोटर का Firebase UID"><label>डील / खरीद राशि (₹)</label><input id="smpCommissionDeal" type="number" min="1" max="1000000" inputmode="numeric" placeholder="उदाहरण: 10000"><label>कमीशन प्रतिशत (%)</label><input id="smpCommissionRate" type="number" min="0.1" max="50" step="0.1" placeholder="तय प्रतिशत लिखें"><label>रिक्वेस्ट ID (वैकल्पिक)</label><input id="smpCommissionRequest" maxlength="128" placeholder="संबंधित Request ID"><button type="button" class="green" onclick="smpCreateCommission()">कमीशन रिकॉर्ड बनाएँ</button><button type="button" class="secondary" onclick="smpLoadCommissionAdmin()">रिकॉर्ड रीफ्रेश करें</button><div id="smpCommissionAdminList"></div></div><div id="purchasedList" class="result"></div>
 <button class="secondary" onclick="window.print()">प्रिंट</button>
 <button class="red" onclick="adminLogout()">Logout</button>
 <div id="requestList"></div>
@@ -904,7 +886,7 @@ header{background:linear-gradient(115deg,#101b45 0%,#283b8f 55%,#087f8c 100%)!im
    <p class="small">यहाँ केवल आपको असाइन की गई रिक्वेस्ट दिखाई देंगी। ग्राहक की निजी जानकारी का उपयोग केवल काम के लिए करें।</p>
    <button type="button" onclick="smpLoadPromoterRequests()">रिक्वेस्ट रीफ्रेश करें</button>
    <button type="button" class="secondary" onclick="smpPromoterSignOut()">लॉगआउट</button>
-   <div id="promoterRequestList" aria-live="polite"></div>
+   <div id="promoterRequestList" aria-live="polite"></div><div class="result"><h3>💰 मेरी कमीशन कमाई</h3><button type="button" onclick="smpLoadPromoterCommission()">कमाई रीफ्रेश करें</button><div id="smpPromoterCommissionSummary" aria-live="polite">कमाई की जानकारी लोड करें।</div></div>
   </div>
   <p id="promoterMessage" class="result" aria-live="polite"></p>
  </div>
@@ -1031,7 +1013,11 @@ $("sellForm").addEventListener("submit",async e=>{
   if(!auth.currentUser) throw new Error("अतिथि सत्र शुरू नहीं हुआ। इंटरनेट जाँचकर पेज रीफ्रेश करें।");
   // Guest users can submit a request; their Firebase UID keeps their request list private to this browser session.
 
+  let physicalDeclaration=null;
+  try{physicalDeclaration=JSON.parse(localStorage.getItem("smpPhysicalDeclaration")||"null");}catch(e){physicalDeclaration=null;}
+  if(!physicalDeclaration?.answers||Object.keys(physicalDeclaration.answers).length!==12||Object.values(physicalDeclaration.answers).some(v=>typeof v!=="string"||!v.trim())) throw new Error("फोन की पूरी Physical Declaration भरकर सेव करें, फिर रिक्वेस्ट भेजें।");
   const data={
+   physicalDeclaration:physicalDeclaration&&physicalDeclaration.answers?physicalDeclaration:null,
    diagnosticReport:window.getDeviceDiagnosticReport?window.getDeviceDiagnosticReport():{version:1,generatedAt:new Date().toISOString(),overall:"not_started",automatic:[],manual:[]},
    name:$("name").value.trim(),
    mobile:$("mobile").value.trim(),
@@ -1064,6 +1050,7 @@ $("sellForm").addEventListener("submit",async e=>{
    data.photoURL=publicUrl;
   }
   const requestRef=await addDoc(collection(db,"Requests"),data);
+  localStorage.removeItem("smpPhysicalDeclaration");
   let issuedPin="";
   try{
    issuedPin=String(crypto.getRandomValues(new Uint32Array(1))[0]%1000000).padStart(6,"0");
@@ -1195,7 +1182,7 @@ window.loadMyRequests=async function(){
    const line=(label,value)=>{const p=document.createElement("p");p.textContent=label+": "+(value??"-");card.appendChild(p)};
    line("रिक्वेस्ट नंबर",r.id);
    const copyRef=document.createElement("button");copyRef.type="button";copyRef.className="secondary";copyRef.textContent="रिक्वेस्ट नंबर कॉपी करें";copyRef.style.margin="6px 0 10px";
-   copyRef.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(r.id);copyRef.textContent="कॉपी हो गया ✓";}catch(e){window.prompt("रिक्वेस्ट नंबर कॉपी करें:",r.id);}});card.appendChild(copyRef);
+   copyRef.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(r.id);copyRef.textContent="कॉपी हो गया ✓";}catch(e){alert("रिक्वेस्ट नंबर: "+r.id+" — इसे लिखकर सुरक्षित रखें।");}});card.appendChild(copyRef);
    line("रिक्वेस्ट की तारीख",r.createdAt?.toDate? r.createdAt.toDate().toLocaleString("hi-IN"):"तारीख उपलब्ध नहीं");
    line("मोबाइल",r.company+" "+r.model);
    line("आपकी मांगी कीमत","₹"+r.price);
@@ -1210,6 +1197,50 @@ window.loadMyRequests=async function(){
  }catch(e){console.error(e);box.textContent="स्टेटस नहीं दिखा: "+e.message;}
 };
 
+window.smpCreateCommission=async function(){
+ try{
+  if(!auth.currentUser||auth.currentUser.email!==ADMIN_EMAIL)throw new Error("पहले Admin Login करें।");
+  const uid=$("smpCommissionUid").value.trim(),deal=Number($("smpCommissionDeal").value),rate=Number($("smpCommissionRate").value),requestId=$("smpCommissionRequest").value.trim();
+  if(uid.length<10||uid.length>128)throw new Error("सही Promoter UID भरें।");
+  if(!Number.isFinite(deal)||deal<=0||deal>1000000)throw new Error("डील राशि ₹1 से ₹10,00,000 के बीच भरें।");
+  if(!Number.isFinite(rate)||rate<=0||rate>50)throw new Error("कमीशन प्रतिशत 0.1 से 50 के बीच भरें।");
+  const promoter=await getDoc(doc(db,"Promoters",uid));
+  if(!promoter.exists()||promoter.data().active!==true)throw new Error("यह सक्रिय प्रमोटर UID नहीं है।");
+  const amount=Math.round(deal*rate)/100;
+  await addDoc(collection(db,"CommissionLedger"),{promoterUid:uid,promoterName:promoter.data().name||"",requestId,dealAmount:deal,ratePercent:rate,commissionAmount:amount,status:"pending",createdAt:serverTimestamp()});
+  $("smpCommissionUid").value="";$("smpCommissionDeal").value="";$("smpCommissionRate").value="";$("smpCommissionRequest").value="";
+  msg("adminMessage","कमीशन रिकॉर्ड बन गया: ₹"+amount.toLocaleString("en-IN"));
+  await smpLoadCommissionAdmin();
+ }catch(e){msg("adminMessage","कमीशन रिकॉर्ड नहीं बना: "+e.message);}
+};
+window.smpLoadCommissionAdmin=async function(){
+ const box=$("smpCommissionAdminList");if(!box)return;box.textContent="कमीशन रिकॉर्ड लोड हो रहे हैं…";
+ try{
+  if(!auth.currentUser||auth.currentUser.email!==ADMIN_EMAIL)throw new Error("Admin Login आवश्यक है।");
+  const snap=await getDocs(collection(db,"CommissionLedger"));box.replaceChildren();
+  if(snap.empty){box.textContent="अभी कोई कमीशन रिकॉर्ड नहीं है।";return;}
+  snap.forEach(d=>{
+   const x=d.data(),card=document.createElement("div");card.className="request";
+   const p=document.createElement("p");p.textContent=(x.promoterName||x.promoterUid)+" | डील ₹"+Number(x.dealAmount).toLocaleString("en-IN")+" | "+x.ratePercent+"% | कमीशन ₹"+Number(x.commissionAmount).toLocaleString("en-IN")+" | "+(x.status==="paid"?"भुगतान हुआ":"भुगतान बाकी");card.append(p);
+   if(x.status!=="paid"){const b=document.createElement("button");b.textContent="भुगतान हो गया";b.onclick=async()=>{b.disabled=true;try{await updateDoc(doc(db,"CommissionLedger",d.id),{status:"paid"});await smpLoadCommissionAdmin();}catch(e){b.disabled=false;alert("अपडेट नहीं हुआ: "+e.message);}};card.append(b);}
+   box.append(card);
+  });
+ }catch(e){box.textContent="कमीशन रिकॉर्ड नहीं खुले: "+e.message;}
+};
+window.smpLoadPromoterCommission=async function(){
+ const box=$("smpPromoterCommissionSummary");if(!box)return;box.textContent="कमाई लोड हो रही है…";
+ try{
+  const user=auth.currentUser;if(!user||user.isAnonymous)throw new Error("पहले प्रमोटर लॉगिन करें।");
+  const role=await getDoc(doc(db,"Promoters",user.uid));if(!role.exists()||role.data().active!==true)throw new Error("प्रमोटर अनुमति सक्रिय नहीं है।");
+  const snap=await getDocs(query(collection(db,"CommissionLedger"),where("promoterUid","==",user.uid)));
+  let pending=0,paid=0;const rows=[];
+  snap.forEach(d=>{const x=d.data(),v=Number(x.commissionAmount)||0;if(x.status==="paid")paid+=v;else pending+=v;rows.push(x);});
+  box.replaceChildren();
+  const summary=document.createElement("p");summary.textContent="कुल कमीशन: ₹"+(pending+paid).toLocaleString("en-IN")+" | भुगतान बाकी: ₹"+pending.toLocaleString("en-IN")+" | भुगतान हुआ: ₹"+paid.toLocaleString("en-IN");box.append(summary);
+  if(!rows.length){const p=document.createElement("p");p.textContent="अभी कोई कमीशन दर्ज नहीं है।";box.append(p);return;}
+  rows.forEach(x=>{const p=document.createElement("p");p.textContent="डील ₹"+Number(x.dealAmount).toLocaleString("en-IN")+" • "+x.ratePercent+"% • ₹"+Number(x.commissionAmount).toLocaleString("en-IN")+" • "+(x.status==="paid"?"भुगतान हुआ":"भुगतान बाकी");box.append(p);});
+ }catch(e){box.textContent="कमाई नहीं खुली: "+e.message;}
+};
 window.smpPromoterSignIn=async function(){
  const email=$("promoterEmail").value.trim().toLowerCase();
  const password=$("promoterPassword").value;
@@ -1229,6 +1260,7 @@ window.smpPromoterSignIn=async function(){
   $("promoterWelcome").textContent="स्वागत है, "+(roleSnap.data().name||user.email);
   msg("promoterMessage","लॉगिन सफल।");
   await smpLoadPromoterRequests();
+  await smpLoadPromoterCommission();
  }catch(e){msg("promoterMessage","लॉगिन नहीं हुआ: "+e.message);}
 };
 window.smpLoadPromoterRequests=async function(){
@@ -1280,6 +1312,7 @@ window.adminLogin=async function(){
   $("adminPanel").classList.remove("hidden");
   msg("adminMessage","लॉगिन सफल!");
   await loadRequests();
+  await smpLoadCommissionAdmin();
  }catch(e){msg("adminMessage","लॉगिन नहीं हुआ: "+e.message)}
 };
 
@@ -1456,7 +1489,7 @@ function renderRequests(){
 
 window.addPurchasedPhone=async function(r){
  if(!auth.currentUser || auth.currentUser.email!==ADMIN_EMAIL){msg("adminMessage","पहले Admin Login करें।");return;}
- const paid=prompt("ग्राहक को दी गई अंतिम खरीद कीमत (₹) लिखें:");
+ const paid=await window.smpAskValue("खरीद रिकॉर्ड","ग्राहक को दी गई अंतिम खरीद कीमत (₹)", "");
  if(paid===null)return;
  const amount=Number(paid);
  if(!Number.isFinite(amount)||amount<=0){alert("सही कीमत लिखें।");return;}
@@ -2042,14 +2075,12 @@ window.searchHomePhone=function(event){
 </style>
 <script>
 (function(){
- const profileKey="smp_customer_profile_v1";
- function profile(){try{return JSON.parse(localStorage.getItem(profileKey)||"null")}catch(e){return null}}
- function showName(){const p=profile();const el=document.getElementById("customerWelcomeName");if(el)el.textContent=p&&p.name?"WELCOME, "+p.name.toUpperCase():"CUSTOMER ACCOUNT";}
+ function showName(){const el=document.getElementById("customerWelcomeName");if(el)el.textContent="CUSTOMER ACCOUNT";}
  document.addEventListener("DOMContentLoaded",showName);window.addEventListener("storage",showName);
  window.smpAboutUs=function(){alert("SELL MY PHONE\\nपुराने मोबाइल बेचने और मोबाइल फीचर्स की जाँच करने का प्लेटफॉर्म।\\nCreated & Managed by Bhumi Pandit");};
  window.smpAboutDevice=function(){alert("ABOUT DEVICE\\nयहाँ मोबाइल मॉडल, RAM, Storage और उपलब्ध हार्डवेयर/सॉफ्टवेयर टेस्ट की जानकारी देखें। पूरी जाँच के लिए DIAGNOSIS MODE खोलें।");};
  window.smpShareApp=async function(){const data={title:"SELL MY PHONE",text:"SELL MY PHONE पर अपना पुराना मोबाइल बेचने की रिक्वेस्ट भेजें और फीचर्स जाँचें।",url:location.href};try{if(navigator.share)await navigator.share(data);else if(navigator.clipboard){await navigator.clipboard.writeText(data.url);alert("ऐप लिंक कॉपी हो गया।");}else alert(data.url);}catch(e){if(e.name!=="AbortError")alert("शेयर नहीं हो पाया। लिंक: "+data.url);}};
- window.smpMyAddress=function(){const p=profile()||{};const current=localStorage.getItem("smp_customer_address")||"";const value=prompt("अपना पूरा पिकअप पता लिखें:",current);if(value===null)return;if(!value.trim()){alert("पता खाली नहीं हो सकता।");return;}try{localStorage.setItem("smp_customer_address",value.trim());alert("पता इस डिवाइस में सेव हो गया।");}catch(e){alert("पता सेव नहीं हो पाया।");}};
+ window.smpMyAddress=async function(){const current=localStorage.getItem("smp_customer_address")||"";const value=await window.smpAskValue("मेरा पता","अपना पूरा पिकअप पता लिखें",current);if(value===null)return;if(!value.trim()){alert("पता खाली नहीं हो सकता।");return;}try{localStorage.setItem("smp_customer_address",value.trim());alert("पता इस डिवाइस में सेव हो गया।");}catch(e){alert("पता सेव नहीं हो पाया।");}};
  window.smpPromoterLogin=function(){if(typeof window.showPage==="function")window.showPage("promoter");};
  window.smpPickupMode=function(){const form=document.getElementById("sellForm");const mode=document.getElementById("pickupMode");if(mode){mode.value="pickup";mode.dispatchEvent(new Event("change",{bubbles:true}));}if(form){form.scrollIntoView({behavior:"smooth",block:"start"});setTimeout(()=>document.getElementById("pickupAddress")?.focus(),250);}};
  window.smpDiagnosisMode=function(){if(typeof window.showPage==="function")window.showPage("tests");};
@@ -2269,7 +2300,7 @@ window.searchHomePhone=function(event){
   const bad=results.filter(x=>x==="खराब").length;
   const skip=results.filter(x=>x!=="सही"&&x!=="खराब").length;
   const modal=$("testFullscreen"),body=$("testFullscreenBody");
-  body.innerHTML='<div class="result smp-test-finish" style="min-height:65vh;display:flex;flex-direction:column;gap:14px;padding:12px 2px"><div style="font-size:44px;text-align:center">📋</div><h2 style="text-align:center;margin:0">मोबाइल की जाँच पूरी हुई</h2><p style="text-align:center;margin:0;color:#64748b">कुल '+testSteps.length+' टेस्ट पूरे किए गए</p><div class="smp-finish-stats"><div><b>'+good+'</b><small>सही</small></div><div><b>'+bad+'</b><small>खराब</small></div><div><b>'+skip+'</b><small>स्किप / बाकी</small></div></div><p class="small" style="text-align:center">अब आप अनुमानित कीमत देख सकते हैं या पूरी जाँच रिपोर्ट खोल सकते हैं। कीमत केवल शुरुआती अनुमान है; अंतिम ऑफर फोन की वास्तविक जाँच और बाजार भाव के बाद तय होगा।</p><div class="smp-finish-actions"><button type="button" class="green" id="smpShowPriceBtn">₹ मोबाइल की कीमत देखें</button><button type="button" class="secondary" id="smpShowRecordBtn">☷ टेस्ट रिकॉर्ड देखें</button></div><button type="button" id="smpContinueLoginBtn" class="green" style="width:100%;min-height:54px;border-radius:13px;font-weight:850">लॉगिन करके आगे बढ़ें →</button><section id="smpFinishPricePanel" hidden class="smp-finish-panel"><h3>अनुमानित मोबाइल कीमत</h3><label for="smpFinishPurchasePrice">फोन खरीदते समय की कीमत (₹)</label><input id="smpFinishPurchasePrice" type="number" min="1" max="1000000" inputmode="numeric" placeholder="जैसे 18000"><p class="small">फोन की उम्र और स्थिति के आधार पर शुरुआती रेंज निकलेगी।</p><button type="button" class="green" id="smpCalculateFinishPrice">कीमत का अनुमान निकालें</button><div id="smpFinishPriceResult" class="smp-finish-price-result" aria-live="polite">अभी अनुमान नहीं निकाला गया।</div><button type="button" class="secondary" id="smpUseFinishPrice" hidden>यह औसत कीमत फॉर्म में भरें</button></section><section id="smpFinishRecordPanel" hidden class="smp-finish-panel"><h3>पूरी टेस्ट रिपोर्ट</h3><p class="small">यह रिपोर्ट इस जाँच सत्र के परिणाम दिखाती है। ब्राउज़र जिन हार्डवेयर को अपने आप नहीं जाँच सकता, उन्हें मैनुअल पुष्टि की जरूरत होती है।</p><div id="smpSequenceResultList"></div><button type="button" class="secondary" id="smpDownloadTestRecord">रिपोर्ट डाउनलोड करें</button></section></div>';
+  body.innerHTML='<div class="result smp-test-finish" style="min-height:65vh;display:flex;flex-direction:column;gap:14px;padding:12px 2px"><div style="font-size:44px;text-align:center">📋</div><h2 style="text-align:center;margin:0">मोबाइल की जाँच पूरी हुई</h2><p style="text-align:center;margin:0;color:#64748b">कुल '+testSteps.length+' टेस्ट पूरे किए गए</p><div class="smp-finish-stats"><div><b>'+good+'</b><small>सही</small></div><div><b>'+bad+'</b><small>खराब</small></div><div><b>'+skip+'</b><small>स्किप / बाकी</small></div></div><p class="small" style="text-align:center">अब आप अनुमानित कीमत देख सकते हैं या पूरी जाँच रिपोर्ट खोल सकते हैं। कीमत केवल शुरुआती अनुमान है; अंतिम ऑफर फोन की वास्तविक जाँच और बाजार भाव के बाद तय होगा।</p><div class="smp-finish-actions"><button type="button" class="green" id="smpShowPriceBtn">₹ मोबाइल की कीमत देखें</button><button type="button" class="secondary" id="smpShowRecordBtn">☷ टेस्ट रिकॉर्ड देखें</button></div><button type="button" id="smpContinueLoginBtn" class="green" style="width:100%;min-height:54px;border-radius:13px;font-weight:850">लॉगिन करके आगे बढ़ें →</button><section id="smpFinishPricePanel" hidden class="smp-finish-panel"><h3>अनुमानित मोबाइल कीमत</h3><label for="smpFinishPurchasePrice">फोन खरीदते समय की कीमत (₹)</label><input id="smpFinishPurchasePrice" type="number" min="1" max="1000000" inputmode="numeric" placeholder="जैसे 18000"><p class="small">फोन की उम्र और स्थिति के आधार पर शुरुआती रेंज निकलेगी।</p><button type="button" class="green" id="smpCalculateFinishPrice">कीमत का अनुमान निकालें</button><div id="smpFinishPriceResult" class="smp-finish-price-result" aria-live="polite">अभी अनुमान नहीं निकाला गया।</div><button type="button" class="secondary" id="smpUseFinishPrice" hidden>यह औसत कीमत फॉर्म में भरें</button></section><section id="smpFinishRecordPanel" hidden class="smp-finish-panel"><h3>पूरी टेस्ट रिपोर्ट</h3><p class="small">यह रिपोर्ट इस जाँच सत्र के परिणाम दिखाती है। ब्राउज़र जिन हार्डवेयर को अपने आप नहीं जाँच सकता, उन्हें मैनुअल पुष्टि की जरूरत होती है।</p><div id="smpSequenceResultList"></div><button type="button" class="secondary" id="smpDownloadTestRecord">रिपोर्ट डाउनलोड करें</button></section><button type="button" class="secondary" id="smpShowDeclarationBtn" style="width:100%;margin-top:10px">फोन की वास्तविक स्थिति बताएँ →</button><section id="smpPhysicalDeclaration" hidden class="smp-finish-panel"><h3>फोन की वास्तविक स्थिति (Physical Declaration)</h3><p class="small">हर सवाल का सही जवाब चुनें। यह जानकारी शुरुआती अनुमान में मदद करेगी; अंतिम कीमत जाँच के बाद तय होगी।</p><form id="smpDeclarationForm"><div id="smpDeclarationFields"></div><p id="smpDeclarationStatus" role="status" aria-live="polite"></p><button type="submit" class="green" id="smpSaveDeclarationBtn">घोषणा सेव करें</button></form></section></div>';
   const pricePanel=$("smpFinishPricePanel"),recordPanel=$("smpFinishRecordPanel");
   $("smpContinueLoginBtn").onclick=()=>{modal.classList.remove("active");modal.setAttribute("aria-hidden","true");document.body.classList.remove("test-modal-open");window.smpOpenLoginGate?.();};
   $("smpShowPriceBtn").onclick=()=>{pricePanel.hidden=false;recordPanel.hidden=true;pricePanel.scrollIntoView({behavior:"smooth",block:"nearest"});};
@@ -2300,7 +2331,55 @@ window.searchHomePhone=function(event){
    $("testFullscreen").classList.remove("active");$("testFullscreen").setAttribute("aria-hidden","true");document.body.classList.remove("test-modal-open");
    $("sellForm")?.scrollIntoView({behavior:"smooth",block:"start"});
   };
-  const list=$("smpSequenceResultList");
+  
+const declarationGroups=[
+ ["स्क्रीन और टच","screen",["बिल्कुल सही","हल्की खरोंच","गहरी खरोंच / दाग","डेड पिक्सेल / लाइन / टच खराब","टूटी स्क्रीन"]],
+ ["स्क्रीन बदली गई है?","screenReplacement",["नहीं, ओरिजिनल है","हाँ, ओरिजिनल स्क्रीन लगी है","हाँ, लोकल / डुप्लीकेट स्क्रीन लगी है","पता नहीं"]],
+ ["बॉक्स और एक्सेसरीज़","accessories",["बॉक्स (IMEI मैच) और ओरिजिनल चार्जर","बॉक्स है, चार्जर नहीं","ओरिजिनल चार्जर है, बॉक्स नहीं","कुछ भी उपलब्ध नहीं"]],
+ ["बॉडी / बैक पैनल","body",["बिल्कुल सही","हल्की खरोंच","टूटा / डेंट / पैनल बदला हुआ"]],
+ ["फ्रेम / किनारे","frame",["बिल्कुल सही","हल्की खरोंच","मुड़ा / टूटा / डेंट"]],
+ ["कैमरा ग्लास","cameraGlass",["साफ और सही","खरोंच","टूटा / धुंधला"]],
+ ["कैमरा और सेंसर","cameraSensors",["सभी सही","फ्रंट कैमरा खराब","बैक कैमरा खराब","फोकस / फ्लैश / सेंसर में समस्या"]],
+ ["बैटरी और चार्जिंग","batteryCharging",["सही","बैटरी जल्दी खत्म होती है","चार्जिंग धीमी / पोर्ट ढीला","चार्ज नहीं होता"]],
+ ["ऑडियो और बटन","audioButtons",["सभी सही","स्पीकर / माइक में समस्या","वॉल्यूम / पावर बटन में समस्या","ईयरफोन जैक में समस्या"]],
+ ["कनेक्टिविटी और बायोमेट्रिक","connectivity",["सभी सही","Wi-Fi / Bluetooth / GPS में समस्या","SIM / नेटवर्क / कॉल में समस्या","फिंगरप्रिंट / फेस अनलॉक में समस्या"]],
+ ["मरम्मत का इतिहास","repairs",["कभी मरम्मत नहीं हुई","मरम्मत हुई है","पता नहीं"]],
+ ["वारंटी","warranty",["ब्रांड वारंटी उपलब्ध है","वारंटी समाप्त हो गई","वारंटी नहीं / पता नहीं"]]
+];
+const declarationFields=$("smpDeclarationFields");
+if(declarationFields&&!declarationFields.dataset.ready){
+ declarationGroups.forEach(([label,key,options],i)=>{
+  const wrap=document.createElement("fieldset");wrap.style.cssText="border:1px solid #dbe3ec;border-radius:12px;padding:12px;margin:12px 0";
+  const legend=document.createElement("legend");legend.textContent=(i+1)+". "+label;legend.style.fontWeight="800";wrap.append(legend);
+  const select=document.createElement("select");select.name=key;select.required=true;select.style.cssText="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px;background:white";
+  const empty=document.createElement("option");empty.value="";empty.textContent="विकल्प चुनें";select.append(empty);
+  options.forEach(value=>{const option=document.createElement("option");option.value=value;option.textContent=value;select.append(option);});
+  wrap.append(select);declarationFields.append(wrap);
+ });
+ declarationFields.dataset.ready="1";
+}
+$("smpShowDeclarationBtn").onclick=()=>{
+ $("smpPhysicalDeclaration").hidden=false;pricePanel.hidden=true;recordPanel.hidden=true;
+ $("smpPhysicalDeclaration").scrollIntoView({behavior:"smooth",block:"start"});
+};
+$("smpDeclarationForm").onsubmit=e=>{
+ e.preventDefault();
+ const form=e.currentTarget,status=$("smpDeclarationStatus"),values={};
+ declarationGroups.forEach(([label,key])=>{values[key]=form.elements[key]?.value||"";});
+ if(declarationGroups.some(([label,key])=>!values[key])){status.textContent="कृपया सभी सवालों के जवाब चुनें।";return;}
+ const saved={version:1,answers:values,savedAt:new Date().toISOString()};
+ try{
+  sessionStorage.setItem("smpPhysicalDeclaration",JSON.stringify(saved));
+  localStorage.setItem("smpPhysicalDeclaration",JSON.stringify(saved));
+  status.textContent="आपकी Physical Declaration इस डिवाइस पर सेव हो गई। अब लॉगिन विकल्प चुनें।";
+  $("smpContinueLoginBtn").scrollIntoView({behavior:"smooth",block:"center"});
+ }catch(err){status.textContent="घोषणा सेव नहीं हो सकी। ब्राउज़र स्टोरेज उपलब्ध नहीं है।";}
+};
+try{
+ const previous=JSON.parse(localStorage.getItem("smpPhysicalDeclaration")||"null");
+ if(previous?.answers)declarationGroups.forEach(([label,key])=>{if($("smpDeclarationForm")?.elements[key])$("smpDeclarationForm").elements[key].value=previous.answers[key]||"";});
+}catch(e){console.warn("Could not restore physical declaration",e);}
+const list=$("smpSequenceResultList");
   testSteps.forEach((step,i)=>{const p=document.createElement("p");p.style.cssText="padding:9px;border-bottom:1px solid #e5eaf0;margin:0;font-size:13px;display:flex;justify-content:space-between;gap:10px";const name=document.createElement("span");name.textContent=(i+1)+". "+step[1];const status=document.createElement("b");status.textContent=results[i]||"जाँच नहीं हुई";status.style.color=results[i]==="सही"?"#087f5b":results[i]==="खराब"?"#b91c1c":"#64748b";p.append(name,status);list.appendChild(p);});
   $("smpDownloadTestRecord").onclick=()=>{
    const lines=[["क्रम","टेस्ट","परिणाम"],...testSteps.map((step,i)=>[i+1,step[1],results[i]||"जाँच नहीं हुई"])];
@@ -2854,48 +2933,7 @@ header{background:#087d43!important}
 .smp-profile-submit{width:100%;min-height:52px;border:0;border-radius:12px;background:linear-gradient(100deg,#1766ae,#078b91);color:white;font-size:16px;font-weight:800}
 .smp-profile-edit{display:block;margin:12px auto 0;background:transparent!important;color:#2563a8!important;box-shadow:none!important}
 </style>
-<script id="smp-profile-form-logic-v1">
-(function(){
- const KEY="smp_customer_profile_v1";
- function getProfile(){try{return JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){return null}}
- function loadProfile(){
-  const p=getProfile();if(!p)return;
-  const f=document.getElementById("smpFirstName"),l=document.getElementById("smpLastName"),d=document.getElementById("smpDob");
-  if(f){f.value=p.firstName||"";f.readOnly=true;}
-  if(l){l.value=p.lastName||"";l.readOnly=true;}
-  if(d){d.value=p.dob||"";d.disabled=true;}
-  const sellName=document.getElementById("name");if(sellName&&!sellName.value)sellName.value=[p.firstName,p.lastName].filter(Boolean).join(" ");
- }
- window.smpEditProfile=function(){return false;};
- const form=document.getElementById("smpProfileForm");
- if(form){
-  const firstField=document.getElementById("smpFirstName"),lastField=document.getElementById("smpLastName"),dobField=document.getElementById("smpDob"),submitBtn=form.querySelector("button[type=submit]");
-  form.noValidate=true;
-  function validMainDob(value){if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;const d=new Date(value+"T00:00:00");return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===value&&d<=new Date();}
-  function updateMainButton(){const ok=!!(firstField.value.trim()&&lastField.value.trim()&&validMainDob(dobField.value));if(submitBtn){/* Keep Save tappable; submit handler validates all three fields. */submitBtn.disabled=false;submitBtn.style.opacity="1";}return ok;}
-  [firstField,lastField,dobField].forEach(el=>el.addEventListener("input",updateMainButton));
-  updateMainButton();
-  form.addEventListener("submit",function(e){
-   e.preventDefault();
-   if(getProfile()){const msg=document.getElementById("smpProfileMessage");if(msg)msg.textContent="प्रोफाइल पहले से सेव है। ऐप खुल रहा है...";if(typeof window.showPage==="function"){window.showPage("customer");}return;}
-   const firstName=document.getElementById("smpFirstName").value.trim();
-   const lastName=document.getElementById("smpLastName").value.trim();
-   const dob=document.getElementById("smpDob").value;
-   const msg=document.getElementById("smpProfileMessage");
-   if(!firstName||!lastName||!validMainDob(dob)){msg.textContent="कृपया तीनों जानकारी और सही जन्मतिथि भरें।";updateMainButton();return}
-   const date=new Date(dob+"T00:00:00");
-   try{localStorage.setItem(KEY,JSON.stringify({firstName,lastName,dob,savedAt:new Date().toISOString()}));}
-   catch(err){msg.textContent="इस फोन में प्रोफाइल सेव नहीं हो सकी। ब्राउज़र स्टोरेज की अनुमति दें।";return}
-   firstField.readOnly=true;lastField.readOnly=true;dobField.disabled=true;
-   const sellName=document.getElementById("name");if(sellName)sellName.value=firstName+" "+lastName;
-   msg.style.color="#16834a";msg.textContent="प्रोफाइल इस फोन में सेव हो गई।";
-   setTimeout(()=>window.showPage("customer"),450);
-  });
- }
- document.addEventListener("DOMContentLoaded",loadProfile);
- loadProfile();
-})();
-</script>
+
 <script id="smp-home-device-auto-detect-v1">
 (function(){
  const codeNames={
@@ -3057,6 +3095,25 @@ const observer=new MutationObserver(init);if(document.body)observer.observe(docu
 </script>
 
 
+<script id="smp-input-dialog">
+window.smpAskValue=function(title,label,initial){
+ return new Promise(resolve=>{
+  let d=document.getElementById("smpValueDialog");
+  if(!d){d=document.createElement("dialog");d.id="smpValueDialog";d.style.cssText="width:min(92vw,440px);border:0;border-radius:18px;padding:22px;box-shadow:0 20px 60px #0004";
+   d.innerHTML='<form method="dialog" id="smpValueDialogForm"><h3 id="smpValueDialogTitle"></h3><label id="smpValueDialogLabel" for="smpValueDialogInput"></label><input id="smpValueDialogInput" required style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #cbd5e1;border-radius:10px;margin:10px 0"><div style="display:flex;gap:8px"><button type="submit" value="save">सेव करें</button><button type="button" id="smpValueDialogCancel" class="secondary">रद्द करें</button></div></form>';
+   document.body.append(d);
+  }
+  const form=d.querySelector("form"),input=d.querySelector("#smpValueDialogInput");
+  d.querySelector("#smpValueDialogTitle").textContent=title;d.querySelector("#smpValueDialogLabel").textContent=label;input.value=initial||"";
+  const finish=value=>{d.close();resolve(value);};
+  form.onsubmit=e=>{e.preventDefault();finish(input.value.trim());};
+  d.querySelector("#smpValueDialogCancel").onclick=()=>finish(null);
+  d.oncancel=e=>{e.preventDefault();finish(null);};
+  if(typeof d.showModal==="function")d.showModal();else{d.setAttribute("open","");}
+  input.focus();
+ });
+};
+</script>
 <script id="smp-direct-app-entry">
 (function(){
  "use strict";
@@ -3074,7 +3131,7 @@ const observer=new MutationObserver(init);if(document.body)observer.observe(docu
   window.scrollTo({top:0,behavior:"auto"});
  }
  window.enterSellMyPhone=enterApp;
- window.smpOpenLoginGate=function(){ if(typeof window.showPage==="function")window.showPage("phoneLogin");else enterApp(); };
+ window.smpOpenLoginGate=enterApp;
  window.smpSaveAndLaunch=enterApp;
 })();
 </script>
@@ -3082,13 +3139,52 @@ const observer=new MutationObserver(init);if(document.body)observer.observe(docu
 <script type="module">
 import {getApp} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
 import {getAuth} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
-import {getFirestore,collection,addDoc,getDocs,query,where,doc,updateDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+import {getFirestore,collection,addDoc,getDocs,query,where,doc,updateDoc,deleteDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 const au=getAuth(getApp()),db=getFirestore(getApp()),el=id=>document.getElementById(id);
 window.smpMarketTab=t=>{["list","browse","enquiries"].forEach(k=>el("smpMarket"+(k==="list"?"List":k==="browse"?"Browse":"Enquiries")+"Tab").classList.toggle("hidden",k!==t));if(t==="browse")smpLoadListings();if(t==="enquiries")smpLoadEnquiries()};
 const user=()=>{if(!au.currentUser)throw Error("लॉगिन नहीं हुआ, पेज रीफ्रेश करें");return au.currentUser};
 el("smpSellerListingForm").addEventListener("submit",async e=>{e.preventDefault();let b=el("smpSellerSubmit");b.disabled=true;try{let u=user(),p=Number(el("smpSellerPrice").value);if(!el("smpSellerOwnership").checked||p<=0||p>1000000)throw Error("मालिकाना हक और सही कीमत भरें");await addDoc(collection(db,"SellerListings"),{sellerUid:u.uid,sellerName:el("smpSellerName").value.trim(),city:el("smpSellerCity").value.trim(),brand:el("smpSellerBrand").value,model:el("smpSellerModel").value.trim(),ram:el("smpSellerRam").value,storage:el("smpSellerStorage").value,condition:el("smpSellerCondition").value,price:p,description:el("smpSellerDescription").value.trim(),status:"available",createdAt:serverTimestamp()});el("smpSellerListingForm").reset();el("smpSellerMessage").textContent="लिस्टिंग प्रकाशित हो गई";smpMarketTab("browse")}catch(x){el("smpSellerMessage").textContent="त्रुटि: "+x.message}finally{b.disabled=false}});
-window.smpLoadListings=async()=>{let box=el("smpListings");box.textContent="लोड हो रहा है";try{let u=user(),s=await getDocs(collection(db,"SellerListings")),a=[];s.forEach(d=>a.push({id:d.id,...d.data()}));box.replaceChildren();a.filter(x=>x.status==="available").forEach(x=>{let c=document.createElement("div");c.className="request";let p=document.createElement("p");p.textContent=x.brand+" "+x.model+" | ₹"+x.price+" | "+x.city+" | "+x.condition;c.append(p);let b=document.createElement("button");b.textContent=x.sellerUid===u.uid?"आपकी लिस्टिंग":"Enquiry भेजें";b.disabled=x.sellerUid===u.uid;b.onclick=()=>smpEnquire(x);c.append(b);if(x.sellerUid===u.uid){let z=document.createElement("button");z.textContent="बिक गया";z.onclick=async()=>{await updateDoc(doc(db,"SellerListings",x.id),{status:"sold"});smpLoadListings()};c.append(z)}box.append(c)});if(!box.children.length)box.textContent="अभी कोई लिस्टिंग नहीं है"}catch(e){box.textContent=e.message}};
-async function smpEnquire(x){let n=prompt("अपना नाम"),m=prompt("मोबाइल नंबर"),q=prompt("विक्रेता से सवाल");if(!n||!m||!q)return;if(!/^[6-9][0-9]{9}$/.test(m))return alert("सही 10 अंकों का नंबर लिखें");try{let u=user();await addDoc(collection(db,"BuyerEnquiries"),{listingId:x.id,sellerUid:x.sellerUid,buyerUid:u.uid,buyerName:n,buyerMobile:m,message:q,sellerReply:"",status:"नई Enquiry",createdAt:serverTimestamp()});alert("Enquiry भेज दी गई");smpMarketTab("enquiries")}catch(e){alert(e.message)}}
+window.smpLoadListings=async()=>{let box=el("smpListings");box.textContent="लोड हो रहा है";try{let u=user(),s=await getDocs(collection(db,"SellerListings")),a=[];s.forEach(d=>a.push({id:d.id,...d.data()}));box.replaceChildren();a.filter(x=>x.status==="available").forEach(x=>{let c=document.createElement("div");c.className="request";let p=document.createElement("p");p.textContent=x.brand+" "+x.model+" | ₹"+x.price+" | "+x.city+" | "+x.condition;c.append(p);if(x.sellerUid===u.uid){let edit=document.createElement("button");edit.type="button";edit.textContent="लिस्टिंग संपादित करें";edit.onclick=()=>smpEditListing(x);c.append(edit);let del=document.createElement("button");del.type="button";del.className="red";del.textContent="लिस्टिंग हटाएँ";del.onclick=async()=>{if(!confirm("क्या अपनी यह लिस्टिंग हटानी है?"))return;del.disabled=true;try{await deleteDoc(doc(db,"SellerListings",x.id));smpLoadListings()}catch(e){del.disabled=false;alert("लिस्टिंग नहीं हटी: "+e.message)}};c.append(del);let sold=document.createElement("button");sold.type="button";sold.textContent="बिक गया";sold.onclick=async()=>{sold.disabled=true;try{await updateDoc(doc(db,"SellerListings",x.id),{status:"sold"});smpLoadListings()}catch(e){sold.disabled=false;alert("स्टेटस अपडेट नहीं हुआ: "+e.message)}};c.append(sold)}else{let b=document.createElement("button");b.textContent="Enquiry भेजें";b.onclick=()=>smpEnquire(x);c.append(b)}box.append(c)});if(!box.children.length)box.textContent="अभी कोई लिस्टिंग नहीं है"}catch(e){box.textContent=e.message}};
+async function smpEditListing(x){
+ let dlg=document.getElementById("smpEditListingDialog");
+ if(!dlg){dlg=document.createElement("dialog");dlg.id="smpEditListingDialog";dlg.className="card";dlg.style.cssText="width:min(94vw,520px);max-height:90vh;overflow:auto;border:0;border-radius:16px;padding:20px";dlg.innerHTML='<form id="smpEditListingForm"><h2>अपनी लिस्टिंग संपादित करें</h2><label>नाम</label><input id="smpEditName" maxlength="60" required><label>शहर</label><input id="smpEditCity" maxlength="60" required><label>ब्रांड</label><select id="smpEditBrand"><option>Samsung</option><option>Redmi</option><option>Realme</option><option>Vivo</option><option>Oppo</option><option>Apple</option><option>OnePlus</option><option>Motorola</option><option>अन्य</option></select><label>मॉडल</label><input id="smpEditModel" maxlength="80" required><label>RAM</label><select id="smpEditRam"><option>4 GB</option><option>6 GB</option><option>8 GB</option><option>12 GB</option></select><label>Storage</label><select id="smpEditStorage"><option>64 GB</option><option>128 GB</option><option>256 GB</option><option>512 GB</option></select><label>स्थिति</label><select id="smpEditCondition"><option>अच्छी</option><option>बहुत अच्छी</option><option>सामान्य</option><option>खराब</option></select><label>कीमत ₹</label><input id="smpEditPrice" type="number" min="1" max="1000000" required><label>जानकारी</label><textarea id="smpEditDescription" maxlength="500"></textarea><p id="smpEditMessage" role="status"></p><button id="smpEditSave" type="submit">बदलाव सेव करें</button><button id="smpEditCancel" type="button" class="secondary">रद्द करें</button></form>';document.body.append(dlg);dlg.querySelector("#smpEditCancel").onclick=()=>dlg.close();dlg.querySelector("#smpEditListingForm").onsubmit=async e=>{e.preventDefault();const b=dlg.querySelector("#smpEditSave"),v={sellerName:dlg.querySelector("#smpEditName").value.trim(),city:dlg.querySelector("#smpEditCity").value.trim(),brand:dlg.querySelector("#smpEditBrand").value,model:dlg.querySelector("#smpEditModel").value.trim(),ram:dlg.querySelector("#smpEditRam").value,storage:dlg.querySelector("#smpEditStorage").value,condition:dlg.querySelector("#smpEditCondition").value,price:Number(dlg.querySelector("#smpEditPrice").value),description:dlg.querySelector("#smpEditDescription").value.trim()};if(v.sellerName.length<2||v.city.length<2||v.model.length<2||!Number.isFinite(v.price)||v.price<=0||v.price>1000000){dlg.querySelector("#smpEditMessage").textContent="सभी जरूरी जानकारी और सही कीमत भरें।";return}b.disabled=true;try{await updateDoc(doc(db,"SellerListings",dlg._listing.id),v);dlg.close();smpLoadListings()}catch(err){dlg.querySelector("#smpEditMessage").textContent="बदलाव सेव नहीं हुए: "+err.message}finally{b.disabled=false}}}
+ dlg._listing=x;for(const [id,value] of [["smpEditName",x.sellerName],["smpEditCity",x.city],["smpEditBrand",x.brand],["smpEditModel",x.model],["smpEditRam",x.ram],["smpEditStorage",x.storage],["smpEditCondition",x.condition],["smpEditPrice",x.price],["smpEditDescription",x.description||""]])dlg.querySelector("#"+id).value=value||"";dlg.querySelector("#smpEditMessage").textContent="";if(typeof dlg.showModal==="function")dlg.showModal();else dlg.setAttribute("open","");
+}
+async function smpEnquire(x){
+ const u=user();
+ if(!u){alert("पहले ऐप कनेक्शन तैयार होने दें, फिर Enquiry भेजें।");return;}
+ let dlg=document.getElementById("smpEnquiryDialog");
+ if(!dlg){
+  dlg=document.createElement("dialog");dlg.id="smpEnquiryDialog";dlg.className="card";
+  dlg.style.cssText="width:min(92vw,480px);border:0;border-radius:18px;padding:22px;box-shadow:0 20px 60px #0004";
+  dlg.innerHTML='<form id="smpEnquiryForm"><h2>विक्रेता को Enquiry भेजें</h2><label for="smpEnquiryName">आपका नाम</label><input id="smpEnquiryName" maxlength="60" required autocomplete="name"><label for="smpEnquiryMobile">मोबाइल नंबर</label><input id="smpEnquiryMobile" inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" required autocomplete="tel"><label for="smpEnquiryMessage">आपका सवाल</label><textarea id="smpEnquiryMessage" maxlength="500" required placeholder="फोन की स्थिति, कीमत या मिलने के बारे में पूछें"></textarea><p id="smpEnquiryStatus" role="status"></p><div style="display:flex;gap:10px;margin-top:12px"><button type="submit" id="smpEnquirySend">Enquiry भेजें</button><button type="button" id="smpEnquiryCancel" class="secondary">रद्द करें</button></div></form>';
+  document.body.append(dlg);
+  dlg.querySelector("#smpEnquiryCancel").addEventListener("click",()=>dlg.close());
+  dlg.querySelector("#smpEnquiryForm").addEventListener("submit",async e=>{
+   e.preventDefault();
+   const name=dlg.querySelector("#smpEnquiryName").value.trim();
+   const mobile=dlg.querySelector("#smpEnquiryMobile").value.replace(/\D/g,"");
+   const message=dlg.querySelector("#smpEnquiryMessage").value.trim();
+   const status=dlg.querySelector("#smpEnquiryStatus"),send=dlg.querySelector("#smpEnquirySend");
+   if(!name||!/^[6-9][0-9]{9}$/.test(mobile)||!message){status.textContent="नाम, सही 10 अंकों का मोबाइल और सवाल भरें।";return;}
+   send.disabled=true;status.textContent="Enquiry भेजी जा रही है…";
+   try{
+    const listing=dlg._listing,activeUser=user();
+    if(!activeUser)throw new Error("ऐप का लॉगिन कनेक्शन उपलब्ध नहीं है।");
+    await addDoc(collection(db,"BuyerEnquiries"),{listingId:listing.id,sellerUid:listing.sellerUid,buyerUid:activeUser.uid,buyerName:name,buyerMobile:mobile,message,sellerReply:"",status:"नई Enquiry",createdAt:serverTimestamp()});
+    status.textContent="Enquiry सफलतापूर्वक भेज दी गई।";setTimeout(()=>{dlg.close();smpMarketTab("enquiries");},500);
+   }catch(err){status.textContent="Enquiry नहीं भेजी गई: "+(err.message||"कृपया दोबारा कोशिश करें।");}
+   finally{send.disabled=false;}
+  });
+ }
+ dlg._listing=x;
+ dlg.querySelector("#smpEnquiryStatus").textContent="";
+ dlg.querySelector("#smpEnquiryName").value="";
+ dlg.querySelector("#smpEnquiryMobile").value="";
+ dlg.querySelector("#smpEnquiryMessage").value="";
+ if(typeof dlg.showModal==="function")dlg.showModal();else{dlg.setAttribute("open","");}
+}
 window.smpLoadEnquiries=async()=>{let box=el("smpEnquiries");box.textContent="लोड हो रहा है";try{let u=user(),[a,b]=await Promise.all([getDocs(query(collection(db,"BuyerEnquiries"),where("buyerUid","==",u.uid))),getDocs(query(collection(db,"BuyerEnquiries"),where("sellerUid","==",u.uid)))]),m=new Map();a.forEach(d=>m.set(d.id,{id:d.id,...d.data(),seller:false}));b.forEach(d=>m.set(d.id,{id:d.id,...d.data(),seller:true}));box.replaceChildren();m.forEach(x=>{let c=document.createElement("div");c.className="request";let p=document.createElement("p");p.textContent=(x.seller?"खरीदार: "+x.buyerName+" ("+x.buyerMobile+")":"आपकी Enquiry")+" | "+x.message+" | जवाब: "+(x.sellerReply||"नहीं आया");c.append(p);if(x.seller){let t=document.createElement("textarea"),z=document.createElement("button");z.textContent="जवाब भेजें";z.onclick=async()=>{await updateDoc(doc(db,"BuyerEnquiries",x.id),{sellerReply:t.value,status:"जवाब दिया"});smpLoadEnquiries()};c.append(t,z)}box.append(c)});if(!box.children.length)box.textContent="कोई Enquiry नहीं"}catch(e){box.textContent=e.message}};
-</script></body>
+</script><script src="./smp-video-parity.js" defer></script>
+</body>
 </html>

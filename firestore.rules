@@ -11,6 +11,53 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/Promoters/$(request.auth.uid)).data.active == true;
     }
 
+    match /Offers/{offerId} {
+      allow read: if isAdmin() || resource.data.active == true;
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(["title","description","active","createdAt","updatedAt"])
+        && request.resource.data.title is string
+        && request.resource.data.title.size() >= 2
+        && request.resource.data.title.size() <= 80
+        && request.resource.data.description is string
+        && request.resource.data.description.size() >= 2
+        && request.resource.data.description.size() <= 700
+        && request.resource.data.active == true
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["active","updatedAt"])
+        && request.resource.data.active is bool
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    match /CommissionLedger/{entryId} {
+      allow read: if isAdmin() || (isActivePromoter() && resource.data.promoterUid == request.auth.uid);
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(["promoterUid","promoterName","requestId","dealAmount","ratePercent","commissionAmount","status","createdAt"])
+        && request.resource.data.promoterUid is string
+        && request.resource.data.promoterUid.size() >= 10
+        && request.resource.data.promoterName is string
+        && request.resource.data.promoterName.size() <= 80
+        && request.resource.data.requestId is string
+        && request.resource.data.requestId.size() <= 128
+        && request.resource.data.dealAmount is number
+        && request.resource.data.dealAmount > 0
+        && request.resource.data.dealAmount <= 1000000
+        && request.resource.data.ratePercent is number
+        && request.resource.data.ratePercent > 0
+        && request.resource.data.ratePercent <= 50
+        && request.resource.data.commissionAmount is number
+        && request.resource.data.commissionAmount > 0
+        && request.resource.data.commissionAmount <= 500000
+        && request.resource.data.status == "pending"
+        && request.resource.data.createdAt == request.time;
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["status"])
+        && request.resource.data.status in ["pending","paid"];
+      allow delete: if false;
+    }
+
     match /Promoters/{promoterUid} {
       allow read: if isAdmin() || (request.auth != null && request.auth.uid == promoterUid);
       allow create, update, delete: if isAdmin();
@@ -25,8 +72,19 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly([
           "name", "mobile", "city", "company", "model", "ram", "storage",
           "age", "condition", "price", "details", "photoURL", "customerUid",
-          "status", "createdAt", "diagnosticReport", "ownershipConfirmed", "ownershipConfirmedAt"
+          "status", "createdAt", "diagnosticReport", "physicalDeclaration", "ownershipConfirmed", "ownershipConfirmedAt"
         ])
+        && request.resource.data.physicalDeclaration is map
+        && request.resource.data.physicalDeclaration.keys().hasOnly(["version", "answers", "savedAt"])
+        && request.resource.data.physicalDeclaration.version == 1
+        && request.resource.data.physicalDeclaration.answers is map
+        && request.resource.data.physicalDeclaration.answers.keys().hasOnly([
+          "screen", "screenReplacement", "accessories", "body", "frame", "cameraGlass",
+          "cameraSensors", "batteryCharging", "audioButtons", "connectivity", "repairs", "warranty"
+        ])
+        && request.resource.data.physicalDeclaration.answers.keys().size() == 12
+        && request.resource.data.physicalDeclaration.savedAt is string
+        && request.resource.data.physicalDeclaration.savedAt.size() <= 60
         && request.resource.data.diagnosticReport is map
         && request.resource.data.diagnosticReport.keys().hasOnly(["version", "generatedAt", "overall", "automatic", "manual"])
         && request.resource.data.diagnosticReport.version is number
@@ -121,10 +179,25 @@ service cloud.firestore {
         && request.resource.data.price is number && request.resource.data.price > 0 && request.resource.data.price <= 1000000
         && request.resource.data.description is string && request.resource.data.description.size() <= 500
         && request.resource.data.status == "available" && request.resource.data.createdAt == request.time;
-      allow update: if request.auth != null && resource.data.sellerUid == request.auth.uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["status"])
-        && request.resource.data.status == "sold";
-      allow delete: if false;
+      allow update: if request.auth != null
+        && resource.data.sellerUid == request.auth.uid
+        && request.resource.data.sellerUid == resource.data.sellerUid
+        && (
+          (request.resource.data.diff(resource.data).affectedKeys().hasOnly(["status"])
+            && request.resource.data.status == "sold")
+          ||
+          (resource.data.status == "available"
+            && request.resource.data.status == "available"
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["sellerName","city","brand","model","ram","storage","condition","price","description"])
+            && request.resource.data.sellerName is string && request.resource.data.sellerName.size() >= 2 && request.resource.data.sellerName.size() <= 60
+            && request.resource.data.city is string && request.resource.data.city.size() >= 2 && request.resource.data.city.size() <= 60
+            && request.resource.data.model is string && request.resource.data.model.size() >= 2 && request.resource.data.model.size() <= 80
+            && request.resource.data.price is number && request.resource.data.price > 0 && request.resource.data.price <= 1000000
+            && request.resource.data.description is string && request.resource.data.description.size() <= 500)
+        );
+      allow delete: if request.auth != null
+        && resource.data.sellerUid == request.auth.uid
+        && resource.data.status == "available";
     }
     match /BuyerEnquiries/{enquiryId} {
       allow create: if request.auth != null
