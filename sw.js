@@ -1,5 +1,5 @@
-const CACHE_NAME = "sell-my-phone-v56";
-const APP_FILES = ["./", "./index.html", "./manifest.json", "./icon.png.png", "./privacy-policy.html", "./smp-video-parity.js"];
+const CACHE_NAME = "sell-my-phone-v57";
+const APP_FILES = ["./", "./index.html", "./manifest.json", "./icon.png.png", "./privacy-policy.html", "./smp-video-parity.js?v=2"];
 
 self.addEventListener("install", event => {
   event.waitUntil(
