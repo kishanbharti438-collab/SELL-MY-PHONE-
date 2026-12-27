@@ -1031,7 +1031,10 @@ $("sellForm").addEventListener("submit",async e=>{
   if(!auth.currentUser) throw new Error("अतिथि सत्र शुरू नहीं हुआ। इंटरनेट जाँचकर पेज रीफ्रेश करें।");
   // Guest users can submit a request; their Firebase UID keeps their request list private to this browser session.
 
+  let physicalDeclaration=null;
+  try{physicalDeclaration=JSON.parse(localStorage.getItem("smpPhysicalDeclaration")||"null");}catch(e){physicalDeclaration=null;}
   const data={
+   physicalDeclaration:physicalDeclaration&&physicalDeclaration.answers?physicalDeclaration:null,
    diagnosticReport:window.getDeviceDiagnosticReport?window.getDeviceDiagnosticReport():{version:1,generatedAt:new Date().toISOString(),overall:"not_started",automatic:[],manual:[]},
    name:$("name").value.trim(),
    mobile:$("mobile").value.trim(),
