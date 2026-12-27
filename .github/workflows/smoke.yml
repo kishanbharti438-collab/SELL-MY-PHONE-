@@ -3,7 +3,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [complete-system-fixes]
+    branches: [main, complete-system-fixes]
 permissions:
   contents: read
 jobs:
