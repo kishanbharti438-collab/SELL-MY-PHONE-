@@ -3227,3 +3227,19 @@ window.smpLoadEnquiries=async()=>{let box=el("smpEnquiries");box.textContent="рд
 <script src="./smp-final-flow.js?v=1" defer></script>
 </body>
 </html>
+
+<style id="smp-splash-failsafe">
+/* SPLASH FAILSAFE: reveal welcome screen even if inline JavaScript is delayed */
+#appSplash{animation:smpSplashFailsafeHide .45s ease 3s forwards!important}
+@keyframes smpSplashFailsafeHide{to{opacity:0!important;visibility:hidden!important;pointer-events:none!important}}
+</style>
+<script id="smp-splash-recovery">
+(function(){
+ function recover(){
+  var splash=document.getElementById('appSplash');
+  if(!splash)return;
+  window.setTimeout(function(){splash.classList.add('splash-fade');window.setTimeout(function(){if(splash.parentNode)splash.remove();},550);},3200);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',recover,{once:true});else recover();
+})();
+</script>
