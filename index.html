@@ -3331,6 +3331,39 @@ window.smpLoadEnquiries=async()=>{let box=el("smpEnquiries");box.textContent="рд
 <style id="smp-report-gate-style">#tests.smp-address-locked #smpReportTools{display:none!important}</style>
 
 <script src="./smp-final-flow.js?v=2" defer></script>
+
+<!-- FINAL STARTUP RECOVERY: remove orphan splash and always expose Welcome screen -->
+<style id="smp-final-startup-recovery">
+  #appSplash{display:none!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+  #welcomeScreen.smp-startup-visible{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;z-index:100400!important}
+</style>
+<script id="smp-final-startup-recovery-js">
+(function(){
+ "use strict";
+ function revealWelcome(){
+  try{
+   var splash=document.getElementById("appSplash");
+   if(splash)splash.remove();
+   var welcome=document.getElementById("welcomeScreen");
+   if(!welcome)return;
+   if(!document.body.classList.contains("smp-app-launched")){
+    welcome.classList.remove("welcome-hide");
+    welcome.classList.add("smp-startup-visible");
+    welcome.style.setProperty("display","flex","important");
+    welcome.style.setProperty("visibility","visible","important");
+    welcome.style.setProperty("opacity","1","important");
+    welcome.style.setProperty("pointer-events","auto","important");
+    welcome.setAttribute("aria-hidden","false");
+   }
+  }catch(e){console.error("SMP startup recovery:",e);}
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",revealWelcome,{once:true});
+ else revealWelcome();
+ window.addEventListener("pageshow",revealWelcome);
+ setTimeout(revealWelcome,100);
+ setTimeout(revealWelcome,700);
+})();
+</script>
 </body>
 </html>
 
