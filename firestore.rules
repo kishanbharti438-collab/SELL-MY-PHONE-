@@ -11,6 +11,33 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/Promoters/$(request.auth.uid)).data.active == true;
     }
 
+    match /CommissionLedger/{entryId} {
+      allow read: if isAdmin() || (isActivePromoter() && resource.data.promoterUid == request.auth.uid);
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(["promoterUid","promoterName","requestId","dealAmount","ratePercent","commissionAmount","status","createdAt"])
+        && request.resource.data.promoterUid is string
+        && request.resource.data.promoterUid.size() >= 10
+        && request.resource.data.promoterName is string
+        && request.resource.data.promoterName.size() <= 80
+        && request.resource.data.requestId is string
+        && request.resource.data.requestId.size() <= 128
+        && request.resource.data.dealAmount is number
+        && request.resource.data.dealAmount > 0
+        && request.resource.data.dealAmount <= 1000000
+        && request.resource.data.ratePercent is number
+        && request.resource.data.ratePercent > 0
+        && request.resource.data.ratePercent <= 50
+        && request.resource.data.commissionAmount is number
+        && request.resource.data.commissionAmount > 0
+        && request.resource.data.commissionAmount <= 500000
+        && request.resource.data.status == "pending"
+        && request.resource.data.createdAt == request.time;
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["status"])
+        && request.resource.data.status in ["pending","paid"];
+      allow delete: if false;
+    }
+
     match /Promoters/{promoterUid} {
       allow read: if isAdmin() || (request.auth != null && request.auth.uid == promoterUid);
       allow create, update, delete: if isAdmin();
