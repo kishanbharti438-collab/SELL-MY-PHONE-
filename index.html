@@ -501,6 +501,25 @@ body.smp-launch-released #welcomeScreen{display:flex!important;opacity:1!importa
  window.addEventListener("pageshow",function(){window.setTimeout(showWelcome,700);});
 })();
 </script>
+<script id="smp-force-welcome-entry">
+window.smpForceEnterSellMyPhone=function(){
+ try{
+  var welcome=document.getElementById("welcomeScreen");
+  var home=document.getElementById("customer");
+  if(!home){home=document.querySelector("main .page");}
+  document.querySelectorAll("main .page").forEach(function(p){p.classList.add("hidden");p.style.setProperty("display","none","important");});
+  if(home){home.classList.remove("hidden");home.style.setProperty("display","block","important");home.setAttribute("aria-hidden","false");}
+  if(welcome){welcome.classList.add("welcome-hide");welcome.style.setProperty("display","none","important");welcome.setAttribute("aria-hidden","true");}
+  document.body.classList.add("smp-app-launched","smp-launch-released");
+  document.querySelectorAll("[data-mobile-page]").forEach(function(item){var active=item.getAttribute("data-mobile-page")==="customer";item.classList.toggle("active",active);if(active)item.setAttribute("aria-current","page");else item.removeAttribute("aria-current");});
+  window.scrollTo(0,0);
+ }catch(e){
+  console.error("SMP direct entry fallback:",e);
+  var w=document.getElementById("welcomeScreen");if(w)w.style.display="none";
+  var h=document.getElementById("customer");if(h){h.classList.remove("hidden");h.style.display="block";}
+ }
+};
+</script>
 <div id="welcomeScreen" role="dialog" aria-label="Sell My Phone welcome">
  <div class="welcome-inner">
   <img class="welcome-logo" src="./icon.png.png" alt="Sell My Phone logo">
@@ -509,7 +528,7 @@ body.smp-launch-released #welcomeScreen{display:flex!important;opacity:1!importa
   <div class="welcome-creator">Create by Bhumi Pandit</div>
   <p class="welcome-hindi">Sell my phone app में आपका स्वागत है</p>
   <p class="welcome-copy">पुराना मोबाइल बेचें, उसकी जाँच करें और आसान तरीके से अपनी रिक्वेस्ट भेजें।</p>
-  <button class="welcome-enter" type="button" onclick="enterSellMyPhone()">आगे बढ़ें →</button>
+  <button class="welcome-enter" type="button" onclick="window.smpForceEnterSellMyPhone()">आगे बढ़ें →</button>
   <div class="welcome-foot">SAFE • SIMPLE • SMART</div>
  </div>
 </div>
