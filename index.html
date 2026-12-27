@@ -484,6 +484,31 @@ header{background:linear-gradient(115deg,#101b45 0%,#283b8f 55%,#087f8c 100%)!im
   <div class="splash-credit">Created &amp; Managed by Bhumi Pandit</div>
  </div>
 </div>
+<style id="smp-launch-hard-override">
+body.smp-launch-released #appSplash{display:none!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+body.smp-launch-released #welcomeScreen{display:flex!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important;z-index:100400!important}
+</style>
+<script id="smp-launch-hard-override-js">
+(function(){
+ function showWelcome(){
+  try{
+   var splash=document.getElementById("appSplash");
+   var welcome=document.getElementById("welcomeScreen");
+   if(splash && welcome){
+    document.body.classList.add("smp-launch-released");
+    splash.remove();
+    welcome.classList.remove("welcome-hide");
+    welcome.style.setProperty("display","flex","important");
+    welcome.style.setProperty("visibility","visible","important");
+    welcome.style.setProperty("opacity","1","important");
+    welcome.setAttribute("aria-hidden","false");
+   }
+  }catch(e){console.error("SMP launch recovery:",e);}
+ }
+ window.setTimeout(showWelcome,1800);
+ window.addEventListener("pageshow",function(){window.setTimeout(showWelcome,700);});
+})();
+</script>
 <div id="welcomeScreen" role="dialog" aria-label="Sell My Phone welcome">
  <div class="welcome-inner">
   <img class="welcome-logo" src="./icon.png.png" alt="Sell My Phone logo">
