@@ -227,7 +227,9 @@ footer{text-align:center;color:#64748b;padding:20px;font-size:13px}
 <div id="guidedWork" style="margin:18px 0"></div>
 <p id="guidedResult" aria-live="polite">जाँच बाकी है।</p>
 <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px">
-<button id="guidedDone" class="green" type="button">पूरा हुआ — Next</button>
+<button id="guidedGood" class="green" type="button">सही</button>
+<button id="guidedBad" class="red" type="button">खराब</button>
+<button id="guidedDone" class="green" type="button">Next</button>
 <button id="guidedSkip" class="secondary" type="button">Skip</button>
 <button id="guidedExit" class="red" type="button">बाहर जाएँ</button>
 </div>
@@ -809,7 +811,7 @@ let deferredInstallPrompt=null;const installButton=document.getElementById("inst
   {title:"बैटरी टेस्ट",instruction:"ब्राउज़र द्वारा उपलब्ध बैटरी जानकारी देखें।",type:"battery"},
   {title:"इंटरनेट टेस्ट",instruction:"इंटरनेट कनेक्शन जाँचा जाएगा।",type:"network"}
  ];
- let at=0,report=[],camera=null;
+ let at=0,report=[],camera=null,decision="";
  const $=id=>document.getElementById(id);
  function cleanup(){if(camera){camera.getTracks().forEach(t=>t.stop());camera=null;}}
  function result(text){$("guidedResult").textContent=text;}
@@ -819,7 +821,7 @@ let deferredInstallPrompt=null;const installButton=document.getElementById("inst
   if(at>=steps.length){finish();return;}
   const s=steps[at];$("guidedProgress").textContent="टेस्ट "+(at+1)+" / "+steps.length;
   $("guidedTitle").textContent=s.title;$("guidedInstruction").textContent=s.instruction;
-  $("guidedWork").innerHTML="";result("जाँच बाकी है।");
+  $("guidedWork").innerHTML="";decision="";result("जाँच बाकी है। सही / खराब चुनें या Skip करें।");
   if(s.type==="screen"){
    const colors=["red","lime","blue","white","black"];let i=0;
    const box=document.createElement("button");box.style.cssText="width:100%;height:42vh;font-size:22px;background:"+colors[0]+";color:white";
@@ -843,7 +845,7 @@ let deferredInstallPrompt=null;const installButton=document.getElementById("inst
    const b=document.createElement("button");b.textContent="इंटरनेट जाँचें";b.onclick=async()=>{try{if(!navigator.onLine)throw Error("डिवाइस ऑफलाइन");const r=await fetch("./robots.txt?test="+Date.now(),{cache:"no-store"});if(!r.ok)throw Error("वेबसाइट से जवाब नहीं मिला");result("इंटरनेट कनेक्शन सफल।");}catch(e){result("कनेक्शन जाँच विफल: "+e.message);}};$("guidedWork").append(b);
   }
  }
- function advance(skipped){report.push({name:steps[at].title,result:skipped?"SKIP":$("guidedResult").textContent});cleanup();at++;showStep();}
+ function advance(skipped){const detail=$("guidedResult").textContent;report.push({name:steps[at].title,result:skipped?"SKIP":(decision||detail)});cleanup();at++;showStep();}
  function finish(){
   cleanup();$("guidedTestStage").style.display="none";$("guidedTestStage").classList.add("hidden");
   $("inspectionReportContent").innerHTML="";
@@ -852,7 +854,10 @@ let deferredInstallPrompt=null;const installButton=document.getElementById("inst
   const note=document.createElement("p");note.className="small";note.textContent="ध्यान दें: कुछ हार्डवेयर की गुणवत्ता की पुष्टि उपयोगकर्ता द्वारा सुनकर/देखकर करनी होती है। ब्राउज़र सभी हार्डवेयर को प्रमाणित नहीं कर सकता।";$("inspectionReportContent").append(note);
   window.showPage("inspectionReport");
  }
- $("guidedDone").onclick=()=>advance(false);$("guidedSkip").onclick=()=>advance(true);
+ $("guidedGood").onclick=()=>{decision="सही";result("आपने इस टेस्ट को सही बताया। अब Next दबाएँ।");};
+ $("guidedBad").onclick=()=>{decision="खराब";result("आपने इस टेस्ट को खराब बताया। अब Next दबाएँ।");};
+ $("guidedDone").onclick=()=>advance(false);
+ $("guidedSkip").onclick=()=>{if(confirm("क्या आप इस टेस्ट को Skip करना चाहते हैं?"))advance(true);};
  $("guidedExit").onclick=()=>{cleanup();$("guidedTestStage").style.display="none";$("guidedTestStage").classList.add("hidden");window.showPage("home");};
 })();
 </script>
