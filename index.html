@@ -1171,9 +1171,20 @@ $("sellForm").addEventListener("submit",async e=>{
   }
   $("sellForm").reset();
   $("preview").style.display="none";
-  msg("formMessage",issuedPin
+  const successText=issuedPin
    ? "✅ रिक्वेस्ट भेज दी गई! रिक्वेस्ट नंबर: "+requestRef.id+" | स्टेटस PIN: "+issuedPin+" — दोनों सुरक्षित लिख लें।"
-   : "✅ रिक्वेस्ट भेज दी गई! आपका रिक्वेस्ट नंबर: "+requestRef.id+" — इसे सुरक्षित रखें। स्टेटस PIN अभी जारी नहीं हुआ; My Requests में इसी ब्राउज़र से स्टेटस देखें।");
+   : "✅ रिक्वेस्ट भेज दी गई! आपका रिक्वेस्ट नंबर: "+requestRef.id+" — इसे सुरक्षित रखें। स्टेटस PIN अभी जारी नहीं हुआ; इसी ब्राउज़र से स्टेटस देखें।";
+  // सफल सेव के बाद ग्राहक को अपने-आप Request Status पेज पर ले जाएँ।
+  if(typeof window.showPage==="function") window.showPage("myRequests");
+  msg("pinRequestList",successText);
+  const lookupMobile=$("lookupMobile"), lookupPin=$("lookupPin");
+  if(lookupMobile) lookupMobile.value=data.mobile;
+  if(issuedPin&&lookupPin){
+   lookupPin.value=issuedPin;
+   try{await window.lookupRequestsByPin();}catch(statusError){console.warn("Auto status lookup pending:",statusError);}
+  }else if(typeof window.loadMyRequests==="function"){
+   try{await window.loadMyRequests();}catch(statusError){console.warn("Local request refresh pending:",statusError);}
+  }
  }catch(err){
   console.error(err);
   msg("formMessage","रिक्वेस्ट नहीं भेजी गई: "+err.message);
