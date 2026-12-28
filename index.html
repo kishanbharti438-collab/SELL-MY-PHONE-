@@ -377,10 +377,14 @@ $("sellForm").addEventListener("submit",async e=>{
   const successText=issuedPin
    ? "✅ रिक्वेस्ट भेज दी गई! आपका स्टेटस PIN: "+issuedPin+" — इसे सुरक्षित लिख लें; यह दोबारा नहीं दिखेगा।"
    : "✅ रिक्वेस्ट भेज दी गई! स्टेटस PIN अभी जारी नहीं हुआ। सर्वर सेटअप पूरा होने पर Admin से PIN जारी करवाएँ।";
-  // Request saved: move customer to status page automatically.
-  if(typeof window.showPage==="function") window.showPage("myRequests");
+  // Request saved: switch directly to status page, even if navigation helper fails.
+  const statusPage=$("myRequests");
+  document.querySelectorAll("main .page").forEach(page=>page.classList.add("hidden"));
+  if(statusPage) statusPage.classList.remove("hidden");
+  if(statusPage) statusPage.scrollIntoView({behavior:"smooth",block:"start"});
   const statusBox=$("pinRequestList");
   if(statusBox) statusBox.textContent=successText;
+  msg("formMessage","");
   const lookupMobile=$("lookupMobile"), lookupPin=$("lookupPin");
   if(lookupMobile) lookupMobile.value=data.mobile;
   if(issuedPin&&lookupPin){
