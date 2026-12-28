@@ -353,7 +353,7 @@ function profileValues(){return Object.fromEntries(profileKeys.map(k=>[k,$(k).va
 function lockProfile(){const p=profileValues();$("name").value=p.profileName;$("mobile").value=p.profileMobile;$("city").value=p.profileCity;$("state").value=p.profileState;$("district").value=p.profileDistrict;$("tehsil").value=p.profileTehsil;$("block").value=p.profileBlock;$("village").value=p.profileVillage;$("address").value=p.profileAddress;try{localStorage.setItem("smp-profile-v1",JSON.stringify(p));}catch(e){}}
 window.editProfileDetails=function(){showPage("profile");};
 $("profileForm").addEventListener("submit",e=>{e.preventDefault();if(!$("profileForm").reportValidity())return;lockProfile();showPage("customer");});
-try{const saved=JSON.parse(localStorage.getItem("smp-profile-v1")||"null");if(saved)profileKeys.forEach(k=>{if(saved[k])$(k).value=saved[k];});}catch(e){console.warn("Saved profile could not be restored",e);}
+try{const saved=JSON.parse(localStorage.getItem("smp-profile-v1")||"null");if(saved){profileKeys.forEach(k=>{if(saved[k])$(k).value=saved[k];});if(profileKeys.every(k=>$(k).value.trim()))lockProfile();}}catch(e){console.warn("Saved profile could not be restored",e);}
 $("photo").addEventListener("change",()=>{
  const file=$("photo").files[0];
  if(!file){$("preview").style.display="none";return}
