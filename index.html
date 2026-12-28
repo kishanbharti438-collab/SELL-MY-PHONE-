@@ -86,6 +86,19 @@ footer{text-align:center;color:#64748b;padding:20px;font-size:13px}
 <label>शहर *</label>
 <input id="city" required placeholder="आपका शहर">
 </div>
+<div class="full">
+<label>📍 पूरा पता चुनें / भरें</label>
+<p class="small">मोबाइल बेचने की रिक्वेस्ट से पहले राज्य से गाँव तक का पता भरें।</p>
+<label>राज्य *</label>
+<select id="state" required>
+<option value="">राज्य / केंद्र शासित प्रदेश चुनें</option>
+<option>Andhra Pradesh</option><option>Arunachal Pradesh</option><option>Assam</option><option>Bihar</option><option>Chhattisgarh</option><option>Goa</option><option>Gujarat</option><option>Haryana</option><option>Himachal Pradesh</option><option>Jharkhand</option><option>Karnataka</option><option>Kerala</option><option>Madhya Pradesh</option><option>Maharashtra</option><option>Manipur</option><option>Meghalaya</option><option>Mizoram</option><option>Nagaland</option><option>Odisha</option><option>Punjab</option><option>Rajasthan</option><option>Sikkim</option><option>Tamil Nadu</option><option>Telangana</option><option>Tripura</option><option>Uttar Pradesh</option><option>Uttarakhand</option><option>West Bengal</option><option>Andaman and Nicobar Islands</option><option>Chandigarh</option><option>Dadra and Nagar Haveli and Daman and Diu</option><option>Delhi</option><option>Jammu and Kashmir</option><option>Ladakh</option><option>Lakshadweep</option><option>Puducherry</option>
+</select>
+<label>जिला *</label><input id="district" required placeholder="जिला लिखें">
+<label>तहसील *</label><input id="tehsil" required placeholder="तहसील लिखें">
+<label>ब्लॉक / पंचायत समिति *</label><input id="block" required placeholder="ब्लॉक या पंचायत समिति लिखें">
+<label>गाँव / ग्राम पंचायत *</label><input id="village" required placeholder="गाँव या ग्राम पंचायत लिखें">
+</div>
 <div>
 <label>मोबाइल कंपनी *</label>
 <select id="company" required>
@@ -338,6 +351,11 @@ $("sellForm").addEventListener("submit",async e=>{
    name:$("name").value.trim(),
    mobile:$("mobile").value.trim(),
    city:$("city").value.trim(),
+   state:$("state").value,
+   district:$("district").value.trim(),
+   tehsil:$("tehsil").value.trim(),
+   block:$("block").value.trim(),
+   village:$("village").value.trim(),
    company:$("company").value,
    model:$("model").value.trim(),
    ram:$("ram").value,
