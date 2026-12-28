@@ -790,57 +790,7 @@ window.exportRequests=function(){
 $("requestSearch")?.addEventListener("input",renderRequests);
 $("statusFilter")?.addEventListener("change",renderRequests);
 
-window.screenTest=function(){
- const colors=["red","green","blue","white","black"];
- let i=0;
- const area=document.createElement("div");
- area.style.cssText="position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;font-size:24px;color:white";
- area.textContent="स्क्रीन पर टैप करें";
- area.style.background=colors[0];
- area.onclick=()=>{
-  i++;
-  if(i>=colors.length){area.remove();return}
-  area.style.background=colors[i];
- };
- document.body.appendChild(area);
-};
-
-// पुराना touchArea listener हटाया: मौजूदा guided test UI में यह element नहीं है।
-
-window.hardwareTest=async function(kind){
- const result=$(kind==="video"?"videoResult":"audioResult");
- try{
-  if(!navigator.mediaDevices?.getUserMedia) throw new Error("इस ब्राउज़र में टेस्ट उपलब्ध नहीं है।");
-  const stream=await navigator.mediaDevices.getUserMedia(kind==="video"?{video:true}:{audio:true});
-  if(kind==="video"){
-   $("cameraView").srcObject=stream;
-   $("cameraView").style.display="block";
-  }
-  result.textContent="अनुमति मिली। हार्डवेयर चालू हुआ।";
-  setTimeout(()=>stream.getTracks().forEach(t=>t.stop()),5000);
- }catch(e){result.textContent="टेस्ट नहीं हुआ: "+e.message}
-};
-
-window.batteryTest=async function(){
- try{
-  if(!navigator.getBattery) throw new Error("इस ब्राउज़र में बैटरी API उपलब्ध नहीं है।");
-  const b=await navigator.getBattery();
-  msg("batteryResult","बैटरी: "+Math.round(b.level*100)+"% | चार्जिंग: "+(b.charging?"हाँ":"नहीं"));
- }catch(e){msg("batteryResult",e.message)}
-};
-
-window.networkTest=async function(){
- const result=$("networkResult");
- result.textContent="इंटरनेट जाँचा जा रहा है...";
- try{
-  if(!navigator.onLine) throw new Error("फोन में इंटरनेट कनेक्शन नहीं दिख रहा है।");
-  const response=await fetch("./robots.txt?check="+Date.now(),{cache:"no-store"});
-  if(!response.ok) throw new Error("इंटरनेट या वेबसाइट तक पहुँच नहीं हो रही है।");
-  result.textContent="इंटरनेट और Sell My Phone वेबसाइट का कनेक्शन काम कर रहा है।";
- }catch(e){
-  result.textContent="कनेक्शन जाँच पूरी नहीं हुई: "+e.message;
- }
-};
+// पुराने अलग-अलग टेस्ट helpers हटाए; अब guided test flow ही एकमात्र टेस्ट UI है।
 
 let deferredInstallPrompt=null;const installButton=document.getElementById("installBtn");window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstallPrompt=e;installButton.classList.remove("hidden")});installButton.addEventListener("click",async()=>{if(!deferredInstallPrompt){alert("Chrome मेन्यू (⋮) खोलें और Add to Home screen चुनें।");return}deferredInstallPrompt.prompt();await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;installButton.classList.add("hidden")});if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(e=>console.error(e)))}
 </script>
