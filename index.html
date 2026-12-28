@@ -815,7 +815,7 @@ let deferredInstallPrompt=null;const installButton=document.getElementById("inst
  const $=id=>document.getElementById(id);
  function cleanup(){if(camera){camera.getTracks().forEach(t=>t.stop());camera=null;}}
  function result(text){$("guidedResult").textContent=text;}
- window.startGuidedTests=()=>{at=0;report=[];$("guidedTestIntro").classList.add("hidden");$("guidedTestStage").classList.remove("hidden");$("guidedTestStage").style.display="block";showStep();};
+ window.startGuidedTests=()=>{window.showPage("tests");at=0;report=[];$("guidedTestIntro").classList.add("hidden");$("guidedTestStage").classList.remove("hidden");$("guidedTestStage").style.display="block";showStep();};
  async function showStep(){
   cleanup();
   if(at>=steps.length){finish();return;}
