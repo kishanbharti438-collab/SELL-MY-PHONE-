@@ -805,7 +805,7 @@ window.screenTest=function(){
  document.body.appendChild(area);
 };
 
-$("touchArea").addEventListener("pointermove",()=>msg("touchResult","टच काम कर रहा है।"));
+// पुराना touchArea listener हटाया: मौजूदा guided test UI में यह element नहीं है।
 
 window.hardwareTest=async function(kind){
  const result=$(kind==="video"?"videoResult":"audioResult");
