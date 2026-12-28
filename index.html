@@ -61,15 +61,28 @@ footer{text-align:center;color:#64748b;padding:20px;font-size:13px}
 </header>
 
 <nav>
+<button onclick="showPage('home')">होम</button>
 <button onclick="showPage('customer')">मोबाइल बेचें</button>
-<button class="secondary" onclick="showPage('myRequests')">मेरी रिक्वेस्ट का स्टेटस देखें</button>
+<button class="secondary" onclick="showPage('myRequests')">मेरी रिक्वेस्ट</button>
 <button class="secondary" onclick="showPage('tests')">मोबाइल टेस्ट</button>
 <button class="secondary" onclick="showPage('admin')">Admin Login</button><button id="installBtn" class="green hidden" type="button">📲 ऐप Install करें</button>
 </nav>
 
 <main>
+<section id="home" class="page">
+<div class="card">
+<h2>🏠 Sell My Phone में आपका स्वागत है</h2>
+<p>अपना मोबाइल बेचने की रिक्वेस्ट भेजें, फिर एक-एक करके पूरे मोबाइल की जाँच करें और अंतिम रिपोर्ट देखें।</p>
+<div class="grid">
+<button onclick="showPage('customer')">📱 मोबाइल बेचें / Next</button>
+<button class="secondary" onclick="showPage('myRequests')">📋 रिक्वेस्ट स्टेटस</button>
+<button class="secondary" onclick="showPage('tests')">🔍 मोबाइल टेस्ट</button>
+<button class="secondary" onclick="showPage('admin')">🔐 Admin Login</button>
+</div>
+</div>
+</section>
 
-<section id="customer" class="page">
+<section id="customer" class="page hidden">
 <div class="card">
 <h2>📱 मोबाइल बेचने का फॉर्म</h2>
 <form id="sellForm">
@@ -190,46 +203,45 @@ footer{text-align:center;color:#64748b;padding:20px;font-size:13px}
 </div>
 </section>
 
+<section id="requestSuccess" class="page hidden">
+<div class="card">
+<h2>✅ रिक्वेस्ट सफलतापूर्वक भेज दी गई</h2>
+<p id="requestSuccessText" class="result">आपकी रिक्वेस्ट सुरक्षित की गई है। अब मोबाइल की जाँच शुरू करें।</p>
+<button class="green" type="button" onclick="startGuidedTests()">Next — मोबाइल टेस्ट शुरू करें</button>
+</div>
+</section>
+
 <section id="tests" class="page hidden">
 <div class="card">
-<h2>🔍 मोबाइल फीचर टेस्ट</h2>
-<p class="small">कुछ टेस्ट ब्राउज़र से अपने आप होंगे। कुछ टेस्ट आपको खुद देखकर करने होंगे।</p>
-<div class="result">
-<b>1. स्क्रीन टेस्ट</b>
-<p>स्क्रीन पर रंग देखने के लिए दबाएँ।</p>
-<button onclick="screenTest()">स्क्रीन टेस्ट</button>
+<h2>🔍 मोबाइल टेस्ट</h2>
+<p class="small">हर टेस्ट अलग से पूरी स्क्रीन पर खुलेगा। टेस्ट पूरा करके Next दबाएँ।</p>
+<div id="guidedTestIntro">
+<p>कुल 10 चरणों में मोबाइल की जाँच होगी। कैमरा, माइक्रोफोन और लोकेशन के लिए अनुमति माँगी जा सकती है।</p>
+<button class="green" type="button" onclick="startGuidedTests()">टेस्ट शुरू करें</button>
 </div>
-<div class="result">
-<b>2. टच टेस्ट</b>
-<p>नीचे बॉक्स में उंगली घुमाकर देखें।</p>
-<div id="touchArea" style="height:100px;background:#dbeafe;border:2px dashed #2563eb;border-radius:8px;touch-action:pan-y"></div>
-<p id="touchResult">टच टेस्ट बाकी है।</p>
+<div id="guidedTestStage" class="hidden" style="position:fixed;inset:0;z-index:99999;background:#0f172a;color:white;padding:22px;overflow:auto;display:none">
+<div style="max-width:650px;margin:0 auto;min-height:90vh;display:flex;flex-direction:column;justify-content:center">
+<p id="guidedProgress" style="color:#93c5fd"></p>
+<h2 id="guidedTitle" style="font-size:28px"></h2>
+<p id="guidedInstruction" style="font-size:18px;line-height:1.6"></p>
+<div id="guidedWork" style="margin:18px 0"></div>
+<p id="guidedResult" aria-live="polite">जाँच बाकी है।</p>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px">
+<button id="guidedDone" class="green" type="button">पूरा हुआ — Next</button>
+<button id="guidedSkip" class="secondary" type="button">Skip</button>
+<button id="guidedExit" class="red" type="button">बाहर जाएँ</button>
 </div>
-<div class="result">
-<b>3. कैमरा टेस्ट</b>
-<button onclick="hardwareTest('video')">कैमरा चालू करके जाँचें</button>
-<p id="videoResult">अभी जाँच नहीं हुई।</p>
-<video id="cameraView" autoplay playsinline style="width:100%;max-width:300px;display:none"></video>
 </div>
-<div class="result">
-<b>4. माइक्रोफोन टेस्ट</b>
-<button onclick="hardwareTest('audio')">माइक्रोफोन जाँचें</button>
-<p id="audioResult">अभी जाँच नहीं हुई।</p>
 </div>
-<div class="result">
-<b>5. बैटरी टेस्ट</b>
-<button onclick="batteryTest()">बैटरी जानकारी देखें</button>
-<p id="batteryResult">अभी जाँच नहीं हुई।</p>
 </div>
-<div class="result">
-<b>6. इंटरनेट टेस्ट</b>
-<button onclick="networkTest()">इंटरनेट जाँचें</button>
-<p id="networkResult">अभी जाँच नहीं हुई।</p>
-</div>
-<div class="result">
-<b>7. सेंसर और बटन</b>
-<p>पावर, वॉल्यूम, फिंगरप्रिंट, स्पीकर, चार्जिंग और प्रॉक्सिमिटी सेंसर को फोन पर खुद जाँचें।</p>
-</div>
+</section>
+
+<section id="inspectionReport" class="page hidden">
+<div class="card">
+<h2>📄 मोबाइल टेस्ट रिपोर्ट</h2>
+<div id="inspectionReportContent"></div>
+<button class="green" onclick="window.print()">रिपोर्ट प्रिंट / PDF सेव</button>
+<button onclick="showPage('home')">होम पेज</button>
 </div>
 </section>
 
@@ -310,8 +322,9 @@ const $ = id => document.getElementById(id);
 const msg = (id,text) => $(id).textContent = text;
 
 window.showPage = function(id){
- document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
- $(id).classList.remove("hidden");
+ document.querySelectorAll("main .page").forEach(p=>p.classList.add("hidden"));
+ const page=$(id); if(page) page.classList.remove("hidden");
+ window.scrollTo({top:0,behavior:"smooth"});
 };
 
 onAuthStateChanged(auth, async user=>{
@@ -396,10 +409,8 @@ $("sellForm").addEventListener("submit",async e=>{
    ? "✅ रिक्वेस्ट भेज दी गई! आपका स्टेटस PIN: "+issuedPin+" — इसे सुरक्षित लिख लें; यह दोबारा नहीं दिखेगा।"
    : "✅ रिक्वेस्ट भेज दी गई! स्टेटस PIN अभी जारी नहीं हुआ। सर्वर सेटअप पूरा होने पर Admin से PIN जारी करवाएँ।";
   // Request saved: switch directly to status page, even if navigation helper fails.
-  const statusPage=$("myRequests");
-  document.querySelectorAll("main .page").forEach(page=>page.classList.add("hidden"));
-  if(statusPage) statusPage.classList.remove("hidden");
-  if(statusPage) statusPage.scrollIntoView({behavior:"smooth",block:"start"});
+  $("requestSuccessText").textContent=successText;
+  window.showPage("requestSuccess");
   const statusBox=$("pinRequestList");
   if(statusBox) statusBox.textContent=successText;
   msg("formMessage","");
@@ -834,5 +845,66 @@ window.networkTest=async function(){
 let deferredInstallPrompt=null;const installButton=document.getElementById("installBtn");window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstallPrompt=e;installButton.classList.remove("hidden")});installButton.addEventListener("click",async()=>{if(!deferredInstallPrompt){alert("Chrome मेन्यू (⋮) खोलें और Add to Home screen चुनें।");return}deferredInstallPrompt.prompt();await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;installButton.classList.add("hidden")});if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(e=>console.error(e)))}
 </script>
 <script src="./advanced-inspection.js" defer></script>
+<script>
+(()=>{
+ const steps=[
+  {title:"स्क्रीन डिस्प्ले टेस्ट",instruction:"लाल, हरा, नीला, सफेद और काला रंग देखकर स्क्रीन में दाग या खराब पिक्सल जाँचें।",type:"screen"},
+  {title:"टच ग्रिड टेस्ट",instruction:"नीचे दिए गए सभी 20 खाने एक-एक करके छुएँ।",type:"touch"},
+  {title:"बैक कैमरा टेस्ट",instruction:"बैक कैमरा चालू होगा। लाइव तस्वीर देखकर पुष्टि करें।",type:"camera",facing:"environment"},
+  {title:"फ्रंट कैमरा टेस्ट",instruction:"फ्रंट कैमरा चालू होगा। लाइव तस्वीर देखकर पुष्टि करें।",type:"camera",facing:"user"},
+  {title:"माइक्रोफोन टेस्ट",instruction:"माइक्रोफोन अनुमति दें और कुछ बोलें। ब्राउज़र केवल माइक्रोफोन चालू होने की जाँच कर सकता है।",type:"mic"},
+  {title:"स्पीकर टेस्ट",instruction:"टेस्ट टोन सुनें और आवाज ठीक हो तो Next दबाएँ।",type:"speaker"},
+  {title:"वाइब्रेशन टेस्ट",instruction:"कंपन महसूस करें।",type:"vibration"},
+  {title:"सेंसर टेस्ट",instruction:"फोन को धीरे से हिलाएँ या घुमाएँ। सेंसर डेटा उपलब्धता जाँची जाएगी।",type:"sensor"},
+  {title:"बैटरी टेस्ट",instruction:"ब्राउज़र द्वारा उपलब्ध बैटरी जानकारी देखें।",type:"battery"},
+  {title:"इंटरनेट टेस्ट",instruction:"इंटरनेट कनेक्शन जाँचा जाएगा।",type:"network"}
+ ];
+ let at=0,report=[],camera=null;
+ const $=id=>document.getElementById(id);
+ function cleanup(){if(camera){camera.getTracks().forEach(t=>t.stop());camera=null;}}
+ function result(text){$("guidedResult").textContent=text;}
+ window.startGuidedTests=()=>{at=0;report=[];$("guidedTestIntro").classList.add("hidden");$("guidedTestStage").classList.remove("hidden");$("guidedTestStage").style.display="block";showStep();};
+ async function showStep(){
+  cleanup();
+  if(at>=steps.length){finish();return;}
+  const s=steps[at];$("guidedProgress").textContent="टेस्ट "+(at+1)+" / "+steps.length;
+  $("guidedTitle").textContent=s.title;$("guidedInstruction").textContent=s.instruction;
+  $("guidedWork").innerHTML="";result("जाँच बाकी है।");
+  if(s.type==="screen"){
+   const colors=["red","lime","blue","white","black"];let i=0;
+   const box=document.createElement("button");box.style.cssText="width:100%;height:42vh;font-size:22px;background:"+colors[0]+";color:white";
+   box.textContent="स्क्रीन पर टैप करें";box.onclick=()=>{i++;if(i>=colors.length){box.textContent="रंग टेस्ट पूरा";result("रंग बदलने का टेस्ट पूरा — स्क्रीन देखकर पुष्टि करें।");return;}box.style.background=colors[i];box.style.color=i===3?"black":"white";};$("guidedWork").append(box);
+  } else if(s.type==="touch"){
+   const g=document.createElement("div");g.style.cssText="display:grid;grid-template-columns:repeat(4,1fr);gap:6px";
+   let count=0;for(let i=0;i<20;i++){const b=document.createElement("button");b.textContent=i+1;b.style.cssText="padding:20px 0;background:#dbeafe;color:#111827";b.onclick=()=>{if(!b.dataset.hit){b.dataset.hit="1";count++;b.style.background="#15803d";b.style.color="white";result("छुए गए खाने: "+count+"/20");if(count===20)result("सभी 20 खाने छुए गए।");}};g.append(b);}$("guidedWork").append(g);
+  } else if(s.type==="camera"){
+   const b=document.createElement("button");b.textContent="कैमरा चालू करें";b.onclick=async()=>{try{cleanup();camera=await navigator.mediaDevices.getUserMedia({video:{facingMode:s.facing},audio:false});const v=document.createElement("video");v.autoplay=true;v.playsInline=true;v.srcObject=camera;v.style.cssText="width:100%;max-height:45vh";$("guidedWork").append(v);result("कैमरा स्ट्रीम चालू। तस्वीर देखकर पुष्टि करें।");}catch(e){result("कैमरा उपलब्ध नहीं: "+e.message);}};$("guidedWork").append(b);
+  } else if(s.type==="mic"){
+   const b=document.createElement("button");b.textContent="माइक्रोफोन अनुमति दें";b.onclick=async()=>{try{const st=await navigator.mediaDevices.getUserMedia({audio:true});st.getTracks().forEach(t=>t.stop());result("माइक्रोफोन चालू हुआ। आवाज की गुणवत्ता खुद जाँचें।");}catch(e){result("माइक्रोफोन उपलब्ध नहीं: "+e.message);}};$("guidedWork").append(b);
+  } else if(s.type==="speaker"){
+   const b=document.createElement("button");b.textContent="टेस्ट टोन चलाएँ";b.onclick=()=>{try{const C=AudioContext||webkitAudioContext,c=new C(),o=c.createOscillator(),g=c.createGain();g.gain.value=.12;o.connect(g);g.connect(c.destination);o.start();setTimeout(()=>{o.stop();c.close();},900);result("टोन बजाई गई। आवाज सुनकर पुष्टि करें।");}catch(e){result("ऑडियो उपलब्ध नहीं: "+e.message);}};$("guidedWork").append(b);
+  } else if(s.type==="vibration"){
+   const b=document.createElement("button");b.textContent="वाइब्रेशन चलाएँ";b.onclick=()=>{if(navigator.vibrate){navigator.vibrate([200,100,200]);result("वाइब्रेशन कमांड भेजी गई। कंपन महसूस करके पुष्टि करें।");}else result("इस ब्राउज़र में वाइब्रेशन API उपलब्ध नहीं।");};$("guidedWork").append(b);
+  } else if(s.type==="sensor"){
+   const b=document.createElement("button");b.textContent="सेंसर सुनना शुरू करें";b.onclick=()=>{let got=false;const h=e=>{if(got)return;got=true;removeEventListener("devicemotion",h);result("सेंसर डेटा मिला।");};addEventListener("devicemotion",h);setTimeout(()=>{if(!got){removeEventListener("devicemotion",h);result("सेंसर डेटा नहीं मिला या अनुमति/सपोर्ट उपलब्ध नहीं।");}},5000);};$("guidedWork").append(b);
+  } else if(s.type==="battery"){
+   const b=document.createElement("button");b.textContent="बैटरी जानकारी देखें";b.onclick=async()=>{try{if(!navigator.getBattery)throw Error("बैटरी API सपोर्ट नहीं");const x=await navigator.getBattery();result("बैटरी "+Math.round(x.level*100)+"% | चार्जिंग: "+(x.charging?"हाँ":"नहीं"));}catch(e){result("बैटरी विवरण उपलब्ध नहीं: "+e.message);}};$("guidedWork").append(b);
+  } else if(s.type==="network"){
+   const b=document.createElement("button");b.textContent="इंटरनेट जाँचें";b.onclick=async()=>{try{if(!navigator.onLine)throw Error("डिवाइस ऑफलाइन");const r=await fetch("./robots.txt?test="+Date.now(),{cache:"no-store"});if(!r.ok)throw Error("वेबसाइट से जवाब नहीं मिला");result("इंटरनेट कनेक्शन सफल।");}catch(e){result("कनेक्शन जाँच विफल: "+e.message);}};$("guidedWork").append(b);
+  }
+ }
+ function advance(skipped){report.push({name:steps[at].title,result:skipped?"SKIP":$("guidedResult").textContent});cleanup();at++;showStep();}
+ function finish(){
+  cleanup();$("guidedTestStage").style.display="none";$("guidedTestStage").classList.add("hidden");
+  $("inspectionReportContent").innerHTML="";
+  const intro=document.createElement("p");intro.textContent="Sell My Phone — मोबाइल जाँच रिपोर्ट | तारीख: "+new Date().toLocaleString("hi-IN");$("inspectionReportContent").append(intro);
+  report.forEach((x,i)=>{const p=document.createElement("p");p.textContent=(i+1)+". "+x.name+" — "+x.result;$("inspectionReportContent").append(p);});
+  const note=document.createElement("p");note.className="small";note.textContent="ध्यान दें: कुछ हार्डवेयर की गुणवत्ता की पुष्टि उपयोगकर्ता द्वारा सुनकर/देखकर करनी होती है। ब्राउज़र सभी हार्डवेयर को प्रमाणित नहीं कर सकता।";$("inspectionReportContent").append(note);
+  window.showPage("inspectionReport");
+ }
+ $("guidedDone").onclick=()=>advance(false);$("guidedSkip").onclick=()=>advance(true);
+ $("guidedExit").onclick=()=>{cleanup();$("guidedTestStage").style.display="none";$("guidedTestStage").classList.add("hidden");window.showPage("home");};
+})();
+</script>
 </body>
 </html>
