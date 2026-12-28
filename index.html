@@ -3365,6 +3365,69 @@ window.smpLoadEnquiries=async()=>{let box=el("smpEnquiries");box.textContent="�
   const esc=s=>String(s??"").replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
   const rows=[...report.automatic,...report.manual].map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+esc(x.status)+'</td><td>'+esc(x.result||"—")+'</td></tr>').join("");
   const html='<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sell My Phone - जाँच रिपोर्ट</title><style>body{font-family:Arial,sans-serif;color:#172033;margin:24px}h1{color:#123b63}p{line-height:1.6}.meta{background:#f1f5f9;padding:12px;border-radius:10px}table{width:100%;border-collapse:collapse;margin-top:18px;font-size:13px}th,td{border:1px solid #cbd5e1;padding:9px;text-align:left;vertical-align:top}th{background:#e2e8f0}@media print{button{display:none}body{margin:10mm}}</style></head><body><h1>SELL MY PHONE</h1><h2>मोबाइल जाँच रिपोर्ट</h2><div class="meta"><p><b>रिपोर्ट दिनांक:</b> '+esc(new Date(report.generatedAt).toLocaleString("hi-IN"))+'<br><b>पता:</b> '+esc(address)+'<br><b>जाँच स्थिति:</b> '+esc(report.overall==="not_started"?"जाँच शुरू नहीं हुई":report.overall==="completed"?"पूरी":"आंशिक")+'</p></div><p>नोट: कुछ जाँच ब्राउज़र/फोन की अनुमति पर निर्भर हैं। “जाँच बाकी” या “उपलब्ध नहीं” का अर्थ यह नहीं कि हार्डवेयर खराब है।</p><table><thead><tr><th>टेस्ट</th><th>स्थिति</th><th>विवरण</th></tr></thead><tbody>'+rows+'</tbody></table><p style="margin-top:24px;color:#64748b;font-size:11px">यह रिपोर्ट इस डिवाइस पर उपलब्ध ब्राउज़र जाँच के आधार पर बनी है। इसे अंतिम तकनीकी प्रमाणपत्र न मानें।</p><button onclick="window.print()" style="padding:12px 18px;background:#155e75;color:white;border:0;border-radius:8px">प्रिंट / PDF सेव करें</button>
+
+<!-- FINAL NAVIGATION REPAIR: clear inline display locks left by the welcome launcher. -->
+<script id="smp-final-navigation-repair-v1">
+(function(){
+ "use strict";
+ function safeShowPage(id){
+  var target=document.getElementById(String(id||""));
+  if(!target || !target.classList.contains("page")) return false;
+  document.querySelectorAll("main .page, main .page *").forEach(function(node){
+   if(!node.classList.contains("page")) return;
+   var active=node===target;
+   node.classList.toggle("hidden",!active);
+   node.style.removeProperty("display");
+   node.style.removeProperty("visibility");
+   node.style.removeProperty("opacity");
+   node.removeAttribute("inert");
+   node.setAttribute("aria-hidden",String(!active));
+  });
+  target.classList.remove("hidden");
+  target.style.removeProperty("display");
+  target.style.removeProperty("visibility");
+  target.style.removeProperty("opacity");
+  target.setAttribute("aria-hidden","false");
+  document.querySelectorAll("[data-mobile-page]").forEach(function(button){
+   var active=button.getAttribute("data-mobile-page")===String(id);
+   button.classList.toggle("active",active);
+   if(active) button.setAttribute("aria-current","page");
+   else button.removeAttribute("aria-current");
+  });
+  document.body.classList.add("smp-app-launched");
+  var welcome=document.getElementById("welcomeScreen");
+  if(welcome){
+   welcome.classList.add("welcome-hide");
+   welcome.style.setProperty("display","none","important");
+   welcome.style.setProperty("visibility","hidden","important");
+   welcome.style.setProperty("opacity","0","important");
+   welcome.style.setProperty("pointer-events","none","important");
+   welcome.setAttribute("aria-hidden","true");
+  }
+  var splash=document.getElementById("appSplash");
+  if(splash) splash.remove();
+  try{window.scrollTo({top:0,behavior:"auto"});}catch(e){window.scrollTo(0,0);}
+  return true;
+ }
+ function install(){
+  window.showPage=safeShowPage;
+  window.smpSafeShowPage=safeShowPage;
+  // Repair the current page once, including pages hidden with inline !important styles.
+  var current=document.querySelector("main .page:not(.hidden)")||document.getElementById("customer");
+  if(current) safeShowPage(current.id);
+ }
+ // Module scripts execute before DOMContentLoaded, so this final assignment wins over
+ // older navigation definitions inside the Firebase module.
+ install();
+ if(document.readyState==="loading"){
+  document.addEventListener("DOMContentLoaded",install,{once:true});
+ }else{
+  setTimeout(install,0);
+ }
+ window.addEventListener("pageshow",function(){install();});
+})();
+</script>
+
 </body></html>';
   const w=window.open("","_blank");
   if(!w){if(status)status.textContent="पॉप-अप ब्लॉक है। ब्राउज़र में पॉप-अप अनुमति दें और फिर कोशिश करें।";return;}
