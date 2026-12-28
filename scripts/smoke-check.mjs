@@ -40,4 +40,20 @@ for(const [label,file] of [["index inline module",tmp],["offers script","smp-vid
   if(result.status!==0){console.error(label+" syntax error:\n"+result.stderr);process.exit(result.status||1);}
   console.log("PASS syntax: "+label);
 }
+
+const repairMarker='id="smp-final-navigation-repair-v1"';
+const repairAt=html.indexOf(repairMarker);
+const reportEnd=html.indexOf("</body></html>");
+const bodyClose=html.lastIndexOf("</body>");
+assert.ok(repairAt>reportEnd && repairAt<bodyClose,"Final navigation repair must be a real script after the report HTML string and before </body>");
+const repairTag=html.lastIndexOf("<script",repairAt);
+const repairOpenEnd=html.indexOf(">",repairTag);
+const repairClose=html.indexOf("</script>",repairOpenEnd);
+assert.ok(repairTag>=0 && repairClose>repairOpenEnd,"Final navigation repair script is not properly closed");
+const repairTmp=path.join(os.tmpdir(),"smp-navigation-repair-check.mjs");
+fs.writeFileSync(repairTmp,html.slice(repairOpenEnd+1,repairClose));
+const repairSyntax=spawnSync(process.execPath,["--check",repairTmp],{encoding:"utf8"});
+if(repairSyntax.status!==0){console.error("navigation repair syntax error:\\n"+repairSyntax.stderr);process.exit(repairSyntax.status||1);}
+console.log("PASS final navigation repair placement and syntax");
+
 console.log("PASS required screens, auth hooks, declaration, seller controls, offers and rules smoke checks");
