@@ -374,9 +374,21 @@ $("sellForm").addEventListener("submit",async e=>{
   }
   $("sellForm").reset();
   $("preview").style.display="none";
-  msg("formMessage",issuedPin
+  const successText=issuedPin
    ? "✅ रिक्वेस्ट भेज दी गई! आपका स्टेटस PIN: "+issuedPin+" — इसे सुरक्षित लिख लें; यह दोबारा नहीं दिखेगा।"
-   : "✅ रिक्वेस्ट भेज दी गई! स्टेटस PIN अभी जारी नहीं हुआ। सर्वर सेटअप पूरा होने पर Admin से PIN जारी करवाएँ।");
+   : "✅ रिक्वेस्ट भेज दी गई! स्टेटस PIN अभी जारी नहीं हुआ। सर्वर सेटअप पूरा होने पर Admin से PIN जारी करवाएँ।";
+  // Request saved: move customer to status page automatically.
+  if(typeof window.showPage==="function") window.showPage("myRequests");
+  const statusBox=$("pinRequestList");
+  if(statusBox) statusBox.textContent=successText;
+  const lookupMobile=$("lookupMobile"), lookupPin=$("lookupPin");
+  if(lookupMobile) lookupMobile.value=data.mobile;
+  if(issuedPin&&lookupPin){
+   lookupPin.value=issuedPin;
+   try{await window.lookupRequestsByPin();}catch(statusError){console.warn("Automatic status lookup pending:",statusError);}
+  }else if(typeof window.loadMyRequests==="function"){
+   try{await window.loadMyRequests();}catch(statusError){console.warn("Local request refresh pending:",statusError);}
+  }
  }catch(err){
   console.error(err);
   msg("formMessage","रिक्वेस्ट नहीं भेजी गई: "+err.message);
