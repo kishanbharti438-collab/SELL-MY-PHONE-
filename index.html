@@ -62,7 +62,7 @@ footer{text-align:center;color:#64748b;padding:20px;font-size:13px}
 
 <nav>
 <button onclick="showPage('home')">होम</button>
-<button onclick="showPage('customer')">मोबाइल बेचें</button>
+<button onclick="showPage('profile')">मोबाइल बेचें</button>
 <button class="secondary" onclick="showPage('myRequests')">मेरी रिक्वेस्ट</button>
 <button class="secondary" onclick="showPage('tests')">मोबाइल टेस्ट</button>
 <button class="secondary" onclick="showPage('admin')">Admin Login</button><button id="installBtn" class="green hidden" type="button">📲 ऐप Install करें</button>
@@ -74,7 +74,7 @@ footer{text-align:center;color:#64748b;padding:20px;font-size:13px}
 <h2>🏠 Sell My Phone में आपका स्वागत है</h2>
 <p>अपना मोबाइल बेचने की रिक्वेस्ट भेजें, फिर एक-एक करके पूरे मोबाइल की जाँच करें और अंतिम रिपोर्ट देखें।</p>
 <div class="grid">
-<button onclick="showPage('customer')">📱 मोबाइल बेचें / Next</button>
+<button onclick="showPage('profile')">📱 मोबाइल बेचें / Next</button>
 <button class="secondary" onclick="showPage('myRequests')">📋 रिक्वेस्ट स्टेटस</button>
 <button class="secondary" onclick="showPage('tests')">🔍 मोबाइल टेस्ट</button>
 <button class="secondary" onclick="showPage('admin')">🔐 Admin Login</button>
@@ -82,36 +82,41 @@ footer{text-align:center;color:#64748b;padding:20px;font-size:13px}
 </div>
 </section>
 
-<section id="customer" class="page hidden">
-<div class="card">
-<h2>📱 मोबाइल बेचने का फॉर्म</h2>
-<form id="sellForm">
-<div class="grid">
-<div>
-<label>आपका नाम *</label>
-<input id="name" required placeholder="अपना नाम">
-</div>
-<div>
-<label>मोबाइल नंबर *</label>
-<input id="mobile" required type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10" pattern="[0-9]{10}" placeholder="10 अंकों का नंबर">
-</div>
-<div>
-<label>शहर *</label>
-<input id="city" required placeholder="आपका शहर">
-</div>
-<div class="full">
-<label>📍 पूरा पता चुनें / भरें</label>
-<p class="small">मोबाइल बेचने की रिक्वेस्ट से पहले राज्य से गाँव तक का पता भरें।</p>
+<section id="profile" class="page hidden"><div class="card">
+<h2>👤 आपकी व्यक्तिगत जानकारी और पूरा पता</h2>
+<p class="small">पहले यह जानकारी भरें। Next दबाने के बाद यह जानकारी मोबाइल फॉर्म में लॉक रहेगी।</p>
+<form id="profileForm">
+<label>आपका पूरा नाम *</label><input id="profileName" required maxlength="100" placeholder="अपना पूरा नाम">
+<label>मोबाइल नंबर *</label><input id="profileMobile" required type="tel" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="10 अंकों का मोबाइल नंबर">
+<label>शहर / कस्बा *</label><input id="profileCity" required placeholder="शहर या कस्बा">
 <label>राज्य *</label>
-<select id="state" required>
+<select id="profileState" required>
 <option value="">राज्य / केंद्र शासित प्रदेश चुनें</option>
 <option>Andhra Pradesh</option><option>Arunachal Pradesh</option><option>Assam</option><option>Bihar</option><option>Chhattisgarh</option><option>Goa</option><option>Gujarat</option><option>Haryana</option><option>Himachal Pradesh</option><option>Jharkhand</option><option>Karnataka</option><option>Kerala</option><option>Madhya Pradesh</option><option>Maharashtra</option><option>Manipur</option><option>Meghalaya</option><option>Mizoram</option><option>Nagaland</option><option>Odisha</option><option>Punjab</option><option>Rajasthan</option><option>Sikkim</option><option>Tamil Nadu</option><option>Telangana</option><option>Tripura</option><option>Uttar Pradesh</option><option>Uttarakhand</option><option>West Bengal</option><option>Andaman and Nicobar Islands</option><option>Chandigarh</option><option>Dadra and Nagar Haveli and Daman and Diu</option><option>Delhi</option><option>Jammu and Kashmir</option><option>Ladakh</option><option>Lakshadweep</option><option>Puducherry</option>
 </select>
-<label>जिला *</label><input id="district" required placeholder="जिला लिखें">
-<label>तहसील *</label><input id="tehsil" required placeholder="तहसील लिखें">
-<label>ब्लॉक / पंचायत समिति *</label><input id="block" required placeholder="ब्लॉक या पंचायत समिति लिखें">
-<label>गाँव / ग्राम पंचायत *</label><input id="village" required placeholder="गाँव या ग्राम पंचायत लिखें">
-</div>
+<label>जिला *</label><input id="profileDistrict" required placeholder="जिला लिखें">
+<label>तहसील *</label><input id="profileTehsil" required placeholder="तहसील लिखें">
+<label>ब्लॉक / पंचायत समिति *</label><input id="profileBlock" required placeholder="ब्लॉक या पंचायत समिति लिखें">
+<label>गाँव / ग्राम पंचायत *</label><input id="profileVillage" required placeholder="गाँव या ग्राम पंचायत लिखें">
+<label>मोहल्ला / वार्ड / घर का पता *</label><textarea id="profileAddress" required placeholder="मकान नंबर, मोहल्ला, वार्ड, नजदीकी पहचान"></textarea>
+<button class="green" type="submit">जानकारी लॉक करें और Next जाएँ</button></form></div></section>
+<section id="customer" class="page hidden">
+<div class="card">
+<h2>📱 मोबाइल बेचने का फॉर्म</h2><p class="small">पहला चरण पूरा हुआ। आपकी जानकारी लॉक है। नीचे मोबाइल का विवरण भरें।</p><button type="button" class="secondary" onclick="showPage('profile')">← पिछले पेज पर जाएँ</button>
+<form id="sellForm">
+<div class="grid">
+<div class="full result"><b>🔒 आपकी व्यक्तिगत जानकारी और पता (लॉक)</b>
+<p class="small">यह जानकारी पिछले पेज से ली गई है। बदलने के लिए Edit दबाएँ।</p>
+<label>नाम</label><input id="name" readonly required>
+<label>मोबाइल नंबर</label><input id="mobile" readonly required>
+<label>शहर</label><input id="city" readonly required>
+<label>राज्य</label><input id="state" readonly required>
+<label>जिला</label><input id="district" readonly required>
+<label>तहसील</label><input id="tehsil" readonly required>
+<label>ब्लॉक / पंचायत समिति</label><input id="block" readonly required>
+<label>गाँव / ग्राम पंचायत</label><input id="village" readonly required>
+<label>मोहल्ला / वार्ड / पूरा पता</label><textarea id="address" readonly></textarea>
+<button type="button" class="secondary" onclick="editProfileDetails()">✏️ पता / नाम बदलें</button></div>
 <div>
 <label>मोबाइल कंपनी *</label>
 <select id="company" required>
@@ -343,6 +348,12 @@ onAuthStateChanged(auth, async user=>{
  }
 });
 
+const profileKeys=["profileName","profileMobile","profileCity","profileState","profileDistrict","profileTehsil","profileBlock","profileVillage","profileAddress"];
+function profileValues(){return Object.fromEntries(profileKeys.map(k=>[k,$(k).value.trim()]));}
+function lockProfile(){const p=profileValues();$("name").value=p.profileName;$("mobile").value=p.profileMobile;$("city").value=p.profileCity;$("state").value=p.profileState;$("district").value=p.profileDistrict;$("tehsil").value=p.profileTehsil;$("block").value=p.profileBlock;$("village").value=p.profileVillage;$("address").value=p.profileAddress;try{localStorage.setItem("smp-profile-v1",JSON.stringify(p));}catch(e){}}
+window.editProfileDetails=function(){showPage("profile");};
+$("profileForm").addEventListener("submit",e=>{e.preventDefault();if(!$("profileForm").reportValidity())return;lockProfile();showPage("customer");});
+try{const saved=JSON.parse(localStorage.getItem("smp-profile-v1")||"null");if(saved)profileKeys.forEach(k=>{if(saved[k])$(k).value=saved[k];});}catch(e){console.warn("Saved profile could not be restored",e);}
 $("photo").addEventListener("change",()=>{
  const file=$("photo").files[0];
  if(!file){$("preview").style.display="none";return}
@@ -371,6 +382,7 @@ $("sellForm").addEventListener("submit",async e=>{
    tehsil:$("tehsil").value.trim(),
    block:$("block").value.trim(),
    village:$("village").value.trim(),
+   address:$("address").value.trim(),
    company:$("company").value,
    model:$("model").value.trim(),
    ram:$("ram").value,
